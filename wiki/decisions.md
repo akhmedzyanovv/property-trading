@@ -20,6 +20,8 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-19 | Escalated debt settlement/bankruptcy blocks the next roll until resolved; routine rent collection stays non-blocking (OQ6 resolved) | [[business-requirements]] FR-D5, FR-F6, UI-5/6/8 |
 | 2026-10-19 | A mortgaged Station still counts toward the FR-F4 rent scale; the mortgage only zeroes that Station's own rent (OQ5 resolved) | [[business-requirements]] FR-F4, FR-F5 |
 | 2026-10-19 | Forced-sale valuation for the insolvency check (FR-M1) confirmed: cash + mortgage value of each property, buildings sold to the Bank at half price first (Assumption A1 confirmed) | [[business-requirements]] FR-M1, §8 A1 |
+| 2026-10-19 | Game screen layout fixed: board centre + side panel (roster + persistent log) + bottom controls bar; flat original vector board; log+toasts; step-by-step token animation; disabled-with-reason controls; responsive mobile with pan/scroll (feature F13, §5.1 UI-9…UI-14) | [[business-requirements]] §5.1, [[f13-game-screen]] |
+| 2026-10-19 | Mortgage / lift are "any time" actions: added to the NFR-5 command-ownership whitelist next to build/sell/trade (amends UI-2; property-level guards unchanged) — user Q&A confirming ba proposal | [[business-requirements]] UI-2, FR-L1/L2 |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -126,6 +128,31 @@ referenced from [[business-requirements]].
   gives the insolvency wizard ([[f11-debt-bankruptcy-win]] US-F11.2) a
   definite, replayable threshold (NFR-3). FR-M1 updated; the last story
   blocker is lifted.
+- **D16 — Game screen layout & presentation choices (F13, 2026-10-19).** All
+  ba recommendations confirmed via structured Q&A: (1) layout = board centre
+  + side panel (player roster incl. cash + persistent message log) + fixed
+  bottom controls bar; situation overlays per UI-1/3/5/7/8 stay modal on top;
+  (2) board is an original flat vector graphic (CSS/SVG, D5 board data,
+  NFR-7 paraphrased names); (3) notifications = persistent log + toasts for
+  actionable events, blocking situations marked (D13/D9 split is visible);
+  (4) unavailable-but-applicable controls render disabled with the reason,
+  impossible controls are hidden; (5) turn end is automatic once the landing
+  is resolved and no doubles roll remains (FR-D5/D2) — no explicit End-turn
+  button; (6) tokens animate step-by-step (presentation-only, NFR-3); (7)
+  deeds open by tapping a board space and from a side-panel deed list;
+  (8) mobile = portrait scroll/pan, roster collapses, both orientations work
+  (NFR-6). Requirements recorded as [[business-requirements]] §5.1
+  UI-9…UI-14.
+- **D17 — Mortgage/lift are whitelisted "any time" commands (2026-10-19).**
+  Rules gap found while authoring the F13 state→controls mapping: UI-2/NFR-5
+  named only build/sell/trade acceptance in the command-ownership whitelist
+  and said nothing about mortgage timing. User confirmed the ba proposal:
+  mortgaging and lifting a mortgage (FR-L1/FR-L2 guards unchanged —
+  buildings must be sold first; lift costs +10%) are available at any
+  moment, including during other players' turns and from Jail (FR-I5). The
+  UI-2 whitelisted family now includes mortgage/lift. Traces:
+  [[f13-game-screen]] US-F13.3, [[f10-mortgages]], [[business-requirements]]
+  UI-2.
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

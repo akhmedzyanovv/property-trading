@@ -22,6 +22,7 @@ or on an unconfirmed assumption.
 | F10 | Mortgages | Mortgage, lift (+10%), transfer pricing (L4), re-enable building | FR-L1–L5, FR-K4 | Ready | [[f10-mortgages]] |
 | F11 | Debt, bankruptcy & win | Structured settlement, insolvency wizard, bankruptcy resolution, win screen, mesh exit | FR-M1–M5, FR-N1–N3, UI-5, UI-8 | Ready | [[f11-debt-bankruptcy-win]] |
 | F12 | Connection robustness | State-hash consistency check, self-heal via log-tail requests, sequencer continuity | NFR-2, NFR-8, NFR-4 | Ready | [[f12-connection-robustness]] |
+| F13 | Game screen: layout, board, notifications, controls | Cross-cutting screen: board centre + roster/log side panel + controls bar, vector board, token animation, deed views, event log + toasts, state→controls mapping, mortgage whitelisting | §5.1 UI-9–UI-14, NFR-2/3/5/6/7, D16, D17 | Ready | [[f13-game-screen]] |
 
 ---
 
@@ -70,8 +71,7 @@ Every requirement ID of [[business-requirements]] appears in ≥1 story trace.
 | FR-L1 | F10 US-F10.1 |
 | FR-L2 | F10 US-F10.2 |
 | FR-L3 | F5 US-F5.4 |
-| FR-L4 | F10 US-F10.3 |
-| FR-L5 | F10 US-F10.4 |
+| FR-L4 | F10 US-F10.3 || FR-L5 | F10 US-F10.4 |
 | FR-M1 | F11 US-F11.2 |
 | FR-M2 | F11 US-F11.3 |
 | FR-M3 | F11 US-F11.4 |
@@ -79,25 +79,34 @@ Every requirement ID of [[business-requirements]] appears in ≥1 story trace.
 | FR-M5 | F11 US-F11.6 |
 | FR-N1, N2 | F11 US-F11.1 |
 | FR-N3 | F11 US-F11.1, F11 US-F11.2 |
-| UI-1 | F4 US-F4.2, F8 US-F8.5, F11 US-F11.3 |
-| UI-2 | F8 US-F8.2, US-F8.6 |
-| UI-3 | F9 US-F9.1 |
+| UI-1 | F4 US-F4.2, F8 US-F8.5, F11 US-F11.3 (presented in F13 US-F13.1/13.3) |
+| UI-2 | F8 US-F8.2, US-F8.6, F13 US-F13.3 |
+| UI-3 | F9 US-F9.1 (presented in F13 US-F13.1/13.3) |
 | UI-4 | F9 US-F9.2 |
-| UI-5 | F6 US-F6.3, F11 US-F11.1 |
-| UI-6 | F5 US-F5.5 |
-| UI-7 | F7 US-F7.4, US-F7.5 |
-| UI-8 | F11 US-F11.2 |
+| UI-5 | F6 US-F6.3, F11 US-F11.1 (presented in F13 US-F13.1/13.3) |
+| UI-6 | F5 US-F5.5, F13 US-F13.4 |
+| UI-7 | F7 US-F7.4, US-F7.5 (presented in F13 US-F13.1/13.3) |
+| UI-8 | F11 US-F11.2 (presented in F13 US-F13.1/13.3) |
+| UI-9 | F13 US-F13.1 |
+| UI-10 | F13 US-F13.2 |
+| UI-11 | F13 US-F13.2 |
+| UI-12 | F13 US-F13.1 |
+| UI-13 | F13 US-F13.4 |
+| UI-14 | F13 US-F13.3 |
 | NFR-1 | F1 US-F1.4 |
 | NFR-2 | F12 US-F12.1 (also assumed by all stories — engine everywhere) |
 | NFR-3 | F2 US-F2.4, F3 US-F3.1, F12 US-F12.1 |
 | NFR-4 | F1 US-F1.3, F12 US-F12.2 |
 | NFR-5 | F3 US-F3.5, F8 US-F8.2 |
-| NFR-6 | F1 US-F1.2 |
-| NFR-7 | F1 US-F1.1 |
+| NFR-6 | F1 US-F1.2, F13 US-F13.1 |
+| NFR-7 | F1 US-F1.1, F13 US-F13.1, US-F13.2 |
 | NFR-8 | F12 US-F12.1 |
 
 **Result: no unmapped requirements.** FR-L3 is covered once (in F5, where the
-behaviour naturally lives) and referenced from F10's mortgage pages.
+behaviour naturally lives) and referenced from F10's mortgage pages. §5.1
+UI-9–UI-14 (F13, added 2026-10-19) are mapped above; UI-1…UI-8 keep their
+behaviour-owning stories and gain F13 cross-references (where each overlay
+presents). FR-L1/L2 additionally trace into F13 US-F13.5 (D17 whitelisting).
 
 ## Open questions affecting stories
 
@@ -130,3 +139,7 @@ are recorded in [[decisions]] (D8–D11 and D13–D14 for the OQs, D15 for A1 �
   [[decisions]]) — treated as decided for story purposes per orchestrator
   instruction; F2 US-F2.4 notes this. Assumptions A2 (auction timing) and A3
   (seat order) are carried as rules-in-force in F4 US-F4.2 and F1 US-F1.2.
+- **F13 session (2026-10-19):** no new open questions — all nine ba
+  proposals confirmed by the user (layout, board style, feed, disabled-with-
+  reason, auto turn-end, mortgage timing, animation, deeds, mobile) and
+  recorded as [[decisions]] D16 and D17; F13 authored `Ready` directly.

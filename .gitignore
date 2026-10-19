@@ -1,0 +1,4 @@
+# Obsidian: commit vault settings, but ignore per-user UI state
+**/.obsidian/workspace.json
+**/.obsidian/workspace-mobile.json
+.obsidian/cache

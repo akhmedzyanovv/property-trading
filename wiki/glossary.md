@@ -14,8 +14,8 @@ brand name of the physical game is deliberately not used.
   unimproved rent (FR-F2) and building rights (FR-J1).
 - **Station** — one of 4 railway-style properties; rent scales with the
   landlord's total Station count (FR-F4).
-- **Utility** — one of 2 settable services; rent = multiple of the dice roll
-  that landed the payer (FR-F3).
+- **Utility** — one of 2 settable services; rent = multiple of the last dice
+  roll that moved the payer onto it (FR-F3, [[decisions]] D8).
 - **Title Deed** — card representing ownership of a property; shows price,
   rents, mortgage value, building costs.
 - **GO** — the start corner; salary £200 on landing on, passing, or being
@@ -53,8 +53,8 @@ brand name of the physical game is deliberately not used.
 - **Debt settlement** — part-cash + part-property resolution of a debt at
   agreed values; only building-free Sites (FR-N1, UI-5).
 - **Forced-sale value** — asset valuation (cash + mortgage values, after
-  building sell-off) used for the insolvency check. *Assumption A1, to
-  confirm.*
+  building sell-off) used for the insolvency check. *Confirmed 2026-10-19
+  ([[decisions]] D15; was Assumption A1).*
 - **Bankruptcy** — state of a player whose debts exceed their forced-sale
   value; all assets resolve to the creditor (Bank or player) (FR-M1…M3).
 - **Winner** — the last player not bankrupt (FR-M4).

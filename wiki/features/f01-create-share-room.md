@@ -1,0 +1,80 @@
+# F1 — Create & share room, join, resume
+
+Room lifecycle outside gameplay: create, share-link invites, joining, resume
+and connection failure handling.
+
+Traces: [[business-requirements]] FR-A3, FR-C1, NFR-1, NFR-4, NFR-6, NFR-7 ·
+[[adr-0001-network-architecture]] · [[decisions]] D4.
+
+Related: [[glossary]] (Topic / room), [[f02-setup-first-turn]] (game start).
+
+## US-F1.1 — Create room and share invite link
+Trace: FR-A3, NFR-7, [[decisions]] D4, [[adr-0001-network-architecture]]
+Status: Ready
+
+**As a** room owner (any player)
+**I want** to create a room with one action and get a shareable link
+**so that** friends can join directly, with no signup and no server account.
+
+**Acceptance criteria:**
+- [ ] Creating a room produces the invite link `…/game/{topic}`; the URL path is
+  the room identity (topic) and no room registry exists.
+- [ ] The link can be handed off via the browser Share API or copied.
+- [ ] All gameplay traffic flows browser-to-browser (WebRTC data channels);
+  the public relay is used only for the SDP handshake — no gameplay command
+  ever traverses a server.
+- [ ] Every user-visible name (app title, invite text, share message) uses the
+  neutral working title "Property Trading"; the trademarked brand name never
+  appears anywhere in the product (NFR-7, D4).
+
+## US-F1.2 — Open link and join a room on any device
+Trace: FR-C1, FR-A1, NFR-6, [[adr-0001-network-architecture]], [[business-requirements]] A3
+Status: Ready
+
+**As a** joining player
+**I want** to open the shared link on a phone or desktop and join the game —
+even mid-game — **so that** I can play with 2–6 people without installing
+anything.
+
+**Acceptance criteria:**
+- [ ] The room supports 2–6 human players; a join beyond 6 is refused with a
+  clear message (FR-A1, FR-C1).
+- [ ] Opening the link joins the mesh as the next seat; on joining a running
+  game the joiner reconstructs the current state (log/snapshot replay) before
+  being shown an active view.
+- [ ] Players appear in the roster in join order, and join order is the
+  clockwise turn order (assumption A3, FR-C4).
+- [ ] The UI is responsive and usable on mobile and desktop viewports
+  (NFR-6).
+
+## US-F1.3 — Reconnect and resume after a drop or reload
+Trace: NFR-4, NFR-3, [[business-requirements]] FR-M4 (limited), [[adr-0001-network-architecture]]
+Status: Ready
+
+**As a** JIP player whose tab reloaded or connection dropped
+**I want** to rejoin from the same link and find the game exactly where it was
+**so that** a transient network issue never destroys a session.
+
+**Acceptance criteria:**
+- [ ] While at least one peer is online, a reconnecting player recovers via
+  snapshot + log tail and continues play without any re-setup input.
+- [ ] After resume, the player's reconstructed state matches the peers' state
+  (verified by the state-hash check of [[f12-connection-robustness]]).
+- [ ] The declared limitation is surfaced honestly: if all tabs close, the
+  game ends permanently — the UI communicates this rather than pretending a
+  later link open can continue.
+
+## US-F1.4 — Connection-failure retry path
+Trace: NFR-1, [[adr-0001-network-architecture]]
+Status: Ready
+
+**As a** player attempting to join or reconnect
+**I want** a clear "connection failed" screen with a retry action
+**so that** an expected STUN-only NAT failure doesn't look like a broken game.
+
+**Acceptance criteria:**
+- [ ] When the handshake (relay/SDP) fails, the player sees an explicit
+  connection-failed state, not a silent hang.
+- [ ] The retry action re-attempts the handshake against the same room topic
+  without recreating the room (identity preserved).
+- [ ] The retry path works both on initial join and mid-game reconnect.

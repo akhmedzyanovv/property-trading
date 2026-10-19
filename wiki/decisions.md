@@ -12,6 +12,14 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-19 | Fixed classic board; board content is static domain data | [[business-requirements]] D5 |
 | 2026-10-19 | Deck orders fixed per game via a seed recorded in the initial state | [[business-requirements]] D6 |
 | 2026-10-19 | Finite house/hotel stock honoured; building-shortage auction implemented in v1 at priority P2 | [[business-requirements]] D7 |
+| 2026-10-19 | Utility rent for a card-moved landing is charged against the last dice roll that actually moved the token (OQ1 resolved) | [[business-requirements]] FR-F3 |
+| 2026-10-19 | Rent collection is engine-computed, auto-charged with notification to owner and payer, and NON-blocking — it does not hold the next roll (OQ2 resolved; amends FR-F6/FR-D5) | [[business-requirements]] FR-F6 |
+| 2026-10-19 | Building-shortage auction triggers on demand, when a player's build attempt fails due to Bank stock (OQ3 resolved) | [[business-requirements]] FR-J6 |
+| 2026-10-19 | Even build across a colour group is an invariant — a player can never hold an uneven colour group at rent-calculation time (OQ4 resolved) | [[business-requirements]] §10 OQ4 |
+| 2026-10-19 | Alternative Utility-rent flow (fresh throw for the multiplier, fixed 10×, never stacked) deferred to v2; v1 keeps the standard utility rent | [[business-requirements]] §9 |
+| 2026-10-19 | Escalated debt settlement/bankruptcy blocks the next roll until resolved; routine rent collection stays non-blocking (OQ6 resolved) | [[business-requirements]] FR-D5, FR-F6, UI-5/6/8 |
+| 2026-10-19 | A mortgaged Station still counts toward the FR-F4 rent scale; the mortgage only zeroes that Station's own rent (OQ5 resolved) | [[business-requirements]] FR-F4, FR-F5 |
+| 2026-10-19 | Forced-sale valuation for the insolvency check (FR-M1) confirmed: cash + mortgage value of each property, buildings sold to the Bank at half price first (Assumption A1 confirmed) | [[business-requirements]] FR-M1, §8 A1 |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -50,5 +58,77 @@ referenced from [[business-requirements]].
   rule set; building-shortage handling (auction of remaining stock) is
   implemented in v1 at priority P2. *Rationale:* stock scarcity affects rent
   curves; the auction reuses the standard auction UI.
+- **D8 — Utility rent base for card-moved landings (OQ1 ✅ 2026-10-19).**
+  When a card (not a dice roll) lands the payer on an owned Utility, rent is
+  charged against the **last dice roll that actually moved that player's
+  token** — the multiplier (4× or 10×) applied to that roll's total. The
+  earlier landing that brought the player to the card space is never the rent
+  base. *Rationale:* keeps the utility multiplier always a function of a real
+  movement roll, deterministic and replay-safe (NFR-3). FR-F3 updated to this
+  wording; a v2 variant that replaces this math with a fresh throw and a fixed
+  10× multiplier is deferred (D12).
+- **D9 — Non-blocking rent collection (OQ2 ✅ 2026-10-19).** The engine
+  auto-computes rent at landing, auto-charges the payer and notifies owner and
+  payer with the amount; the flow does **not** block the next roll command.
+  This supersedes the blocking wording of FR-F6 and the "pending rent" part of
+  FR-D5 (both amended 2026-10-19 by user decision). Collection remains
+  engine-enforced, never a player-side deal (FR-N3 posture unchanged). *Open
+  knock-on OQ6 — resolved by D13 (2026-10-19):* when the payer cannot pay in
+  full, the escalation to debt settlement/bankruptcy **does** block the next
+  roll; routine collection alone remains non-blocking.
+- **D10 — Building-shortage auction trigger (OQ3 ✅ 2026-10-19).** The
+  shortage auction triggers **on demand**, when a player's build attempt fails
+  because the Bank is out of stock — not by auctioning all remaining stock
+  up-front. FR-J6's wording stands; the trigger is now fixed. *Rationale:*
+  smallest change to the confirmed "wait for returns" behaviour (FR-J5) and
+  reuses the standard auction UI (UI-1).
+- **D11 — Even build is an invariant (OQ4 ✅ 2026-10-19).** A player can
+  never hold a colour group with uneven building counts at the moment rent is
+  calculated — unevenness is not a persistable mid-sale state. The engine may
+  assert evenness as an invariant; the insolvency wizard's sell steps
+  ([[f11-debt-bankruptcy-win]] US-F11.2) can rely on it. *Rationale:* matches
+  the engine-enforced even-build/even-sell rules (FR-J2/FR-K1); removes a
+  whole class of transient states from the deterministic engine.
+- **D12 — Alternative Utility-rent flow deferred to v2 (user request
+  2026-10-19).** Candidate backlog item, recorded as a deferred variant in
+  [[business-requirements]] §9: for cards of the "advance to the nearest
+  Utility" family, the affected player makes a fresh dice throw solely to set
+  the rent multiplier, and that multiplier is fixed at 10× one-or-both
+  Utilities owned — it replaces the standard utility-rent math entirely and
+  never stacks. **Out of scope for v1**; v1 implements D8 (last-moving-roll)
+  as proposed. No implementation detail specified yet.
+- **D13 — Escalated debt collection blocks the next roll (OQ6 ✅
+  2026-10-19).** User answer: "yes — block", confirming the ba proposal. Once
+  an engine-collected rent cannot be auto-paid in full and the flow escalates
+  to the settlement dialog (UI-5) / insolvency / bankruptcy, the next roll is
+  **blocked** at the sequencer until that resolution completes. This closes
+  the exception to D9: routine collection is non-blocking; escalated debt
+  collection is blocking (landing/debt resolution under FR-D5).
+  *Rationale:* transfers and auctions during debt resolution cannot be raced
+  or skipped; the turn-lock check (NFR-5) now has exactly two gate conditions:
+  landing resolution and escalated-debt resolution. FR-D5, FR-F6, UI-5, UI-6
+  and UI-8 amended to this wording; [[f05-rent]] US-F5.5 and
+  [[f11-debt-bankruptcy-win]] updated.
+- **D14 — Mortgaged Stations count toward the FR-F4 scale (OQ5 ✅
+  2026-10-19).** User answer: "ownership still counts". A mortgaged Station
+  owned by the landlord still **counts** toward the FR-F4 rent scale for their
+  unmortgaged Stations; the mortgage only zeroes that Station's own rent
+  (FR-F5). The scale reflects total ownership count regardless of mortgage
+  status. *Rationale:* keeps the two rules independent (FR-F4 = how much;
+  FR-F5 = whether) and avoids a third rent tier. FR-F4 amended;
+  [[f05-rent]] US-F5.2 updated.
+- **D15 — Forced-sale valuation confirmed (Assumption A1 ✅ 2026-10-19).**
+  User confirmed the ba proposal exactly as written in
+  [[business-requirements]] §8: a player is bankrupt when their debt exceeds
+  cash plus the mortgage value of each owned property, and buildings must be
+  sold to the Bank at half price before their owner can be declared insolvent.
+  *Rationale:* matches the rule set's "debts exceed total assets" phrasing;
+  gives the insolvency wizard ([[f11-debt-bankruptcy-win]] US-F11.2) a
+  definite, replayable threshold (NFR-3). FR-M1 updated; the last story
+  blocker is lifted.
 
-Related open questions are tracked in [[business-requirements]] §10.
+Related open questions are tracked in [[business-requirements]] §10
+(OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).
+Note: decision D6 remains flagged "*ba proposal — confirm with user*" in its
+log entry, but was addressed by orchestrator instruction on 2026-10-19 and is
+treated as decided (see [[features]], open-questions register).

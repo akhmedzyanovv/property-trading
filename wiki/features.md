@@ -8,8 +8,14 @@ Feature index for v1. Stories live on the per-feature pages below, authored from
 `Draft` when any story is `Blocked on OQ-…` (see [[business-requirements]] §10)
 or on an unconfirmed assumption.
 
+**Ordering convention:** **F0 precedes all other features.** It is the
+enabling/infrastructure feature (app init & project scaffold) and maps to no
+FR/UI/NFR requirement — no story of F1–F13 starts implementation before F0
+is `Done` ([[f00-app-init]]).
+
 | ID | Feature | Purpose (one line) | Traces | Status | Page |
 |---|---|---|---|---|---|
+| F0 | App initialization & project scaffold | Enabling feature: Angular workspace, Clean Architecture layer homes, verified build/test commands — no FR/UI/NFR traces | [[adr-0001-network-architecture]], NFR-2, NFR-7, D4 | Ready | [[f00-app-init]] |
 | F1 | Create & share room | Create room, share link, join live game, resume, connection-retry, IP posture | FR-A3, FR-C1, NFR-1, NFR-4, NFR-6, NFR-7 | Ready | [[f01-create-share-room]] |
 | F2 | Game setup & first turn | Room → game transition: board/data, £1,500, seat order, first player, seeded decks, system Bank | FR-A1, FR-A2, FR-B1–B3, FR-C1–C4, NFR-3, D5, D6 | Ready | [[f02-setup-first-turn]] |
 | F3 | Turn & movement | Roll/move loop, doubles, third-doubles jailing, GO salary, turn-end barrier | FR-D1–D5, NFR-3, NFR-5, D6 | Ready | [[f03-turn-movement]] |
@@ -29,6 +35,10 @@ or on an unconfirmed assumption.
 ## Coverage — requirement → story
 
 Every requirement ID of [[business-requirements]] appears in ≥1 story trace.
+**F0 is excluded from this table by design:** as the enabling/infrastructure
+feature it owns no requirement ([[f00-app-init]]) — its traces are to
+[[adr-0001-network-architecture]] (Angular TS strict; framework-free engine)
+and the repo's Clean Architecture convention.
 
 | Req. group | Covered by |
 |---|---|
@@ -143,3 +153,11 @@ are recorded in [[decisions]] (D8–D11 and D13–D14 for the OQs, D15 for A1 �
   proposals confirmed by the user (layout, board style, feed, disabled-with-
   reason, auto turn-end, mortgage timing, animation, deeds, mobile) and
   recorded as [[decisions]] D16 and D17; F13 authored `Ready` directly.
+- **F0 session (2026-10-20):** no *user* open questions — the scaffold has no
+  FR traces and the framework choice is already fixed in
+  [[adr-0001-network-architecture]]. One **decision request forwarded to the
+  architect**, not to the user: the concrete Clean Architecture slice layout
+  (layer directory names/paths) is not codified by adr-0001 or D1–D17 and
+  should be recorded as `adr-0002-project-structure` once chosen
+  ([[f00-app-init]] US-F0.2). F0 `Ready`; F0 → Done is the gate for starting
+  any F1–F13 implementation.

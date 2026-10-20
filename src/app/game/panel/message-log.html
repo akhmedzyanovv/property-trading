@@ -1,0 +1,14 @@
+<ol class="log" aria-label="Messages">
+  @for (entry of store.log(); track entry.id) {
+    <li
+      class="log__entry"
+      [class.log__entry--blocking]="entry.blocking"
+      [class.log__entry--tagged]="entry.blocking"
+    >
+      @if (entry.blocking) {
+        <span class="log__tag">Blocking</span>
+      }
+      <span class="log__text">{{ entry.text }}</span>
+    </li>
+  }
+</ol>

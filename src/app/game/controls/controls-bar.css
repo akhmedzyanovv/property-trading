@@ -1,0 +1,33 @@
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-block-start: 1px solid var(--color-line);
+  background: var(--color-surface-raised);
+  flex-wrap: wrap;
+}
+
+.controls__placeholder {
+  color: var(--color-faint);
+  font-style: italic;
+  margin: 0;
+}
+
+.controls__dev {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+.controls__dev-button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0 0.75rem;
+  border: 1px dashed var(--color-line-strong);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}

@@ -1,0 +1,100 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SituationOverlayService } from '../../core/game/overlay/situation-overlay.service';
+import { SituationKind } from '../../../domain/game/game-snapshot';
+import { OverlayHost } from './overlay-host';
+import { gameScreenProviders } from '../testing/game-screen.providers';
+
+const ALL_KINDS: readonly SituationKind[] = [
+  'auction',
+  'buy-offer',
+  'jail',
+  'trade',
+  'settlement',
+  'insolvency',
+];
+
+/** AC-4: all six situation overlays open modally and close cleanly. */
+describe('OverlayHost', () => {
+  let fixture: ComponentFixture<OverlayHost>;
+  let overlay: SituationOverlayService;
+
+  function dialog(): HTMLDialogElement {
+    const el = fixture.nativeElement.querySelector('dialog');
+    expect(el).toBeTruthy();
+    return el;
+  }
+
+  function ticked(): void {
+    fixture.detectChanges();
+  }
+
+  beforeEach(async () => {
+    // jsdom lacks showModal; give it a recording implementation for both worlds.
+    if (!HTMLDialogElement.prototype.showModal) {
+      Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+        value: function showModal(this: HTMLDialogElement) {
+          this.open = true;
+        },
+        configurable: true,
+        writable: true,
+      });
+    }
+    const { providers } = gameScreenProviders();
+    await TestBed.configureTestingModule({
+      imports: [OverlayHost],
+      providers,
+    }).compileComponents();
+    fixture = TestBed.createComponent(OverlayHost);
+    overlay = TestBed.inject(SituationOverlayService);
+    ticked();
+  });
+
+  afterEach(() => {
+    delete (HTMLDialogElement.prototype as { showModal?: unknown }).showModal;
+  });
+
+  function openAndTicked(kind: SituationKind): void {
+    overlay.open(kind);
+    ticked();
+  }
+
+  it('opens each of the six situations modally in a dialog', () => {
+    for (const kind of ALL_KINDS) {
+      openAndTicked(kind);
+      expect(dialog().open, kind).toBe(true);
+      expect(dialog().textContent, kind).toContain('Overlay placeholder');
+      overlay.close();
+      ticked();
+      expect(dialog().open, kind).toBe(false);
+    }
+  });
+
+  it('closes via the close button and restores focus', async () => {
+    const target = document.createElement('button');
+    document.body.append(target);
+    target.focus();
+    expect(document.activeElement).toBe(target);
+
+    openAndTicked('jail');
+    expect(dialog().open).toBe(true);
+
+    const closeButton: HTMLElement | null = dialog().querySelector('[aria-label="Close overlay"]');
+    expect(closeButton).toBeTruthy();
+    closeButton!.click();
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(dialog().open).toBe(false);
+    expect(document.activeElement).toBe(target);
+    target.remove();
+  });
+
+  it('closes via ESC', async () => {
+    openAndTicked('trade');
+    expect(dialog().open).toBe(true);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(dialog().open).toBe(false);
+  });
+});

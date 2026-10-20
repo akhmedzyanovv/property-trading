@@ -22,6 +22,7 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-19 | Forced-sale valuation for the insolvency check (FR-M1) confirmed: cash + mortgage value of each property, buildings sold to the Bank at half price first (Assumption A1 confirmed) | [[business-requirements]] FR-M1, §8 A1 |
 | 2026-10-19 | Game screen layout fixed: board centre + side panel (roster + persistent log) + bottom controls bar; flat original vector board; log+toasts; step-by-step token animation; disabled-with-reason controls; responsive mobile with pan/scroll (feature F13, §5.1 UI-9…UI-14) | [[business-requirements]] §5.1, [[f13-game-screen]] |
 | 2026-10-19 | Mortgage / lift are "any time" actions: added to the NFR-5 command-ownership whitelist next to build/sell/trade (amends UI-2; property-level guards unchanged) — user Q&A confirming ba proposal | [[business-requirements]] UI-2, FR-L1/L2 |
+| 2026-10-20 | Project structure: single Angular app; layers src/domain, src/application, src/infrastructure, Presentation = src/app; ports in Application, composition root in app.config.ts; ESLint boundary enforcement | [[adr-0002-project-structure]] |
 
 ## Decision log — requirements session, 2026-10-19
 

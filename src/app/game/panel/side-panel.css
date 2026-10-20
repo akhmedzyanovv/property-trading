@@ -1,6 +1,6 @@
 .panel {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 0.5rem;
   height: 100%;
   padding: 0.5rem;
@@ -17,6 +17,7 @@
 
 .panel__roster {
   min-height: 0;
+  overflow-y: auto;
 }
 
 /* Mobile (≤767px, NFR-6): roster collapses to a fixed summary tap-target. */

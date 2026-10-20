@@ -33,4 +33,12 @@ Guidance for all agents working in this repository.
 
 ## Verification
 
-- (Add project build/test commands here as the project gains code.)
+Requires Node ≥ 24.15 (Angular CLI 22.2.x). Select it first, e.g.
+`nvm use 26` (`.nvmrc` pins the verified major).
+
+- Install: `npm ci`
+- Dev serve: `npm start` → http://localhost:4200
+- Build: `npm run build`
+- Test (Angular shell): `npm run test:once` (one-shot; plain `ng test` watches in interactive terminals)
+- Test (engine, plain Node — NFR-2/adr-0002): `npm run test:unit`
+- Lint (includes Clean-Architecture boundary check): `npm run lint`

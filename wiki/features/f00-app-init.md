@@ -19,8 +19,8 @@ Related: [[f01-create-share-room]] (first consumer), [[f02-setup-first-turn]],
 ## US-F0.1 — Create the Angular workspace and application
 Trace: [[adr-0001-network-architecture]] (framework row), [[business-requirements]]
 NFR-7, [[decisions]] D4
-Status: Done (reviewed 2026-10-20; env caveat for US-F0.3: Angular CLI 22.2.3
-requires Node ≥ 24.15 — local default is v24.13.0, Node v26.12.0 was used)
+Status: Done (reviewed 2026-10-20; Angular CLI 22.2.3 requires Node ≥ 24.15 —
+Node v26.12.0 was used, now pinned in `.nvmrc`)
 
 **As a** developer on the team
 **I want** the repository to contain a runnable, buildable Angular workspace
@@ -97,7 +97,16 @@ design-pointer, not a user open question — it does not block F0 from being
 
 ## US-F0.3 — Verified build & test commands, documented
 Trace: AGENTS.md (Verification section), [[adr-0001-network-architecture]]
-Status: Ready
+Status: Done (reviewed 2026-10-20; all four criteria verified green on Node
+v26.12.0 — `.nvmrc` pins 26, as Angular CLI 22.2.3 needs Node ≥ 24.15:
+`npm ci`, `npm run build`, `npm run test:once` (2 files, 3 tests:
+app.spec ×2 + domain smoke), `npm run test:unit` (exactly 1 domain smoke
+test) and `npm run lint` (exit 0); dev serve verified serving the default
+shell at http://localhost:4200 (title "Property Trading"). Implemented under
+US-F0.1's env caveat; AGENTS.md **Verification** + [[docs]] quickstart now
+carry the real commands — only code added is the trivial
+`src/domain/smoke.spec.ts`. Deferred nit: cosmetic Vite warning for
+`vitest.config.ts` (candidate fix: rename to `.mts` in a later story))
 
 **As a** developer or reviewer
 **I want** install/build/test commands that actually run green today, and a
@@ -114,12 +123,12 @@ may not edit `AGENTS.md` (documentation writes are scoped to `wiki/`/
 choice within the Angular toolchain — it must require no external service.
 
 **Acceptance criteria:**
-- [ ] `ng build` and the unit-test command run successfully on the scaffold
+- [x] `ng build` and the unit-test command run successfully on the scaffold
   (at least one trivial passing test exists so the test command proves
   itself).
-- [ ] The AGENTS.md **Verification** placeholder is replaced with the real
+- [x] The AGENTS.md **Verification** placeholder is replaced with the real
   install/build/test commands (developer edit).
-- [ ] `docs/README.md` documents the commands (install, dev serve, build,
+- [x] `docs/README.md` documents the commands (install, dev serve, build,
   test) and the layer layout of US-F0.2 as the onboarding quickstart.
-- [ ] Dev serve (`ng serve` or equivalent) starts and renders the default
+- [x] Dev serve (`ng serve` or equivalent) starts and renders the default
   shell at localhost.

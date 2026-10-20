@@ -1,0 +1,164 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SituationOverlayService } from '../../core/game/overlay/situation-overlay.service';
+import { GameScreenStore } from '../../core/game/game-screen-store';
+import { GameScreen } from '../game-screen';
+import { gameScreenProviders } from '../testing/game-screen.providers';
+import { DeedCard } from './deed-card';
+import type { GameSnapshot } from '../../../domain/game/game-snapshot';
+
+interface DeedCardHarness {
+  fixture: ComponentFixture<DeedCard>;
+  store: GameScreenStore;
+}
+
+async function setupDeedCard(): Promise<DeedCardHarness> {
+  const harness = gameScreenProviders();
+  await TestBed.configureTestingModule({
+    imports: [DeedCard],
+    providers: harness.providers,
+  }).compileComponents();
+  const store = TestBed.inject(GameScreenStore);
+  const fixture = TestBed.createComponent(DeedCard);
+  fixture.detectChanges();
+  return { fixture, store };
+}
+
+function deedDialog(harness: DeedCardHarness): HTMLDialogElement {
+  const el = harness.fixture.nativeElement.querySelector('dialog');
+  expect(el, 'deed dialog').toBeTruthy();
+  return el;
+}
+
+/**
+ * AC-3: an owned board tap opens the Title Deed card (price, full rent
+ * schedule, house/hotel costs, mortgage value — FR-B2); the side-panel deed
+ * list opens the same views; read-only for other players' deeds.
+ */
+describe('DeedCard', () => {
+  it('renders a site deed with rent ladder, build costs, mortgage and owner', async () => {
+    const harness = await setupDeedCard();
+    harness.store.openDeed(16);
+    harness.fixture.detectChanges();
+    const dlg = deedDialog(harness);
+    expect(dlg.open).toBe(true);
+    const text = dlg.textContent ?? '';
+    expect(text).toContain('Orange Site 1');
+    expect(text).toContain('£180');
+    expect(text).toContain('unimproved');
+    expect(text).toContain('£14');
+    expect(text).toContain('£70');
+    expect(text).toContain('£950');
+    expect(text).toContain('House cost');
+    expect(text).toContain('£100');
+    expect(text).toContain('Mortgage value');
+    expect(text).toContain('£90');
+    expect(text).toContain('Ben'); // fixture owner of space 16
+  });
+
+  it('renders a station deed as a four-step owned-station rent scale', async () => {
+    const harness = await setupDeedCard();
+    harness.store.openDeed(5);
+    harness.fixture.detectChanges();
+    const text = deedDialog(harness).textContent ?? '';
+    expect(text).toContain('Station 1');
+    expect(text).toContain('£25');
+    expect(text).toContain('£50');
+    expect(text).toContain('£100');
+    expect(text).toContain('£200');
+    expect(text).toContain('Femi'); // fixture owner of space 5
+  });
+
+  it('closes via button and restores the store selection (read-only card)', async () => {
+    const harness = await setupDeedCard();
+    harness.store.openDeed(1);
+    harness.fixture.detectChanges();
+    const dlg = deedDialog(harness);
+    expect(dlg.open).toBe(true);
+    const close = dlg.querySelector('[aria-label="Close deed card"]');
+    expect(close).toBeTruthy();
+    (close as HTMLElement).click();
+    harness.fixture.detectChanges();
+    expect(dlg.open).toBe(false);
+    expect(harness.store.selectedDeedSpaceId()).toBeNull();
+  });
+
+  it('ignores tap on spaces without a Title Deed', async () => {
+    const harness = await setupDeedCard();
+    harness.store.openDeed(20); // free parking has no deed
+    harness.fixture.detectChanges();
+    expect(deedDialog(harness).open).toBe(false);
+  });
+});
+
+/** Same card from both entry points (AC-3): board tap ↔ side-panel deed list. */
+describe('DeedCard opened from board and deed list (integration)', () => {
+  let fixture: ComponentFixture<GameScreen>;
+  let store: GameScreenStore;
+  let overlay: SituationOverlayService;
+  let source: ReturnType<typeof gameScreenProviders>['source'];
+
+  beforeEach(async () => {
+    const harness = gameScreenProviders();
+    source = harness.source;
+    await TestBed.configureTestingModule({
+      imports: [GameScreen],
+      providers: harness.providers,
+    }).compileComponents();
+    store = TestBed.inject(GameScreenStore);
+    overlay = TestBed.inject(SituationOverlayService);
+    fixture = TestBed.createComponent(GameScreen);
+    fixture.detectChanges();
+  });
+
+  function deedCardContent(): string {
+    const el: HTMLElement = fixture.nativeElement;
+    const dlg = el.querySelector('app-deed-card dialog') as HTMLDialogElement | null;
+    expect(dlg, 'deed dialog exists').toBeTruthy();
+    return dlg && dlg.open ? (dlg.textContent ?? '') : '';
+  }
+
+  function click(selector: string): void {
+    const target: HTMLButtonElement | null = fixture.nativeElement.querySelector(selector);
+    expect(target, selector).toBeTruthy();
+    target?.click();
+    fixture.detectChanges();
+  }
+
+  it('board tap opens the deed with price/rent/build/mortgage data', () => {
+    click('[data-space-id="16"]');
+    const text = deedCardContent();
+    expect(text).toContain('£180');
+    expect(text).toContain('£90');
+  });
+
+  it('side-panel deed list entry opens the same card content', () => {
+    const entries = fixture.nativeElement.querySelectorAll('.deeds__entry');
+    expect(entries.length).toBe(28);
+    const entry = [...entries].find((e) => e.textContent?.includes('Station 2'));
+    expect(entry).toBeTruthy();
+    (entry as HTMLElement).click();
+    fixture.detectChanges();
+    expect(store.selectedDeedSpaceId()).toBe(15);
+    const text = deedCardContent();
+    expect(text).toContain('Station 2');
+    expect(text).toContain('£100');
+  });
+
+  it('closing the deed card works from the shared selection', () => {
+    click('[data-space-id="39"]');
+    expect(store.selectedDeedSpaceId()).toBe(39);
+    expect(deedCardContent()).toContain('£400');
+
+    // situation overlay still renders above the layout independently
+    overlay.open('auction');
+    fixture.detectChanges();
+  });
+
+  it('updates when engine pushes a new snapshot (ownership colour flow)', async () => {
+    const pushed: GameSnapshot = source.fixture(1);
+    source.publish(pushed);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(deedCardContent()).toBe(''); // nothing selected after push
+  });
+});

@@ -1,0 +1,51 @@
+.screen {
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr) 20.5rem;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'board panel'
+    'controls panel';
+}
+
+.screen__board {
+  grid-area: board;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+}
+
+app-side-panel {
+  grid-area: panel;
+  display: block;
+  min-height: 0;
+}
+
+app-controls-bar {
+  grid-area: controls;
+  display: block;
+}
+
+/*
+ * Mobile & landscape-phone (≤767px wide or ≤460px tall, NFR-6, D16): 100dvh
+ * single column — the board pans/scrolls, the side panel is height-capped
+ * (minmax(0, max(44dvh, 10rem))) so its internal content (deed list, feed)
+ * can never starve the 1fr board row, and the controls bar stays pinned at
+ * the bottom; portrait and landscape both usable from 360px. Normal desktop
+ * sizes (≥768px wide and ≥~500px tall) are untouched.
+ */
+@media (max-width: 767px), (max-height: 460px) {
+  .screen {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, max(44dvh, 10rem)) auto;
+    grid-template-areas:
+      'board'
+      'panel'
+      'controls';
+  }
+
+  app-side-panel {
+    border-inline-start: none;
+    border-block-start: 1px solid var(--color-line);
+  }
+}

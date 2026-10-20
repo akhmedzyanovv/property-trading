@@ -1,0 +1,22 @@
+<dialog
+  #dialog
+  class="overlay"
+  tabindex="-1"
+  (click)="onBackdropClick($event)"
+  (keydown.escape)="onEscape()"
+  (cancel)="onEscape()"
+>
+  @if (overlay.component(); as component) {
+    <div class="overlay__card">
+      <button
+        type="button"
+        class="overlay__close"
+        aria-label="Close overlay"
+        (click)="closeDialog()"
+      >
+        ×
+      </button>
+      <ng-container [ngComponentOutlet]="component" />
+    </div>
+  }
+</dialog>

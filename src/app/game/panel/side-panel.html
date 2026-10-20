@@ -1,0 +1,31 @@
+<aside class="panel" aria-label="Players and messages">
+  <!--
+    Players wrapper: a fixed grid item on mobile (summary when collapsed,
+    capped scrollable roster when expanded); virtual box (`display: contents`)
+    on desktop so roster/deeds/log keep their row placement (NFR-6, AC-5).
+  -->
+  <div class="panel__players">
+    <button
+      type="button"
+      class="panel__summary"
+      [attr.aria-expanded]="rosterExpanded()"
+      [attr.aria-controls]="'roster-full'"
+      (click)="toggleRoster()"
+    >
+      <span class="panel__summary-title">Players</span>
+      <span class="panel__summary-data">{{ summary() }}</span>
+      <span class="panel__summary-caret" aria-hidden="true">{{ rosterExpanded() ? '▲' : '▼' }}</span>
+    </button>
+
+    <div
+      id="roster-full"
+      class="panel__roster"
+      [class.panel__roster--collapsed]="!rosterExpanded()"
+    >
+      <app-player-roster />
+    </div>
+  </div>
+
+  <app-deed-list />
+  <app-message-log />
+</aside>

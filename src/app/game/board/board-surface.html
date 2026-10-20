@@ -1,0 +1,20 @@
+<div class="board-viewport">
+  <div class="board" aria-label="Board">
+    @for (space of spaces; track space.id) {
+      <button
+        type="button"
+        class="space"
+        [attr.data-kind]="space.kind"
+        [attr.data-group]="space.groupId ?? null"
+        [attr.data-space-id]="space.id"
+        [style.grid-area]="gridArea(space)"
+        [style.--owner]="ownerColour(space)"
+        [attr.aria-label]="space.name"
+        (click)="spaceTapped.emit(space.id)"
+      >
+        <span class="space__band" aria-hidden="true"></span>
+        <span class="space__name">{{ space.name }}</span>
+      </button>
+    }
+  </div>
+</div>

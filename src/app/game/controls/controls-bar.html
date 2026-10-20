@@ -1,0 +1,12 @@
+<div class="controls">
+  <p class="controls__placeholder">Controls — wired in US-F13.3 (UI-14)</p>
+
+  <!-- REMOVE-IN F13.3: temporary dev buttons (overlay stubs only) -->
+  <div class="controls__dev" aria-label="Developer overlays (temporary)">
+    @for (kind of devKinds; track kind) {
+      <button type="button" class="controls__dev-button" (click)="open(kind)">
+        Dev: {{ kind }}
+      </button>
+    }
+  </div>
+</div>

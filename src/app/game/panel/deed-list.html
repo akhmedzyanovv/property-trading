@@ -1,0 +1,27 @@
+<div class="deeds" aria-label="Title deeds">
+  @for (group of groups(); track group.groupId) {
+    <section class="deeds__group" [attr.data-group]="group.groupId">
+      <h4 class="deeds__label">{{ group.label }}</h4>
+      <ul class="deeds__entries">
+        @for (entry of group.entries; track entry.spaceId) {
+          <li>
+            <button
+              type="button"
+              class="deeds__entry"
+              (click)="store.openDeed(entry.spaceId)"
+            >
+              <span class="deeds__name">{{ entry.name }}</span>
+              <span class="deeds__owner">
+                @if (entry.ownerId !== null) {
+                  {{ ownerName(entry.ownerId) }}
+                } @else {
+                  unowned
+                }
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

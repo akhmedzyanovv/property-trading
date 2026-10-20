@@ -23,8 +23,26 @@ composer), [[f10-mortgages]] (mortgage actions), [[f11-debt-bankruptcy-win]]
 (settlement/insolvency/winner), [[glossary]].
 
 ## US-F13.1 — Game screen layout with roster and deed views
-Trace: UI-9, UI-12, NFR-6, FR-B2, [[decisions]] D16, [[adr-0001-network-architecture]]
-Status: Ready
+Trace: UI-9, UI-12, NFR-6, FR-B2, NFR-7, [[decisions]] D4, D16, [[adr-0001-network-architecture]]
+Status: Done (reviewed 2026-10-20)
+
+Clarification (2026-10-20, all five via user Q&A — defaults confirmed):
+- **Space names:** F13.1 ships neutral placeholder names ("Brown Site 1",
+  "Station 2", …) on deed cards/deed list/minimal board; the real paraphrased
+  name set ([[decisions]] D4) is authored once at data level in
+  [[f02-setup-first-turn]] US-F2.1. F13.2's board naming UI-10 AC stays the
+  render-side owner.
+- **GOOJF in roster:** shown as a per-player count badge (e.g. "GOOJF ×2");
+  styling/representation otherwise free.
+- **Log fixtures:** the message-log region renders a few placeholder fixture
+  entries with no normative ordering; nothing here binds US-F13.4 (ordering,
+  semantics, fixtures replaced there).
+- **Dev buttons:** the controls bar is an empty placeholder plus temporary
+  dev buttons opening the six overlay stubs (no commands issued — UI-14/NFR-5
+  untouched); file-marked for removal when US-F13.3 lands.
+- **Mobile floor:** support down to **360 px** width; the three-region
+  collapse (board pans, roster → summary, feed + controls fixed) applies at
+  ≤767 px breakpoints per UI-9/D16; portrait + landscape usable (NFR-6).
 
 **As a** player on desktop or mobile
 **I want** one fixed screen with the board centre, a side panel (roster +
@@ -45,14 +63,14 @@ open by tapping an owned board space (read-only for others' deeds) and from a
 side-panel deed list grouped by colour group; text paraphrased (NFR-7).
 
 **Acceptance criteria:**
-- [ ] Desktop shows exactly the three regions (board / roster+log / controls
+- [x] Desktop shows exactly the three regions (board / roster+log / controls
   bar); no flow-specific layout changes.
-- [ ] The roster shows every player's name, token mark, cash balance, and
+- [x] The roster shows every player's name, token mark, cash balance, and
   Jail/GOOJF/bankrupt status, updating from engine state only.
-- [ ] Tapping any owned board space opens the Title Deed card for that
+- [x] Tapping any owned board space opens the Title Deed card for that
   property; the side-panel deed list opens the same views.
-- [ ] All six situation overlays open modally above this layout.
-- [ ] On a phone viewport the board pans/scrolls, the roster collapses to a
+- [x] All six situation overlays open modally above this layout.
+- [x] On a phone viewport the board pans/scrolls, the roster collapses to a
   summary, feed and controls bar remain fixed; portrait and landscape both
   usable (NFR-6).
 

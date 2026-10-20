@@ -1,0 +1,99 @@
+/*
+ * Panel children: fixed-count scrollable regions. The players wrapper is a
+ * `display: contents` box on desktop so roster/deeds/log land in the three
+ * template rows exactly as before the wrapper existed.
+ */
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.5rem;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border-inline-start: 1px solid var(--color-line);
+  min-height: 0;
+  overflow: hidden;
+}
+
+/*
+ * The list hosts (app-deed-list, app-message-log) must themselves be boundable
+ * scroll contexts: a single minmax(0, 1fr) row makes their root element a
+ * stretched grid item, so its overflow-y actually engages.
+ */
+.panel > app-deed-list,
+.panel > app-message-log {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.panel__players {
+  display: contents;
+}
+
+.panel__summary {
+  display: none;
+}
+
+.panel__roster {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Mobile & landscape-phone (≤767px wide or ≤460px tall, NFR-6): roster
+   collapses to a fixed summary tap-target. */
+@media (max-width: 767px), (max-height: 460px) {
+  /*
+   * Fixed-count grid item for players regardless of roster expansion state:
+   * summary bar when collapsed, a height-capped scrollable roster when
+   * expanded — the deed list and feed tracks are never re-sized (AC-5).
+   */
+  .panel__players {
+    display: block;
+    min-height: 0;
+    max-block-size: 20dvh;
+    overflow-y: auto;
+  }
+
+  .panel {
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 0.6fr);
+  }
+
+  .panel__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    background: var(--color-surface-raised);
+    color: var(--color-ink);
+    font: inherit;
+    cursor: pointer;
+    text-align: start;
+  }
+
+  .panel__summary-title {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .panel__summary-data {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    font-size: 0.8rem;
+  }
+
+  .panel__roster {
+    display: flex;
+  }
+
+  .panel__roster--collapsed {
+    display: none;
+  }
+}

@@ -1,0 +1,28 @@
+<ul class="roster" aria-label="Players">
+  @for (player of store.players(); track player.id) {
+    <li
+      class="roster__row"
+      [class.roster__row--bankrupt]="player.bankrupt"
+      [attr.data-player-id]="player.id"
+    >
+      <span
+        class="roster__mark"
+        [style.--token]="player.mark.colour"
+        [attr.aria-label]="'Token ' + player.mark.glyph + ', colour ' + player.mark.colour"
+      >
+        {{ player.mark.glyph }}
+      </span>
+      <span class="roster__name">{{ player.name }}</span>
+      <span class="roster__cash" data-test="cash">{{ formatCash(player.cash) }}</span>
+      @if (player.inJail) {
+        <span class="roster__badge roster__badge--jail">Jail</span>
+      }
+      @if (player.goojfCards > 0) {
+        <span class="roster__badge roster__badge--goojf">GOOJF ×{{ player.goojfCards }}</span>
+      }
+      @if (player.bankrupt) {
+        <span class="roster__badge roster__badge--bankrupt">Bankrupt</span>
+      }
+    </li>
+  }
+</ul>

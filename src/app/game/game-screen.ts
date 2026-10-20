@@ -3,6 +3,7 @@ import { OverlayHost } from './overlays/overlay-host';
 import { SidePanel } from './panel/side-panel';
 import { ControlsBar } from './controls/controls-bar';
 import { BoardSurface } from './board/board-surface';
+import { DeedCard } from './deeds/deed-card';
 import { GameScreenStore } from '../core/game/game-screen-store';
 
 /**
@@ -13,7 +14,7 @@ import { GameScreenStore } from '../core/game/game-screen-store';
  */
 @Component({
   selector: 'app-game-screen',
-  imports: [OverlayHost, SidePanel, ControlsBar, BoardSurface],
+  imports: [OverlayHost, SidePanel, ControlsBar, BoardSurface, DeedCard],
   templateUrl: './game-screen.html',
   styleUrl: './game-screen.css',
 })

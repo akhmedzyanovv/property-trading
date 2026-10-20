@@ -1,7 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { PlayerId, PlayerState } from '../../../domain/game/player';
 import { SpaceId } from '../../../domain/board/space';
-import { TITLE_DEEDS } from '../../../domain/board/board-data';
+import { TITLE_DEEDS, BOARD_SPACES } from '../../../domain/board/board-data';
 import { deedForSpace } from '../../../domain/game/view/deed-view';
 import { GAME_STATE_SOURCE } from './game-state.token';
 
@@ -30,9 +30,22 @@ export class GameScreenStore {
   private readonly selectedDeedSpace = signal<SpaceId | null>(null);
 
   readonly selectedDeedSpaceId = computed(() => this.selectedDeedSpace());
-  readonly selectedDeed = computed(() => {
+
+  /** Everything the deed card needs for the selected space, or null. */
+  readonly selectedDeedView = computed(() => {
     const spaceId = this.selectedDeedSpace();
-    return spaceId === null ? null : deedForSpace(spaceId);
+    if (spaceId === null) return null;
+    const deed = deedForSpace(spaceId);
+    if (!deed) return null;
+    const space = BOARD_SPACES[spaceId];
+    const ownerId = this.ownerOf(spaceId);
+    return {
+      spaceId,
+      deed,
+      name: space.name,
+      groupId: space.groupId ?? ('stations-utilities' as const),
+      owner: ownerId === null ? null : (this.playerById(ownerId)?.name ?? 'Unknown'),
+    };
   });
 
   /** Opens the deed card for a space that has a Title Deed; others are ignored. */

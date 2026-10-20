@@ -1,0 +1,106 @@
+.deed {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-block-size: 100dvh;
+  max-inline-size: 100vw;
+}
+
+.deed::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.deed__card {
+  position: relative;
+  overflow: auto;
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  border-block-start: 0.5rem solid var(--band, var(--color-line-strong));
+  inline-size: min(20rem, calc(100vw - 2rem));
+  padding: 1rem 1.25rem;
+}
+
+/* Band follows the colour group of the selected deed. */
+.deed__card[data-group='brown'] {
+  --band: var(--group-brown);
+}
+.deed__card[data-group='light-blue'] {
+  --band: var(--group-light-blue);
+}
+.deed__card[data-group='pink'] {
+  --band: var(--group-pink);
+}
+.deed__card[data-group='orange'] {
+  --band: var(--group-orange);
+}
+.deed__card[data-group='red'] {
+  --band: var(--group-red);
+}
+.deed__card[data-group='yellow'] {
+  --band: var(--group-yellow);
+}
+.deed__card[data-group='green'] {
+  --band: var(--group-green);
+}
+.deed__card[data-group='dark-blue'] {
+  --band: var(--group-dark-blue);
+}
+.deed__card[data-group='stations-utilities'] {
+  --band: var(--color-line-strong);
+}
+
+.deed__eyebrow {
+  margin: 0;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+.deed__name {
+  margin: 0.15rem 0 0;
+  font-size: 1.15rem;
+}
+
+.deed__owner {
+  margin: 0.15rem 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--color-faint);
+}
+
+.deed__rows {
+  margin: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.deed__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+  border-block-end: 1px dashed var(--color-line);
+  font-size: 0.85rem;
+}
+
+.deed__row--price,
+.deed__row:last-child {
+  border-block-end: none;
+  font-weight: 700;
+}
+
+.deed__close {
+  position: absolute;
+  inset-block-start: 0.35rem;
+  inset-inline-end: 0.35rem;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+  font-size: 1.2rem;
+  cursor: pointer;
+}

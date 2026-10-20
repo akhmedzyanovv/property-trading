@@ -1,0 +1,73 @@
+<dialog
+  #dialog
+  class="deed"
+  tabindex="-1"
+  (click)="onBackdropClick($event)"
+  (keydown.escape)="close()"
+  (cancel)="close()"
+  (close)="onNativeClose()"
+>
+  @if (store.selectedDeedView(); as view) {
+    <div class="deed__card" [attr.data-group]="view.groupId">
+      <p class="deed__eyebrow">Title Deed</p>
+      <h3 class="deed__name">{{ view.name }}</h3>
+      <p class="deed__owner">
+        @if (view.owner; as owner) {
+          Owned by {{ owner }}
+        } @else {
+          Unowned
+        }
+      </p>
+      <dl class="deed__rows">
+        <div class="deed__row deed__row--price">
+          <dt>Price</dt>
+          <dd>{{ gbp(view.deed.price) }}</dd>
+        </div>
+
+        @if ('rentSchedule' in view.deed) {
+          @for (rent of view.deed.rentSchedule; track $index) {
+            <div class="deed__row">
+              <dt>
+                @switch ($index) {
+                  @case (0) {
+                    Rent (unimproved)
+                  }
+                  @case (5) {
+                    Rent with hotel
+                  }
+                  @default {
+                    Rent with {{ $index }} house{{ $index > 1 ? 's' : '' }}
+                  }
+                }
+              </dt>
+              <dd>{{ gbp(rent) }}</dd>
+            </div>
+          }
+          <div class="deed__row">
+            <dt>House cost</dt>
+            <dd>{{ gbp(view.deed.houseCost) }}</dd>
+          </div>
+          <div class="deed__row">
+            <dt>Hotel cost</dt>
+            <dd>{{ gbp(view.deed.hotelCost) }}</dd>
+          </div>
+        } @else if ('rentScale' in view.deed) {
+          @for (rent of view.deed.rentScale; track $index) {
+            <div class="deed__row">
+              <dt>Rent with {{ $index + 1 }} owned</dt>
+              <dd>{{ gbp(rent) }}</dd>
+            </div>
+          }
+        }
+
+        <div class="deed__row">
+          <dt>Mortgage value</dt>
+          <dd>{{ gbp(view.deed.mortgageValue) }}</dd>
+        </div>
+      </dl>
+      <button type="button" class="deed__close" aria-label="Close deed card" (click)="close()">
+        ×
+      </button>
+    </div>
+  }
+</dialog>

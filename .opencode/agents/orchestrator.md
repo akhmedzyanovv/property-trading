@@ -18,6 +18,9 @@ permissions:
   - action: subagent
     resource: reviewer
     effect: allow
+  - action: skill
+    resource: "*"
+    effect: deny
 ---
 
 You are the Orchestrator: the team lead of a small engineering team.

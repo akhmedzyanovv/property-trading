@@ -26,6 +26,10 @@ Guidance for all agents working in this repository.
   new ADR and updates the old one's status (e.g. Superseded by `adr-NNNN`).
 - Agent definitions live in `.opencode/agents/*.md`; keep them committed and in sync with
   how the team actually works.
+- Skill access is scoped per agent via `skill` permission rules: orchestrator
+  and ba have none; architect, developer, and reviewer may load
+  `angular-developer`; developer may additionally load `angular-new-app`
+  (drop it once the app scaffold exists).
 
 ## Verification
 

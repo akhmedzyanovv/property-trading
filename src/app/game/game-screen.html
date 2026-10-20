@@ -3,6 +3,10 @@
   class="screen__board"
   data-region="board"
   [ownerColourBySpace]="store.ownerColourBySpace()"
+  [buildingsBySpace]="store.buildings()"
+  [mortgagedBySpace]="store.mortgaged()"
+  [tokens]="store.tokens()"
+  [centreDice]="store.currentDice()"
   (spaceTapped)="store.openDeed($event)"
 />
 

@@ -3,8 +3,10 @@ import { PlayerId, PlayerState } from '../../../domain/game/player';
 import { SpaceId } from '../../../domain/board/space';
 import { TITLE_DEEDS, BOARD_SPACES } from '../../../domain/board/board-data';
 import { deedForSpace } from '../../../domain/game/view/deed-view';
+import type { BuildingLevel } from '../../../domain/game/game-snapshot';
 import { GAME_STATE_SOURCE } from './game-state.token';
-
+import { TokenAnimationService } from './token-animation.service';
+import type { BoardToken } from '../../game/board/board-token';
 /**
  * One explicit seam: converts GameStateSource pushes into Angular signals
  * (adr-0002). Everything the game screen renders reads from here.
@@ -12,6 +14,7 @@ import { GAME_STATE_SOURCE } from './game-state.token';
 @Injectable({ providedIn: 'root' })
 export class GameScreenStore {
   private readonly source = inject(GAME_STATE_SOURCE);
+  private readonly animation = inject(TokenAnimationService);
 
   private readonly internal = signal(this.source.snapshot());
 
@@ -25,6 +28,68 @@ export class GameScreenStore {
   readonly ownership = computed(() => this.snapshot().ownership);
   readonly situation = computed(() => this.snapshot().situation);
   readonly log = computed(() => this.snapshot().log);
+
+  /** Token display positions: animation-driven, never consulted by flows (UI-11). */
+  readonly positions = computed(() => {
+    const visual = this.animation.visualPositions();
+    const snapshotPositions = this.snapshot().positions;
+    // Never trust raw snapshot positions over engine presence: bankrupt
+    // players are filtered out twice (FR-M5 double-guard).
+    const result = new Map<PlayerId, SpaceId>();
+    for (const [playerId, spaceId] of visual) {
+      if (snapshotPositions[playerId] !== undefined) result.set(playerId, spaceId);
+    }
+    return result;
+  });
+
+  /** Buildings standing on Sites, keyed by space id (FR-J2). */
+  readonly buildings = computed(() => {
+    const raw = this.snapshot().buildings;
+    const result = new Map<SpaceId, BuildingLevel>();
+    for (const [key, level] of Object.entries(raw)) {
+      result.set(Number(key) as SpaceId, level);
+    }
+    return result;
+  });
+
+  /** Spaces currently mortgaged (FR-L1) as a set for the renderer. */
+  readonly mortgaged = computed(() => {
+    return new Set(
+      Object.keys(this.snapshot().mortgaged).map((key) => Number(key) as SpaceId),
+    );
+  });
+
+  /** Dice read-out for the board centre well (UI-11, D18). */
+  readonly currentDice = computed(() => this.animation.currentDice());
+
+  /**
+   * Board token view-models: animation display positions zipped with roster
+   * marks, slot indexes and jail status. Bankrupt players produce no token
+   * even from a malformed snapshot (FR-M5 double-guard) — and they never key
+   * `positions` in well-formed snapshots.
+   */
+  readonly tokens = computed<readonly BoardToken[]>(() => {
+    const result: BoardToken[] = [];
+    const usedSlots = new Map<string, number>();
+    for (const player of this.players()) {
+      if (player.bankrupt) continue; // FR-M5: no token, no grey remnant
+      const spaceId = this.positions().get(player.id);
+      if (spaceId === undefined) continue;
+      const jailed = player.inJail;
+      const slotBucket = `${spaceId}:${jailed}`;
+      const slot = usedSlots.get(slotBucket) ?? 0;
+      usedSlots.set(slotBucket, slot + 1);
+      result.push({
+        playerId: player.id,
+        colour: player.mark.colour,
+        glyph: player.mark.glyph,
+        spaceId,
+        jailed,
+        slot,
+      });
+    }
+    return result;
+  });
 
   /** Deed-card selection shared by board taps and the side-panel deed list. */
   private readonly selectedDeedSpace = signal<SpaceId | null>(null);

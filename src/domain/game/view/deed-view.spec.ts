@@ -9,6 +9,10 @@ const snapshot: GameSnapshot = {
   ownership: { 1: 0, 3: 1, 5: 2, 12: 0, 28: 2 },
   situation: null,
   log: [],
+  positions: {},
+  buildings: {},
+  mortgaged: {},
+  lastMovement: null,
 };
 
 describe('groupedDeeds', () => {

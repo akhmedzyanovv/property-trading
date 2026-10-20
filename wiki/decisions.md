@@ -22,6 +22,7 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-19 | Forced-sale valuation for the insolvency check (FR-M1) confirmed: cash + mortgage value of each property, buildings sold to the Bank at half price first (Assumption A1 confirmed) | [[business-requirements]] FR-M1, §8 A1 |
 | 2026-10-19 | Game screen layout fixed: board centre + side panel (roster + persistent log) + bottom controls bar; flat original vector board; log+toasts; step-by-step token animation; disabled-with-reason controls; responsive mobile with pan/scroll (feature F13, §5.1 UI-9…UI-14) | [[business-requirements]] §5.1, [[f13-game-screen]] |
 | 2026-10-19 | Mortgage / lift are "any time" actions: added to the NFR-5 command-ownership whitelist next to build/sell/trade (amends UI-2; property-level guards unchanged) — user Q&A confirming ba proposal | [[business-requirements]] UI-2, FR-L1/L2 |
+| 2026-10-20 | Non-dice token moves animate step-by-step along the board path except a jailing move, which slides directly to the Jail corner (scopes UI-11/D16/6); bankrupt token removal per FR-M5 confirmed for the board renderer | [[business-requirements]] UI-11, FR-I2, FR-M5, [[f13-game-screen]] |
 | 2026-10-20 | Project structure: single Angular app; layers src/domain, src/application, src/infrastructure, Presentation = src/app; ports in Application, composition root in app.config.ts; ESLint boundary enforcement | [[adr-0002-project-structure]] |
 
 ## Decision log — requirements session, 2026-10-19
@@ -154,6 +155,21 @@ referenced from [[business-requirements]].
   UI-2 whitelisted family now includes mortgage/lift. Traces:
   [[f13-game-screen]] US-F13.3, [[f10-mortgages]], [[business-requirements]]
   UI-2.
+- **D18 — Non-dice token movement pacing (2026-10-20).** Architect-raised
+  gap in US-F13.2: UI-11/D16(6) said "a moved token animates step-by-step"
+  without drafting which non-dice moves it covers, while FR-G2/FR-I2 use
+  "moved directly / sent to Jail" (game-effect wording). User answer:
+  card/teleport moves (Chance/Community Chest "go back 3", "advance to
+  <space>") animate **step-by-step along the board-order path** like a dice
+  roll — the engine read model emits the ordered space list for those
+  events — while a **jailing move** (Go-To-Jail corner, Go-To-Jail card,
+  third consecutive doubles) plays **one direct slide** to the Jail corner
+  with no path walk. Rationale: keeps UI-11's literal reading for movement
+  cards (makes GO-crossing visible), and a direct slide visually matches
+  "sent to Jail" with no GO salary (FR-G4/FR-I2). *Same Q&A confirmed:* FR-M5
+  means the bankrupt player's token is **removed** from every peer's board
+  (never a greyed remnant) — restates FR-M5/US-F11.6 for the renderer, no
+  FR-M5 amendment. Traces: [[f13-game-screen]] US-F13.2, [[f06-cards]].
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

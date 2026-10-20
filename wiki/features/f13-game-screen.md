@@ -75,8 +75,26 @@ side-panel deed list grouped by colour group; text paraphrased (NFR-7).
   usable (NFR-6).
 
 ## US-F13.2 — Board rendering and token animation
-Trace: UI-10, UI-11, FR-B1, FR-L1, FR-J2, FR-I2, FR-I6, NFR-2, NFR-3, NFR-7, [[decisions]] D5, D16
-Status: Ready
+Trace: UI-10, UI-11, FR-B1, FR-L1, FR-J2, FR-I2, FR-I6, FR-M5, NFR-2, NFR-3,
+NFR-7, [[decisions]] D5, D16, D18
+Status: Done (reviewed 2026-10-20)
+
+Clarification (2026-10-20, two via user Q&A — architect-raised gaps):
+- **Non-dice movement pacing ([[decisions]] D18):** card/teleport moves
+  (Chance/Community Chest "go back 3", "advance to <space>") animate
+  **step-by-step along the board-order path** exactly like a dice roll — the
+  engine read model emits the ordered space list for these events. A **jailing**
+  move (Go-To-Jail corner, Go-To-Jail card, third consecutive doubles —
+  FR-I2 causes, FR-D3) is the single exception: it plays **one direct slide**
+  to the Jail corner, never walking the path (visually consistent with "no GO
+  salary for jailing", FR-G4/FR-I2). UI-11's "moved token" is read as this
+  split; D16/6 confirmed for dice + card moves.
+- **Bankrupt token (FR-M5 confirmed):** when a player goes bankrupt, their
+  token is **removed** from every peer's board — never rendered greyed or
+  marked. This restates FR-M5 ("token removed from all replicas consistently")
+  and [[f11-debt-bankruptcy-win]] US-F11.6 for the board renderer; the
+  transient "bankrupt status" wording in UI-9's roster refers to engine state
+  during the bankruptcy flow, not a persistent boarded ghost.
 
 **As a** player
 **I want** an original flat vector board that reflects all state — ownership,
@@ -90,8 +108,11 @@ Ownership is shown in the owner's player colour; house/hotel markers match
 the group's building model (FR-J2 states); a mortgaged property renders
 visibly face-down/greyed (FR-L1); the Jail corner distinguishes imprisoned
 from Just Visiting tokens (FR-I2/FR-I6). Tokens animate **step-by-step
-along the movement path**, identically on all peers (UI-11); the dice
-result is visible with the movement. Animation is presentation-only — it
+along the movement path**, identically on all peers (UI-11); card advances
+and back-moves walk the board-order path, a jailing move slides directly
+to the Jail corner (D18); the dice result is visible with the movement.
+A bankrupt player's token is removed from every peer's board (FR-M5).
+Animation is presentation-only — it
 never gates command submission/processing and replay derives the final
 space regardless (NFR-3).
 
@@ -107,6 +128,15 @@ space regardless (NFR-3).
   (FR-I2/FR-I6).
 - [ ] A dice roll animates the token step-by-step to the destination on every
   peer; the final space equals the replay-derived space (NFR-3).
+- [ ] A card advance ("advance to <space>") or back-move ("go back 3")
+  animates the token step-by-step along the board-order path the engine read
+  model emits, on every peer (D18).
+- [ ] A jailing move (Go-To-Jail corner/card, third consecutive doubles)
+  animates as one direct slide of the token to the Jail corner,
+  without walking intervening spaces (D18, FR-I2).
+- [ ] When a player goes bankrupt (FR-M5), their token is removed from every
+  peer's board render — no greyed or marked remnant remains
+  ([[f11-debt-bankruptcy-win]] US-F11.6).
 - [ ] Animation delay never delays command processing; interactions work while
   an animation is in flight (UI-11).
 

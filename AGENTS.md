@@ -20,7 +20,7 @@ Guidance for all agents working in this repository.
 - Markdown documentation lives in `wiki/` (domain knowledge) and `docs/` (guides, how-tos).
 - `wiki/` is an Obsidian vault: use `[[wikilinks]]` between pages, keep pages concise,
   and avoid duplicating content that can be linked instead.
-- Architecture decisions are recorded as ADRs in `wiki/adr-NNNN-<topic>.md`,
+- Architecture decisions are recorded as ADRs in `wiki/adr/adr-NNNN-<topic>.md`,
   indexed from `wiki/decisions.md`. Agents must check existing ADRs before
   proposing design changes; when a decision changes, the **ba** agent adds a
   new ADR and updates the old one's status (e.g. Superseded by `adr-NNNN`).

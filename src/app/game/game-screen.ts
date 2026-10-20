@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { OverlayHost } from './overlays/overlay-host';
 import { SidePanel } from './panel/side-panel';
 import { ControlsBar } from './controls/controls-bar';
+import { BoardSurface } from './board/board-surface';
+import { GameScreenStore } from '../core/game/game-screen-store';
 
 /**
  * US-F13.1: fixed three-region game screen (UI-9/D16): board centre, side
@@ -11,8 +13,10 @@ import { ControlsBar } from './controls/controls-bar';
  */
 @Component({
   selector: 'app-game-screen',
-  imports: [OverlayHost, SidePanel, ControlsBar],
+  imports: [OverlayHost, SidePanel, ControlsBar, BoardSurface],
   templateUrl: './game-screen.html',
   styleUrl: './game-screen.css',
 })
-export class GameScreen {}
+export class GameScreen {
+  protected readonly store = inject(GameScreenStore);
+}

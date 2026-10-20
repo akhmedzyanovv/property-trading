@@ -1,0 +1,87 @@
+.board-viewport {
+  overflow: auto;
+  block-size: 100%;
+  touch-action: pan-x pan-y;
+  padding: 0.5rem;
+  box-sizing: border-box;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(3rem, 1fr));
+  grid-template-rows: repeat(11, minmax(3rem, 1fr));
+  inline-size: min(100%, 41rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  gap: 1px;
+  background: var(--color-line);
+  border: 2px solid var(--color-line-strong);
+  border-radius: 6px;
+}
+
+.space {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  background: color-mix(
+    in srgb,
+    var(--owner, var(--color-surface-raised)) 22%,
+    var(--color-surface-raised)
+  );
+  color: var(--color-ink);
+  cursor: pointer;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  min-height: 44px;
+}
+
+.space:hover,
+.space:focus-visible {
+  filter: brightness(0.95);
+}
+
+.space__band {
+  display: block;
+  block-size: 22%;
+  background: var(--band, var(--color-line-heavy, #c9c4b0));
+}
+
+/* Colour-group band palette keyed to ColourGroupId (D4). */
+.space[data-group='brown'] {
+  --band: var(--group-brown);
+}
+.space[data-group='light-blue'] {
+  --band: var(--group-light-blue);
+}
+.space[data-group='pink'] {
+  --band: var(--group-pink);
+}
+.space[data-group='orange'] {
+  --band: var(--group-orange);
+}
+.space[data-group='red'] {
+  --band: var(--group-red);
+}
+.space[data-group='yellow'] {
+  --band: var(--group-yellow);
+}
+.space[data-group='green'] {
+  --band: var(--group-green);
+}
+.space[data-group='dark-blue'] {
+  --band: var(--group-dark-blue);
+}
+
+.space__name {
+  display: block;
+  align-self: stretch;
+  padding: 0.1rem;
+  font-size: 0.55rem;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: break-word;
+}

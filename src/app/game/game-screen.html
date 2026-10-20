@@ -1,7 +1,10 @@
 <div class="screen">
-  <section class="screen__board" data-region="board" aria-label="Board">
-    <p class="screen__placeholder">Board — built in US-F13.2</p>
-  </section>
+<app-board-surface
+  class="screen__board"
+  data-region="board"
+  [ownerColourBySpace]="store.ownerColourBySpace()"
+  (spaceTapped)="store.openDeed($event)"
+/>
 
   <app-side-panel data-region="panel" />
 

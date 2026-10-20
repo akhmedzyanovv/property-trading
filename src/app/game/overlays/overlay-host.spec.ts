@@ -17,6 +17,7 @@ const ALL_KINDS: readonly SituationKind[] = [
 describe('OverlayHost', () => {
   let fixture: ComponentFixture<OverlayHost>;
   let overlay: SituationOverlayService;
+  let patched = false;
 
   function dialog(): HTMLDialogElement {
     const el = fixture.nativeElement.querySelector('dialog');
@@ -31,6 +32,7 @@ describe('OverlayHost', () => {
   beforeEach(async () => {
     // jsdom lacks showModal; give it a recording implementation for both worlds.
     if (!HTMLDialogElement.prototype.showModal) {
+      patched = true;
       Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
         value: function showModal(this: HTMLDialogElement) {
           this.open = true;
@@ -50,7 +52,12 @@ describe('OverlayHost', () => {
   });
 
   afterEach(() => {
-    delete (HTMLDialogElement.prototype as { showModal?: unknown }).showModal;
+    // Only clean up our own patch; a future jsdom with a native (possibly
+    // non-configurable) showModal binding must not make afterEach throw.
+    if (patched) {
+      delete (HTMLDialogElement.prototype as { showModal?: unknown }).showModal;
+      patched = false;
+    }
   });
 
   function openAndTicked(kind: SituationKind): void {

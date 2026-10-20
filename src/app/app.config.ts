@@ -26,7 +26,7 @@ export const appConfig: ApplicationConfig = {
       useFactory: () => {
         // TEMPORARY fixture wiring until the engine store lands in F2/F3.
         const source = new FixtureGameStateSource();
-        source.startDemoTicker();
+        source.startDemoTicker(); // REMOVE-IN F2/F3 (demo ticker)
         return source;
       },
     },

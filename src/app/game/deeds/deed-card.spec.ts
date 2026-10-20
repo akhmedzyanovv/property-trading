@@ -34,7 +34,7 @@ function deedDialog(harness: DeedCardHarness): HTMLDialogElement {
  * schedule, house/hotel costs, mortgage value — FR-B2); the side-panel deed
  * list opens the same views; read-only for other players' deeds.
  */
-describe('DeeCard', () => {
+describe('DeedCard', () => {
   it('renders a site deed with rent ladder, build costs, mortgage and owner', async () => {
     const harness = await setupDeedCard();
     harness.store.openDeed(16);

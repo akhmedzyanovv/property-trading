@@ -1,3 +1,8 @@
+/*
+ * Panel children: fixed-count scrollable regions. The players wrapper is a
+ * `display: contents` box on desktop so roster/deeds/log land in the three
+ * template rows exactly as before the wrapper existed.
+ */
 .panel {
   display: grid;
   grid-template-rows: auto minmax(0, 1.2fr) minmax(0, 1fr);
@@ -11,6 +16,22 @@
   overflow: hidden;
 }
 
+/*
+ * The list hosts (app-deed-list, app-message-log) must themselves be boundable
+ * scroll contexts: a single minmax(0, 1fr) row makes their root element a
+ * stretched grid item, so its overflow-y actually engages.
+ */
+.panel > app-deed-list,
+.panel > app-message-log {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.panel__players {
+  display: contents;
+}
+
 .panel__summary {
   display: none;
 }
@@ -20,8 +41,25 @@
   overflow-y: auto;
 }
 
-/* Mobile (≤767px, NFR-6): roster collapses to a fixed summary tap-target. */
-@media (max-width: 767px) {
+/* Mobile & landscape-phone (≤767px wide or ≤460px tall, NFR-6): roster
+   collapses to a fixed summary tap-target. */
+@media (max-width: 767px), (max-height: 460px) {
+  /*
+   * Fixed-count grid item for players regardless of roster expansion state:
+   * summary bar when collapsed, a height-capped scrollable roster when
+   * expanded — the deed list and feed tracks are never re-sized (AC-5).
+   */
+  .panel__players {
+    display: block;
+    min-height: 0;
+    max-block-size: 20dvh;
+    overflow-y: auto;
+  }
+
+  .panel {
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 0.6fr);
+  }
+
   .panel__summary {
     display: flex;
     align-items: center;
@@ -53,8 +91,6 @@
 
   .panel__roster {
     display: flex;
-    overflow-y: auto;
-    max-block-size: 40dvh;
   }
 
   .panel__roster--collapsed {

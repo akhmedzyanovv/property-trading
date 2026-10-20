@@ -55,6 +55,15 @@ module.exports = defineConfig([
             { target: './src/application', from: './src/infrastructure' },
             { target: './src/application', from: './src/app' },
             { target: './src/infrastructure', from: './src/app' },
+            // Presentation → Infrastructure boundary (adr-0002): app code may
+            // not import concrete adapters directly; the composition root
+            // ./src/app/app.config.ts is the one allowed wiring point.
+            {
+              target: './src/app/**/!(app.config).ts',
+              from: './src/infrastructure',
+              message:
+                'Presentation components must depend on ports (injection tokens), not on concrete Infrastructure; wire adapters in ./src/app/app.config.ts (adr-0002, composition root).',
+            },
           ],
         },
       ],

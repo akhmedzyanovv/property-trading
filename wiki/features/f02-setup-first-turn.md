@@ -26,6 +26,13 @@ Parking, GO, Income Tax, Luxury Tax); Title Deeds for all 28 properties
 16+16 card decks; 32 Houses / 12 Hotels stock; 2d6 dice; £1,500 start cash;
 £200 GO salary; Spaces ordered cheapest brown → top-value Site.
 
+*Validation ownership (arising from the F13.1 review, 2026-10-20):* US-F2.1
+owns confirming the board/deed data against the rule set. The current
+`src/domain/board/board-data.ts` values (classic-UK prices paired with
+US-style rent ladders, file-marked `// Validated by F2 US-F2.1`) are a
+provisional placeholder, **not** canon — US-F2.1's validation decides what
+becomes the fixed data (D5).
+
 **Acceptance criteria:**
 - [ ] Every peer renders the same 40-space board from the same static data.
 - [ ] Each of the 28 properties exposes purchase price, rent schedule and

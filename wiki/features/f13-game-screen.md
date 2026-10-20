@@ -24,7 +24,7 @@ composer), [[f10-mortgages]] (mortgage actions), [[f11-debt-bankruptcy-win]]
 
 ## US-F13.1 — Game screen layout with roster and deed views
 Trace: UI-9, UI-12, NFR-6, FR-B2, NFR-7, [[decisions]] D4, D16, [[adr-0001-network-architecture]]
-Status: Ready
+Status: Done (reviewed 2026-10-20)
 
 Clarification (2026-10-20, all five via user Q&A — defaults confirmed):
 - **Space names:** F13.1 ships neutral placeholder names ("Brown Site 1",
@@ -63,14 +63,14 @@ open by tapping an owned board space (read-only for others' deeds) and from a
 side-panel deed list grouped by colour group; text paraphrased (NFR-7).
 
 **Acceptance criteria:**
-- [ ] Desktop shows exactly the three regions (board / roster+log / controls
+- [x] Desktop shows exactly the three regions (board / roster+log / controls
   bar); no flow-specific layout changes.
-- [ ] The roster shows every player's name, token mark, cash balance, and
+- [x] The roster shows every player's name, token mark, cash balance, and
   Jail/GOOJF/bankrupt status, updating from engine state only.
-- [ ] Tapping any owned board space opens the Title Deed card for that
+- [x] Tapping any owned board space opens the Title Deed card for that
   property; the side-panel deed list opens the same views.
-- [ ] All six situation overlays open modally above this layout.
-- [ ] On a phone viewport the board pans/scrolls, the roster collapses to a
+- [x] All six situation overlays open modally above this layout.
+- [x] On a phone viewport the board pans/scrolls, the roster collapses to a
   summary, feed and controls bar remain fixed; portrait and landscape both
   usable (NFR-6).
 

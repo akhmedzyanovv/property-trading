@@ -1,23 +1,17 @@
 import { Component, input, output } from '@angular/core';
 import { BOARD_SPACES } from '../../../domain/board/board-data';
 import { SpaceId, type BoardSpace } from '../../../domain/board/space';
-
-/** CSS grid cell (row, col) of a space on the 11×11 ring. */
-function gridRowCol(id: SpaceId): { row: number; col: number } {
-  if (id < 10) return { row: 11 - id, col: 11 };
-  if (id === 10) return { row: 1, col: 11 };
-  if (id < 20) return { row: 1, col: 21 - id };
-  if (id === 20) return { row: 1, col: 1 };
-  if (id < 30) return { row: id - 19, col: 1 };
-  if (id === 30) return { row: 11, col: 1 };
-  return { row: 11, col: id - 29 };
-}
+import type { BuildingLevel } from '../../../domain/game/game-snapshot';
+import { spaceRectCss, tokenAnchor, type BoardPoint } from './board-layout';
+import type { BoardToken } from './board-token';
 
 /**
- * Minimal static board (US-F13.1): 11×11 ring with colour-group bands,
- * neutral names and ownership tint; every space is a ≥44px button emitting
- * its SpaceId. US-F13.2 replaces the internals; this outer contract
- * (owner input + spaceTapped output) stays.
+ * Flat vector board (US-F13.2, UI-10/D16): 13×13 ring with colour-group
+ * bands, ownership tint, building markers, mortgage state and jail zones.
+ * Every space is a ≥44px button emitting its SpaceId; names render verbatim
+ * from BOARD_SPACES (NFR-7 — no brand art or quoted prose). The token layer
+ * is an absolutely-positioned, pointer-transparent overlay whose positions
+ * step-cadence from the TokenAnimationService.
  */
 @Component({
   selector: 'app-board-surface',
@@ -30,14 +24,58 @@ export class BoardSurface {
   /** Space id → owner token colour (provided by the GameScreenStore). */
   readonly ownerColourBySpace = input<ReadonlyMap<SpaceId, string>>(new Map());
 
+  /** Space id → standing buildings (FR-J2); absent = none. */
+  readonly buildingsBySpace = input<ReadonlyMap<SpaceId, BuildingLevel>>(new Map());
+
+  /** Spaces currently mortgaged (FR-L1): rendered face-down/greyed. */
+  readonly mortgagedBySpace = input<ReadonlySet<SpaceId>>(new Set());
+
+  /** Animated token view-models (bankrupt players never appear). */
+  readonly tokens = input<readonly BoardToken[]>([]);
+
+  /** Dice read-out for the centre well (UI-11); null → calm placeholder. */
+  readonly centreDice = input<readonly [number, number] | null>(null);
+
   readonly spaceTapped = output<SpaceId>();
 
   protected gridArea(space: BoardSpace): string {
-    const { row, col } = gridRowCol(space.id);
-    return `${row} / ${col}`;
+    return spaceRectCss(space.id);
   }
 
   protected ownerColour(space: BoardSpace): string | null {
     return this.ownerColourBySpace().get(space.id) ?? null;
+  }
+
+  protected isMortgaged(space: BoardSpace): boolean {
+    return this.mortgagedBySpace().has(space.id);
+  }
+
+  /** aria-label with the mortgage state appended when present (FR-L1). */
+  protected ariaLabel(space: BoardSpace): string {
+    return this.isMortgaged(space) ? `${space.name}, mortgaged` : space.name;
+  }
+
+  /**
+   * Standing buildings of a Site (0–4 houses or one hotel); null for every
+   * non-Site space so markers can never appear there regardless of input.
+   */
+  protected buildingLevel(space: BoardSpace): BuildingLevel | null {
+    if (space.kind !== 'site') return null;
+    const level = this.buildingsBySpace().get(space.id);
+    return level === undefined ? 0 : level;
+  }
+
+  protected isHotel(level: BuildingLevel): boolean {
+    return level === 'hotel';
+  }
+
+  /** 0…n indices for the house markers of a numeric level. */
+  protected houseSlots(level: BuildingLevel): number[] {
+    return typeof level === 'number' ? Array.from({ length: level }, (_, i) => i) : [];
+  }
+
+  /** Percentage x/y of a token on the board (slot-offset, jail-aware). */
+  protected tokenAnchorPoint(token: BoardToken): BoardPoint {
+    return tokenAnchor(token.spaceId, { jailed: token.jailed, slot: token.slot });
   }
 }

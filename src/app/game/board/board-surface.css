@@ -7,10 +7,11 @@
 }
 
 .board {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(11, minmax(3rem, 1fr));
-  grid-template-rows: repeat(11, minmax(3rem, 1fr));
-  inline-size: min(100%, 41rem);
+  grid-template-columns: repeat(13, minmax(2.6rem, 1fr));
+  grid-template-rows: repeat(13, minmax(2.6rem, 1fr));
+  inline-size: min(100%, 44rem);
   aspect-ratio: 1;
   margin-inline: auto;
   gap: 1px;
@@ -46,35 +47,11 @@
 
 .space__band {
   display: block;
-  block-size: 22%;
+  flex: 0 0 22%;
   background: var(--band, var(--color-line-heavy, #c9c4b0));
 }
 
-/* Colour-group band palette keyed to ColourGroupId (D4). */
-.space[data-group='brown'] {
-  --band: var(--group-brown);
-}
-.space[data-group='light-blue'] {
-  --band: var(--group-light-blue);
-}
-.space[data-group='pink'] {
-  --band: var(--group-pink);
-}
-.space[data-group='orange'] {
-  --band: var(--group-orange);
-}
-.space[data-group='red'] {
-  --band: var(--group-red);
-}
-.space[data-group='yellow'] {
-  --band: var(--group-yellow);
-}
-.space[data-group='green'] {
-  --band: var(--group-green);
-}
-.space[data-group='dark-blue'] {
-  --band: var(--group-dark-blue);
-}
+/* Colour-group band palette keyed to ColourGroupId lives in styles.css (D4). */
 
 .space__name {
   display: block;
@@ -84,4 +61,139 @@
   line-height: 1.15;
   text-align: center;
   overflow-wrap: break-word;
+}
+
+.space__art {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.05rem 0.15rem 0 0;
+}
+
+.art {
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+}
+
+/* Mortgage (FR-L1): content greys to a face-down deed; band stays owner-tinted. */
+.space.is-mortgaged .space__name,
+.space.is-mortgaged .space__art {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.space__deed-down {
+  position: absolute;
+  inset-block-end: 12%;
+  inset-inline-end: 12%;
+  inline-size: 30%;
+  max-inline-size: 1.4rem;
+  aspect-ratio: 5 / 3;
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: 2px;
+  background:
+    linear-gradient(45deg, transparent 46%, var(--color-line-strong) 46% 54%, transparent 54%),
+    color-mix(in srgb, var(--color-surface-raised) 80%, var(--color-line));
+}
+
+/* Building markers (FR-J2): 1–4 houses or one hotel per Site. */
+.building {
+  position: absolute;
+  inset-block-start: calc(22% + 1px);
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.building__house,
+.building--hotel {
+  inline-size: 0.55rem;
+  block-size: 0.42rem;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.building__house {
+  background: var(--color-ok);
+  clip-path: polygon(50% 0, 100% 45%, 100% 100%, 0 100%, 0 45%);
+}
+
+.building--hotel {
+  background: var(--color-danger);
+  clip-path: polygon(50% 0, 100% 30%, 100% 100%, 0 100%, 0 30%);
+}
+
+/* Jail corner (FR-I2/FR-I6): bars quadrant + visiting strip zones. */
+.jail-zone {
+  position: absolute;
+  pointer-events: none;
+  border: 1px dashed var(--color-line-strong);
+}
+
+.jail-zone--bars {
+  inset-block: 6% 50%;
+  inset-inline: 50% 6%;
+}
+
+.jail-zone--visiting {
+  inset-block: 50% 6%;
+  inset-inline: 6% 50%;
+}
+
+/* Token layer: pointer-transparent overlay over the whole board. */
+.token-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.token {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.45);
+  background: var(--token-colour, var(--color-faint));
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  transform: translate(-50%, -50%);
+  transition: left var(--token-step, 180ms) ease, top var(--token-step, 180ms) ease;
+}
+
+.token[data-jailed='true'] {
+  --token-step: 420ms; /* D18: one slower direct slide */
+}
+
+/* Centre well: dice read-out (UI-11). */
+.centre-well {
+  position: absolute;
+  inset: calc(200% / 13) calc(200% / 13);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  grid-area: 3 / 3 / span 9 / span 9;
+  background: var(--color-board);
+  border: 1px solid var(--color-line);
+}
+
+.die {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 5px;
+  background: var(--color-surface-raised);
+  border: 1.5px solid var(--color-line-strong);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.centre-well__hint {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--color-faint);
 }

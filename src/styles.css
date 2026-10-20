@@ -1,3 +1,21 @@
+/* US-F13.2 shared board art declarations (moved from board-surface.css to
+   stay within the anyComponentStyle budget). */
+.space[data-group='brown'] { --band: var(--group-brown); }
+.space[data-group='light-blue'] { --band: var(--group-light-blue); }
+.space[data-group='pink'] { --band: var(--group-pink); }
+.space[data-group='orange'] { --band: var(--group-orange); }
+.space[data-group='red'] { --band: var(--group-red); }
+.space[data-group='yellow'] { --band: var(--group-yellow); }
+.space[data-group='green'] { --band: var(--group-green); }
+.space[data-group='dark-blue'] { --band: var(--group-dark-blue); }
+
+svg.art {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* US-F13.1: global design tokens for the game screen (UI-9, D16). */
 :root {
   color-scheme: light;

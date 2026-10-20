@@ -31,7 +31,8 @@ exactly like in the physical game.
   continues the same sequence (FR-G6/NFR-3).
 
 ## US-F6.2 — Advance-to-named-space cards with salary rules
-Trace: FR-G2, FR-D4, [[decisions]] D4, [[f03-turn-movement]] US-F3.4
+Trace: FR-G2, FR-D4, [[decisions]] D4, D18, [[f03-turn-movement]] US-F3.4,
+[[f13-game-screen]] US-F13.2
 Status: Ready
 
 **As a** player drawing an "advance to …" card
@@ -42,6 +43,9 @@ movement.
 **Rules in force:** salary is paid when the card's path crosses or lands on GO
 (FR-G2 with FR-D4); moves to Jail or backwards in board order pay nothing.
 After the move, the landed space is resolved as a normal landing.
+Visual pacing: the advance animates step-by-step along the board-order path
+the engine read model emits ([[f13-game-screen]] US-F13.2, D18); no GO salary
+is implied or shown for jailing moves, which slide directly (D18).
 
 **Acceptance criteria:**
 - [ ] Card movement places the token on the named space; the landed space then

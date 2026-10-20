@@ -19,7 +19,8 @@ Related: [[f01-create-share-room]] (first consumer), [[f02-setup-first-turn]],
 ## US-F0.1 — Create the Angular workspace and application
 Trace: [[adr-0001-network-architecture]] (framework row), [[business-requirements]]
 NFR-7, [[decisions]] D4
-Status: Ready
+Status: Done (reviewed 2026-10-20; env caveat for US-F0.3: Angular CLI 22.2.3
+requires Node ≥ 24.15 — local default is v24.13.0, Node v26.12.0 was used)
 
 **As a** developer on the team
 **I want** the repository to contain a runnable, buildable Angular workspace
@@ -39,13 +40,13 @@ must never appear as an app title, package name, page title or README text
 (rule *prose* is never shipped in code anyway — that is F2's concern).
 
 **Acceptance criteria:**
-- [ ] A new Angular workspace with a single app exists in the repo; `npm ci`
+- [x] A new Angular workspace with a single app exists in the repo; `npm ci`
   (or the documented package manager's install) and `ng build` succeed on a
   clean checkout.
-- [ ] TypeScript strict mode is enabled (ADR-0001 framework row).
-- [ ] The app title/package name uses "Property Trading" (placeholders
+- [x] TypeScript strict mode is enabled (ADR-0001 framework row).
+- [x] The app title/package name uses "Property Trading" (placeholders
   acceptable, D4); the trademarked brand name appears nowhere in the scaffold.
-- [ ] The chosen Angular version, package manager and any non-default
+- [x] The chosen Angular version, package manager and any non-default
   workspace options are documented (see US-F0.3).
 
 ## US-F0.2 — Clean Architecture directory scaffold

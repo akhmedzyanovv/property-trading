@@ -52,7 +52,10 @@ must never appear as an app title, package name, page title or README text
 ## US-F0.2 — Clean Architecture directory scaffold
 Trace: [[business-requirements]] NFR-2, [[adr-0001-network-architecture]]
 design point 5, AGENTS.md (dependency rule)
-Status: Ready
+Status: Done (reviewed 2026-10-20; layer homes + per-layer READMEs, ESLint
+boundary enforcement (`import-x` zones + framework bans) and a plain-Node
+Vitest lane all proven green; config landed as `eslint.config.js` (CommonJS),
+not the planned `.mjs` — content matches adr-0002 enforcement point 4)
 
 **As a** developer implementing F1–F13
 **I want** empty structural homes for Domain, Application, Infrastructure and
@@ -81,16 +84,16 @@ design-pointer, not a user open question — it does not block F0 from being
 `Ready`.
 
 **Acceptance criteria:**
-- [ ] The workspace contains clearly identified empty homes for domain,
+- [x] The workspace contains clearly identified empty homes for domain,
   application, infrastructure and presentation code, laid out as recorded in
   `adr-0002-project-structure`.
-- [ ] Each layer home carries a short README (or folder doc comment) stating
+- [x] Each layer home carries a short README (or folder doc comment) stating
   the dependency rule and what belongs (and never belongs) in that layer —
   including "engine is framework-free" (NFR-2) in Domain/Application.
-- [ ] A lint/architecture check or documented review rule exists (or a
+- [x] A lint/architecture check or documented review rule exists (or a
   TODO-with-owner is recorded in `adr-0002`) so that inward-dependency
   violations are detectable, not merely conventional.
-- [ ] No domain/game data is created in F0 (FR-B1–B3 stay with F2).
+- [x] No domain/game data is created in F0 (FR-B1–B3 stay with F2).
 
 ## US-F0.3 — Verified build & test commands, documented
 Trace: AGENTS.md (Verification section), [[adr-0001-network-architecture]]

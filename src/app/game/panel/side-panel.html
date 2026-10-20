@@ -1,5 +1,25 @@
 <aside class="panel" aria-label="Players and messages">
-  <app-player-roster />
+  <!-- Mobile-only summary tap-target for the roster (NFR-6, AC-5). -->
+  <button
+    type="button"
+    class="panel__summary"
+    [attr.aria-expanded]="rosterExpanded()"
+    [attr.aria-controls]="'roster-full'"
+    (click)="toggleRoster()"
+  >
+    <span class="panel__summary-title">Players</span>
+    <span class="panel__summary-data">{{ summary() }}</span>
+    <span class="panel__summary-caret" aria-hidden="true">{{ rosterExpanded() ? '▲' : '▼' }}</span>
+  </button>
+
+  <div
+    id="roster-full"
+    class="panel__roster"
+    [class.panel__roster--collapsed]="!rosterExpanded()"
+  >
+    <app-player-roster />
+  </div>
+
   <app-deed-list />
   <app-message-log />
 </aside>

@@ -24,6 +24,7 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-19 | Mortgage / lift are "any time" actions: added to the NFR-5 command-ownership whitelist next to build/sell/trade (amends UI-2; property-level guards unchanged) — user Q&A confirming ba proposal | [[business-requirements]] UI-2, FR-L1/L2 |
 | 2026-10-20 | Non-dice token moves animate step-by-step along the board path except a jailing move, which slides directly to the Jail corner (scopes UI-11/D16/6); bankrupt token removal per FR-M5 confirmed for the board renderer | [[business-requirements]] UI-11, FR-I2, FR-M5, [[f13-game-screen]] |
 | 2026-10-20 | Project structure: single Angular app; layers src/domain, src/application, src/infrastructure, Presentation = src/app; ports in Application, composition root in app.config.ts; ESLint boundary enforcement | [[adr-0002-project-structure]] |
+| 2026-10-21 | Visual design system "Paper / Warm Editorial": palette unchanged, max 3 font families (Fraunces 600–700 display / Inter 400–600 body / IBM Plex Mono 500 numerics) self-hosted via @fontsource — no CDN; exactly three shadow tokens; dark mode deferred | [[adr-0003-visual-design-typography]] |
 
 ## Decision log — requirements session, 2026-10-19
 

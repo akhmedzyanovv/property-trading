@@ -29,6 +29,7 @@ is `Done` ([[f00-app-init]]).
 | F11 | Debt, bankruptcy & win | Structured settlement, insolvency wizard, bankruptcy resolution, win screen, mesh exit | FR-M1–M5, FR-N1–N3, UI-5, UI-8 | Ready | [[f11-debt-bankruptcy-win]] |
 | F12 | Connection robustness | State-hash consistency check, self-heal via log-tail requests, sequencer continuity | NFR-2, NFR-8, NFR-4 | Ready | [[f12-connection-robustness]] |
 | F13 | Game screen: layout, board, notifications, controls | Cross-cutting screen: board centre + roster/log side panel + controls bar, vector board, token animation, deed views, event log + toasts, state→controls mapping, mortgage whitelisting | §5.1 UI-9–UI-14, NFR-2/3/5/6/7, D16, D17 | Ready | [[f13-game-screen]] |
+| F14 | Design system & typography | Cross-cutting presentation restyle: "Paper / Warm Editorial" tokens, self-hosted Fraunces/Inter/IBM Plex Mono, figures in mono, three-token depth model — no behaviour change | [[adr-0003-visual-design-typography]], D4, D16 | Ready | [[f14-design-typography]] |
 
 ---
 
@@ -38,7 +39,10 @@ Every requirement ID of [[business-requirements]] appears in ≥1 story trace.
 **F0 is excluded from this table by design:** as the enabling/infrastructure
 feature it owns no requirement ([[f00-app-init]]) — its traces are to
 [[adr-0001-network-architecture]] (Angular TS strict; framework-free engine)
-and the repo's Clean Architecture convention.
+and the repo's Clean Architecture convention. **F14 is likewise excluded by
+design:** it is a cross-cutting presentation restyle owning no new
+requirement — its traces live in [[adr-0003-visual-design-typography]] and
+D4/D16 ([[f14-design-typography]]).
 
 | Req. group | Covered by |
 |---|---|
@@ -161,3 +165,12 @@ are recorded in [[decisions]] (D8–D11 and D13–D14 for the OQs, D15 for A1 �
   should be recorded as `adr-0002-project-structure` once chosen
   ([[f00-app-init]] US-F0.2). F0 `Ready`; F0 → Done is the gate for starting
   any F1–F13 implementation.
+- **F14 session (2026-10-21):** no new open questions — the design session
+  confirmed via user Q&A: visual direction "Paper / Warm Editorial" (from 4
+  candidates; existing palette already matches), IBM Plex Mono 500 chosen
+  over JetBrains Mono for numeric figures, and self-hosted delivery via npm
+  `@fontsource` (no Google-Fonts/CDN dependency). All recorded in
+  [[adr-0003-visual-design-typography]]; F14 authored `Ready` directly
+  ([[f14-design-typography]] — restyling only, no behaviour change, owns no
+  new requirement, so it is excluded from the coverage table like F0).
+  F0 → Done remains the gate for starting any F1–F14 implementation.

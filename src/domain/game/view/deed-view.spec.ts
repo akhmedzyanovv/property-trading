@@ -7,7 +7,9 @@ import { deedForSpace, groupedDeeds } from './deed-view';
 const snapshot: GameSnapshot = {
   players: [],
   ownership: { 1: 0, 3: 1, 5: 2, 12: 0, 28: 2 },
-  situation: null,
+  turn: null,
+  flow: null,
+  outcome: null,
   log: [],
   positions: {},
   buildings: {},

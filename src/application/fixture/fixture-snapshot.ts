@@ -1,4 +1,5 @@
 import type {
+  ActiveFlow,
   BuildingLevel,
   GameSnapshot,
   MovementEvent,
@@ -8,14 +9,15 @@ import type { PlayerId, PlayerState } from '../../domain/game/player';
 import type { SpaceId } from '../../domain/board/space';
 
 /**
- * Deterministic fixture snapshot for the F13.1/F13.2 game-screen slice.
+ * Deterministic fixture snapshots for the F13 game-screen slice.
  * *Not* engine output: a presentation-agnostic read-model stand-in until the
- * real engine store lands (F2/F3). Replaced by US-F13.4/future features.
+ * real engine store lands (F2/F3) — REPLACED-BY the engine read model.
  */
 
 const PLAYER_SEEDS: readonly Omit<PlayerState, 'id'>[] = [
   {
-    // One player in jail (UI-7 roster badge); seeds the imprisoned token.
+    // Alice (seat 0) is the demo viewer (MY_PLAYER_ID = 0 in the composition root).
+    // Ambient default: jailed on the Jail corner (FR-I6 contrast with Eva).
     name: 'Alice',
     mark: { colour: 'red', glyph: 'A' },
     cash: START_CASH,
@@ -33,7 +35,6 @@ const PLAYER_SEEDS: readonly Omit<PlayerState, 'id'>[] = [
     bankrupt: true,
   },
   {
-    // One player holding two GOOJF cards.
     name: 'Chiara',
     mark: { colour: 'teal', glyph: 'C' },
     cash: START_CASH,
@@ -52,6 +53,51 @@ const PLAYER_SEEDS: readonly Omit<PlayerState, 'id'>[] = [
     bankrupt: false,
   },
   { name: 'Femi', mark: { colour: 'green', glyph: 'F' }, cash: START_CASH, inJail: false, goojfCards: 1, bankrupt: false },
+];
+
+/** Demo viewer seat (Alice). */
+export const FIXTURE_VIEWER: PlayerId = 0;
+
+/**
+ * One scenario key per mapped UI-14 state (US-F13.3 rows, below in brackets),
+ * so every mapped state is demonstrable and spec-able before the engine lands.
+ */
+export type FixtureScenarioKey =
+  | 'ambient' // [12] other player's turn — waiting + any-time family
+  | 'my-roll' // [1] my turn, awaiting roll
+  | 'doubles-again' // [4] rolled doubles — roll again (FR-D2)
+  | 'buy-decision' // [2] FR-E1 buy decision pending
+  | 'auction-my-slot' // [3a] auction open, my bidding slot
+  | 'auction-waiting' // [3b] auction open, another player bids
+  | 'auction-passed' // [3c] auction open, I already passed
+  | 'resolving' // [5] card/tax/rent auto-resolving (UI-6, D9)
+  | 'jailed-turn' // [6/7] jailed turn start with a GOOJF card (UI-7, FR-I3)
+  | 'jailed-turn-no-goojf' // [6/7] jailed turn, GOOJF hidden (FR-I3)
+  | 'jailed-fine' // [8] third failed jail turn — auto £50 (FR-I4)
+  | 'debt-creditor' // [9] escalated debt, I am the creditor (UI-5, D13)
+  | 'debt-debtor' // [9] escalated debt, I am the debtor (UI-8, D13)
+  | 'trade-offer' // [10] trade offer awaits me (UI-3)
+  | 'turn-ended' // [11] turn ends automatically (D16/5)
+  | 'game-over'; // [13] FR-M4 winner screen
+
+/** Human-labeled list for the dev scenario switcher (REMOVE once engine lands). */
+export const FIXTURE_SCENARIOS: readonly { readonly key: FixtureScenarioKey; readonly label: string }[] = [
+  { key: 'ambient', label: 'Other player’s turn' },
+  { key: 'my-roll', label: 'My turn — roll' },
+  { key: 'doubles-again', label: 'My doubles — roll again' },
+  { key: 'buy-decision', label: 'Buy decision (landing)' },
+  { key: 'auction-my-slot', label: 'Auction — my bid slot' },
+  { key: 'auction-waiting', label: 'Auction — waiting' },
+  { key: 'auction-passed', label: 'Auction — I passed' },
+  { key: 'resolving', label: 'Event auto-resolving' },
+  { key: 'jailed-turn', label: 'Jailed turn (GOOJF)' },
+  { key: 'jailed-turn-no-goojf', label: 'Jailed turn (no GOOJF)' },
+  { key: 'jailed-fine', label: 'Jail fine charging' },
+  { key: 'debt-creditor', label: 'Debt — I am creditor' },
+  { key: 'debt-debtor', label: 'Debt — I am debtor' },
+  { key: 'trade-offer', label: 'Trade offer for me' },
+  { key: 'turn-ended', label: 'Turn ended' },
+  { key: 'game-over', label: 'Game over' },
 ];
 
 /** Partial ownership covering every colour group plus stations/utilities. */
@@ -100,36 +146,261 @@ const LAST_MOVEMENT_SEED: MovementEvent = {
   dice: [5, 4],
 };
 
+const BASE_LOG = [
+  { id: 'f-log-1', text: 'Alice rolled 7 and landed on Brown Site 1.' },
+  { id: 'f-log-2', text: 'Ben bought Orange Site 1 for £180.' },
+  { id: 'f-log-3', text: 'Chiara paid £20 rent to Alice.' },
+] as const;
+
 /**
- * Builds the fixture snapshot. `seedVariant` shifts cash balances so a caller
- * (demo ticker / update tests) can prove that pushed snapshots reach the UI.
- * Positions/buildings/mortgage stay static across variants so tokens don't
- * thrash during the demo ticker.
+ * Per-scenario turn/flow/outcome wiring (the US-F13.3 mapping rows). Roles:
+ * viewer `me` is always seat 0 (Alice); turn holders and flow participants
+ * vary so every row renders for every seat.
  */
-export function createFixtureSnapshot(seedVariant = 0): GameSnapshot {
+function scenarioState(key: FixtureScenarioKey): {
+  readonly players: readonly PlayerState[];
+  readonly turn: GameSnapshot['turn'];
+  readonly flow: ActiveFlow | null;
+  readonly outcome: GameSnapshot['outcome'];
+  readonly log: readonly { id: string; text: string; blocking?: boolean }[];
+  /** Position merges (e.g. jailed players stand on the Jail corner, FR-I2). */
+  readonly positionsPatch?: Partial<Record<PlayerId, SpaceId>>;
+  /** Ownership merges/deletes (e.g. the buy-decision space is unowned). */
+  readonly ownershipPatch?: Partial<Record<SpaceId, PlayerId | undefined>>;
+} {
+  const players0 = PLAYER_SEEDS.map((seed, index) => ({ ...seed, id: index }) as PlayerState);
+  // Ambient keeps the seeded jail contrast; every other Alice-involving row
+  // (rows 1/2/3/4/5/9/10/11) needs her out of jail to read correctly.
+  const jailedScenarios: readonly FixtureScenarioKey[] = [
+    'ambient',
+    'jailed-turn',
+    'jailed-turn-no-goojf',
+    'jailed-fine',
+    'game-over',
+  ];
+  const players = jailedScenarios.includes(key)
+    ? players0
+    : players0.map((p) => (p.id === 0 ? { ...p, inJail: false } : p));
+
+  const turnFor = (player: PlayerId, doublesRollAgain = false) => ({
+    player,
+    phase: 'awaiting-roll' as const,
+    doublesRollAgain,
+  });
+  /** The unowned Brown Site 1 the demo buy/auction flows revolve around. */
+  const unownedSpaceOne = { ownershipPatch: { 1: undefined } };
+
+  switch (key) {
+    case 'ambient':
+      return { players, turn: turnFor(2), flow: null, outcome: null, log: BASE_LOG };
+    case 'my-roll':
+      return { players, turn: turnFor(0), flow: null, outcome: null, log: BASE_LOG };
+    case 'doubles-again':
+      return { players, turn: turnFor(0, true), flow: null, outcome: null, log: BASE_LOG };
+    case 'buy-decision':
+      return {
+        players,
+        turn: turnFor(0),
+        flow: { kind: 'buy-decision', player: 0, space: 1 },
+        outcome: null,
+        log: BASE_LOG,
+        positionsPatch: { 0: 1 }, // the demo landing on Brown Site 1
+        ...unownedSpaceOne,
+      };
+    case 'auction-my-slot':
+      return {
+        players,
+        turn: turnFor(0),
+        flow: { kind: 'auction', slot: 0, passed: [], currentBid: 0, cause: 'decline' },
+        outcome: null,
+        log: [
+          ...BASE_LOG,
+          { id: 'f-log-4', text: 'Alice declined to buy Brown Site 1 — auction opens.', blocking: true },
+        ],
+        positionsPatch: { 0: 1 }, // the demo landing on Brown Site 1
+        ...unownedSpaceOne,
+      };
+    case 'auction-waiting':
+      return {
+        players,
+        turn: turnFor(0),
+        flow: { kind: 'auction', slot: 2, passed: [], currentBid: 10, cause: 'decline' },
+        outcome: null,
+        log: [
+          ...BASE_LOG,
+          { id: 'f-log-4', text: 'Auction open — Chiara bids £10.', blocking: true },
+        ],
+        positionsPatch: { 0: 1 },
+        ...unownedSpaceOne,
+      };
+    case 'auction-passed':
+      return {
+        players,
+        turn: turnFor(0),
+        flow: { kind: 'auction', slot: 2, passed: [0], currentBid: 10, cause: 'decline' },
+        outcome: null,
+        log: [
+          ...BASE_LOG,
+          { id: 'f-log-4', text: 'Auction open — Alice passed, Chiara bids £10.', blocking: true },
+        ],
+        positionsPatch: { 0: 1 },
+        ...unownedSpaceOne,
+      };
+    case 'resolving':
+      return {
+        players,
+        turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false },
+        flow: null,
+        outcome: null,
+        log: [...BASE_LOG, { id: 'f-log-4', text: 'Alice draws a Community Chest card.' }],
+      };
+    case 'jailed-turn':
+      return {
+        players: players.map((p) => (p.id === 0 ? { ...p, inJail: true, goojfCards: 1 } : p)),
+        turn: turnFor(0),
+        flow: null,
+        outcome: null,
+        log: [...BASE_LOG, { id: 'f-log-4', text: 'Alice starts a jailed turn.' }],
+        positionsPatch: { 0: 10 }, // jailed tokens stand on the Jail corner (FR-I2)
+      };
+    case 'jailed-turn-no-goojf':
+      return {
+        players: players.map((p) => (p.id === 0 ? { ...p, inJail: true, goojfCards: 0 } : p)),
+        turn: turnFor(0),
+        flow: null,
+        outcome: null,
+        log: [...BASE_LOG, { id: 'f-log-4', text: 'Alice starts a jailed turn.' }],
+        positionsPatch: { 0: 10 },
+      };
+    case 'jailed-fine':
+      return {
+        players: players.map((p) => (p.id === 0 ? { ...p, inJail: true } : p)),
+        turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false },
+        flow: null,
+        outcome: null,
+        log: [...BASE_LOG, { id: 'f-log-4', text: 'Alice charged the £50 jail fine.' }],
+        positionsPatch: { 0: 10 },
+      };
+    case 'debt-creditor':
+      return {
+        players,
+        turn: turnFor(2),
+        flow: { kind: 'debt-resolution', debtor: 2, creditor: 0 },
+        outcome: null,
+        log: [
+          ...BASE_LOG,
+          { id: 'f-log-4', text: 'Chiara owes Alice £220 — settlement pending.', blocking: true },
+        ],
+      };
+    case 'debt-debtor':
+      return {
+        players,
+        turn: turnFor(0),
+        flow: { kind: 'debt-resolution', debtor: 0, creditor: 2 },
+        outcome: null,
+        log: [
+          ...BASE_LOG,
+          { id: 'f-log-4', text: 'Alice owes Chiara £220 — settlement pending.', blocking: true },
+        ],
+      };
+    case 'trade-offer':
+      return {
+        players,
+        turn: turnFor(2),
+        flow: { kind: 'trade-offer', from: 2, to: 0 },
+        outcome: null,
+        log: [...BASE_LOG, { id: 'f-log-4', text: 'Chiara offers a trade to Alice.' }],
+      };
+    case 'turn-ended':
+      return {
+        players,
+        turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false },
+        flow: null,
+        outcome: null,
+        log: [...BASE_LOG, { id: 'f-log-4', text: 'Alice ends her turn.' }],
+      };
+    case 'game-over':
+      return {
+        players,
+        turn: null,
+        flow: null,
+        outcome: { winner: 0 },
+        log: [...BASE_LOG, { id: 'f-log-4', text: 'Alice wins the game.' }],
+      };
+  }
+}
+
+/**
+ * Builds the fixture snapshot for `scenario`. `seedVariant` shifts cash
+ * balances so a caller (demo ticker / update tests) can prove that pushed
+ * snapshots reach the UI. Positions/buildings/mortgage stay static across
+ * variants so tokens don't thrash during the demo ticker.
+ */
+export function createFixtureSnapshot(scenario: FixtureScenarioKey = 'ambient', seedVariant = 0): GameSnapshot {
   const drift = seedVariant * 10;
-  const players: PlayerState[] = PLAYER_SEEDS.map((seed, index) => ({
-    ...seed,
-    id: index,
-    cash: seed.bankrupt ? 0 : seed.cash + drift,
+  const state = scenarioState(scenario);
+  const players = state.players.map((player) => ({
+    ...player,
+    cash: player.bankrupt ? 0 : player.cash + drift,
   }));
+  const positions = { ...POSITIONS_SEED, ...state.positionsPatch };
+  const ownership = { ...OWNERSHIP_SEED, ...state.ownershipPatch };
+  for (const [space, owner] of Object.entries(state.ownershipPatch ?? {})) {
+    if (owner === undefined) delete ownership[Number(space) as SpaceId];
+  }
   return {
     players,
-    ownership: { ...OWNERSHIP_SEED },
-    situation: null,
-    log: [
-      { id: 'f-log-1', text: 'Alice rolled 7 and landed on Brown Site 1.' },
-      { id: 'f-log-2', text: 'Ben bought Orange Site 1 for £180.' },
-      { id: 'f-log-3', text: 'Chiara paid £20 rent to Alice.' },
-      {
-        id: 'f-log-4',
-        text: 'Open auction — next roll blocked.',
-        blocking: true,
-      },
-    ],
-    positions: { ...POSITIONS_SEED },
+    ownership,
+    turn: state.turn,
+    flow: state.flow,
+    outcome: state.outcome,
+    log: state.log.map((entry) => ({ ...entry })),
+    positions,
     buildings: { ...BUILDINGS_SEED },
     mortgaged: { ...MORTGAGED_SEED },
     lastMovement: LAST_MOVEMENT_SEED,
   };
+}
+
+/**
+ * Re-derives the scenario key behind a snapshot (demo switcher + command
+ * table). Mirrors `scenarioState` — kept in one place per field.
+ */
+export function scenarioKeyOf(state: GameSnapshot): FixtureScenarioKey {
+  if (state.outcome) return 'game-over';
+  if (state.flow) {
+    switch (state.flow.kind) {
+      case 'buy-decision':
+        return 'buy-decision';
+      case 'auction':
+        return state.flow.passed.includes(FIXTURE_VIEWER)
+          ? 'auction-passed'
+          : state.flow.slot === FIXTURE_VIEWER
+            ? 'auction-my-slot'
+            : 'auction-waiting';
+      case 'debt-resolution':
+        return state.flow.debtor === FIXTURE_VIEWER ? 'debt-debtor' : 'debt-creditor';
+      case 'trade-offer':
+        return 'trade-offer';
+    }
+  }
+  const turn = state.turn;
+  if (!turn) return 'ambient';
+  switch (turn.phase) {
+    case 'awaiting-roll': {
+      if (turn.player !== FIXTURE_VIEWER) return 'ambient';
+      if (turn.doublesRollAgain) return 'doubles-again';
+      // Jailed awaiting-roll states (FR-I3): both GOOJF variants converge —
+      // the command table for 'jailed-turn' covers both button sets.
+      return (state.players.find((p) => p.id === FIXTURE_VIEWER)?.inJail ?? false)
+        ? 'jailed-turn'
+        : 'my-roll';
+    }
+    case 'auto-resolving':
+      return (state.players.find((p) => p.id === FIXTURE_VIEWER)?.inJail ?? false)
+        ? 'jailed-fine'
+        : 'resolving';
+    case 'turn-ended':
+      return 'turn-ended';
+  }
 }

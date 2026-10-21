@@ -3,8 +3,9 @@ import { PlayerId, PlayerState } from '../../../domain/game/player';
 import { SpaceId } from '../../../domain/board/space';
 import { TITLE_DEEDS, BOARD_SPACES } from '../../../domain/board/board-data';
 import { deedForSpace } from '../../../domain/game/view/deed-view';
+import { deriveControls, type ControlView } from '../../../domain/game/view/controls-mapping';
 import type { BuildingLevel } from '../../../domain/game/game-snapshot';
-import { GAME_STATE_SOURCE } from './game-state.token';
+import { GAME_STATE_SOURCE, MY_PLAYER_ID } from './game-state.token';
 import { TokenAnimationService } from './token-animation.service';
 import type { BoardToken } from '../../game/board/board-token';
 /**
@@ -16,6 +17,9 @@ export class GameScreenStore {
   private readonly source = inject(GAME_STATE_SOURCE);
   private readonly animation = inject(TokenAnimationService);
 
+  /** The viewer's seat (US-F13.3); presentation-provided, engine-free. */
+  readonly me = inject(MY_PLAYER_ID);
+
   private readonly internal = signal(this.source.snapshot());
 
   constructor() {
@@ -26,8 +30,15 @@ export class GameScreenStore {
   readonly snapshot = computed(() => this.internal());
   readonly players = computed(() => this.snapshot().players);
   readonly ownership = computed(() => this.snapshot().ownership);
-  readonly situation = computed(() => this.snapshot().situation);
   readonly log = computed(() => this.snapshot().log);
+
+  /** US-F13.3 binding controls mapping (UI-14/NFR-5) — engine state only. */
+  private readonly controlsView = computed(() => deriveControls(this.snapshot(), this.me));
+
+  readonly controls = computed<readonly ControlView[]>(() => this.controlsView().controls);
+
+  /** Waiting/blocking indicator line accompanying the controls (UI-14). */
+  readonly controlsStatus = computed<string | null>(() => this.controlsView().status);
 
   /** Token display positions: animation-driven, never consulted by flows (UI-11). */
   readonly positions = computed(() => {

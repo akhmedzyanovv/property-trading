@@ -25,6 +25,11 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-20 | Non-dice token moves animate step-by-step along the board path except a jailing move, which slides directly to the Jail corner (scopes UI-11/D16/6); bankrupt token removal per FR-M5 confirmed for the board renderer | [[business-requirements]] UI-11, FR-I2, FR-M5, [[f13-game-screen]] |
 | 2026-10-20 | Project structure: single Angular app; layers src/domain, src/application, src/infrastructure, Presentation = src/app; ports in Application, composition root in app.config.ts; ESLint boundary enforcement | [[adr-0002-project-structure]] |
 | 2026-10-21 | Visual design system "Paper / Warm Editorial": palette unchanged, max 3 font families (Fraunces 600–700 display / Inter 400–600 body / IBM Plex Mono 500 numerics) self-hosted via @fontsource — no CDN; exactly three shadow tokens; dark mode deferred | [[adr-0003-visual-design-typography]] |
+| 2026-10-21 | Board naming set (user-curated real-world homage: brand Sites, St. Petersburg termini, default utilities); engine terms Site/Station/Utility unchanged; real-world names acceptable as board flavour — NFR-7 still bars the board game's trademarked brand and quoted rule prose (D4) | [[business-requirements]] FR-B1, UI-10 |
+| 2026-10-21 | Languages: exactly en + ru; ru UI ships in v2, v1 is English-only with i18n prep (extracted strings, bilingual static data); currency stays £ per FR-B1; technical i18n approach is an architect/ADR input | [[business-requirements]] NFR-9 |
+| 2026-10-21 | i18n approach: runtime typed translation catalogs (no build-time $localize/locale builds); engine/read models emit structured message ids & payloads (NFR-2); static data carries inline en+ru (D20); £ formatting fixed en-GB; ru UI = v2 (F15.2) | [[adr-0004-i18n-strategy]] |
+| 2026-10-21 | Locale selection UX for v2: browser/device auto-detect on first launch + persistent manual in-app override (per-device; no v1 action) | [[adr-0004-i18n-strategy]], NFR-9 (D21) |
+| 2026-10-21 | ru card/prose text in v1 static data is user-authored — the user writes/approves the ru prose; en copies are the first-pass fallback (narrows D20) | [[business-requirements]] NFR-9, [[f02-setup-first-turn]] (D22) |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -55,6 +60,9 @@ referenced from [[business-requirements]].
   ordered from cheapest brown to the top-value site. Board data is static
   domain data; no custom boards in v1. *Rationale:* matching the rule set
   removes configuration ambiguity and keeps the domain model simple.
+  *(Aligned 2026-10-21: the space-name set is now the user-confirmed named
+  board set — D19; primary phrasing "classic UK set" describes counts
+  starting cash/salary only. See D19.)*
 - **D6 — Deterministic deck orders.** Both card decks are shuffled at game
   start by the engine; the seed is recorded in the initial state / command log
   so every peer reproduces the same order (fits ADR-0001 "commands carry their
@@ -136,7 +144,7 @@ referenced from [[business-requirements]].
   + side panel (player roster incl. cash + persistent message log) + fixed
   bottom controls bar; situation overlays per UI-1/3/5/7/8 stay modal on top;
   (2) board is an original flat vector graphic (CSS/SVG, D5 board data,
-  NFR-7 paraphrased names); (3) notifications = persistent log + toasts for
+  NFR-7 names — since 2026-10-21 the D19 named board set); (3) notifications = persistent log + toasts for
   actionable events, blocking situations marked (D13/D9 split is visible);
   (4) unavailable-but-applicable controls render disabled with the reason,
   impossible controls are hidden; (5) turn end is automatic once the landing
@@ -171,6 +179,62 @@ referenced from [[business-requirements]].
   means the bankrupt player's token is **removed** from every peer's board
   (never a greyed remnant) — restates FR-M5/US-F11.6 for the renderer, no
   FR-M5 amendment. Traces: [[f13-game-screen]] US-F13.2, [[f06-cards]].
+- **D19 — Board property naming set (user decision 2026-10-21).** The board's
+  buyable properties carry a user-curated name set — a personal homage to
+  brands and places from the user's life. Board structure and all
+  prices/rents (FR-B1: 22 Sites in 8 colour groups 2-3-3-3-3-3-3-2, 4
+  Stations, 2 Utilities; £1,500 / £200) are unchanged; names are pure
+  static-data content + presentation. **Sites (22, 8 groups, ascending value):**
+  Golem Brewhouse · Pivo Microbrewery (G1, cheapest); Pyunkang Yul · Anua ·
+  COSRX (G2); Canyon · Trek · GIANT (G3); Stars Coffee · Dub · Ecru (G4);
+  Maag · Rostic's · Vkusno & tochka (G5); Lada · Geely · Zeekr (G6);
+  Christian Dior · Louis Vuitton · Gucci (G7); NVIDIA · Apple (G8, top).
+  **Stations (4):** Baltiysky / Finlyandsky / Ladozhsky / Moskovsky Railway
+  Stations (real St. Petersburg termini). **Utilities (2):** default
+  "Electric Company" / "Waterworks" (ru: «Электрокомпания» / «Водоканал»).
+  *Rationale / IP posture:* real-world place and brand names used as homage
+  with no affiliation — NFR-7's prohibition covers the board game's
+  trademarked brand name and copyrighted rule prose only, which stays
+  paraphrased (D4). Engine terms **Site / Station / Utility remain
+  unchanged** ([[glossary]]); the UI-labelling choice is a minor F13
+  presentation matter (US-F13.1/US-F13.2). FR-B1 / UI-10 amended; FR-B1
+  trace extended with D19. Localized names per D20.
+- **D20 — Localization: English + Russian; RU UI in v2 (user decision
+  2026-10-21).** Exactly two locales: **en + ru**. **v2** ships the Russian
+  UI; **v1** is English-only but must *prepare* for i18n: all user-facing
+  strings extracted (no hard-coded UI text) and a locale-ready static-data
+  model (names/titles addressable per locale); currency/number formatting
+  stays £ per FR-B1. Recorded as NFR-9 in [[business-requirements]] §6.
+  Static board/deck data (FR-B1–B3) carries **both en and ru names per
+  space/card from day one**: proper ru station names («Балтийский»,
+  «Финляндский», «Ладожский», «Московский» вокзалы), «Электрокомпания» /
+  «Водоканал», «Вкусно и точка», «Лада» as-is — brand names are otherwise
+  identical across locales (D19 set). Deck/card *text* (Chance / Community
+  Chest) is en in v1 with ru copies defined in the same data file. Rule and
+  deed text stays paraphrased in whichever language — the NFR-7 posture
+  holds for ru too. The technical i18n approach (Angular i18n vs runtime
+  provider) was deliberately **not** fixed in requirements; **resolved
+  2026-10-21 by the architect** — see [[adr-0004-i18n-strategy]]. Recorded
+  as feature F15 in [[features]] (F15.1 authored `Ready`; F15.2 = v2,
+  deferred bullet). *Follow-on user answers the same day:* **D21** (locale
+  selection UX) and **D22** (ru prose authorship).
+- **D21 — Locale selection UX for v2 (user decision 2026-10-21).** For the
+  Russian UI: **auto-detect the device/browser locale on first launch** plus
+  a **manual in-app override that persists** (per-device — locale is never a
+  per-room property; mixed-language rooms are fine). Pure v2 concern: v1
+  stays English-only (D20) with no detection, no switch UI and no locale in
+  URLs or the command log ([[adr-0004-i18n-strategy]] item 1; the v2
+  detection/switch feeds the `locale` signal, item 7). Traces: F15.2
+  (deferred v2 bullet, [[features]]), NFR-9.
+- **D22 — ru prose is user-authored (user decision 2026-10-21).** The
+  Russian text in v1's bilingual static data — Chance/Community Chest card
+  text and similar prose — is **written/approved by the user personally** to
+  keep the personal flavour (like the D19 name set); the ba does not draft
+  translations. This narrows D20: until the user's ru copy lands, US-F2.1's
+  data files carry the **en value in both locale slots** as first-pass
+  fallback (forward-compatible with the D20 shape). Traces:
+  [[f02-setup-first-turn]] US-F2.1 (data authorship), F15.2 (ru quality
+  pass), NFR-9/D20.
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

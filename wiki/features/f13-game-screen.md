@@ -28,8 +28,9 @@ Status: Done (reviewed 2026-10-20)
 
 Clarification (2026-10-20, all five via user Q&A — defaults confirmed):
 - **Space names:** F13.1 ships neutral placeholder names ("Brown Site 1",
-  "Station 2", …) on deed cards/deed list/minimal board; the real paraphrased
-  name set ([[decisions]] D4) is authored once at data level in
+  "Station 2", …) on deed cards/deed list/minimal board; the real name set —
+  the named board set ([[decisions]] D19, confirmed 2026-10-21, replacing the
+  earlier D4 paraphrase recipe) — is authored once at data level in
   [[f02-setup-first-turn]] US-F2.1. F13.2's board naming UI-10 AC stays the
   render-side owner.
 - **GOOJF in roster:** shown as a per-player count badge (e.g. "GOOJF ×2");
@@ -76,7 +77,7 @@ side-panel deed list grouped by colour group; text paraphrased (NFR-7).
 
 ## US-F13.2 — Board rendering and token animation
 Trace: UI-10, UI-11, FR-B1, FR-L1, FR-J2, FR-I2, FR-I6, FR-M5, NFR-2, NFR-3,
-NFR-7, [[decisions]] D5, D16, D18
+NFR-7, [[decisions]] D5, D16, D18, D19
 Status: Done (reviewed 2026-10-20)
 
 Clarification (2026-10-20, two via user Q&A — architect-raised gaps):
@@ -102,8 +103,9 @@ buildings, mortgages, jail/visiting, token positions, animated movement —
 **so that** the board is a live picture of the deterministic state (NFR-2).
 
 **Rules in force:** one fixed classic 40-space board (FR-B1, D5) rendered as
-original CSS/SVG flat vector art with colour-group bands and paraphrased
-space names (NFR-7, D4 — no trademarked brand, no quoted rule prose).
+original CSS/SVG flat vector art with colour-group bands and space names from
+the named board set ([[decisions]] D19 — UI-10 amended 2026-10-21; D4/NFR-7
+IP posture unchanged: no trademarked board-game brand, no quoted rule prose).
 Ownership is shown in the owner's player colour; house/hotel markers match
 the group's building model (FR-J2 states); a mortgaged property renders
 visibly face-down/greyed (FR-L1); the Jail corner distinguishes imprisoned
@@ -118,8 +120,8 @@ space regardless (NFR-3).
 
 **Acceptance criteria:**
 - [ ] The board renders 40 spaces per FR-B1 data with colour-group bands and
-  paraphrased names; no trademarked brand or quoted rule text anywhere in
-  the graphics (NFR-7).
+  names from the named board set (D19); no trademarked board-game brand or
+  quoted rule text anywhere in the graphics (NFR-7).
 - [ ] Every owned property displays its owner's player colour; a mortgaged
   property displays a face-down/greyed state (FR-L1).
 - [ ] House/hotel markers on Sites match engine state exactly (0–4 houses /
@@ -143,6 +145,12 @@ space regardless (NFR-3).
 ## US-F13.3 — State → available-controls mapping (binding)
 Trace: UI-14, NFR-5, UI-2, UI-1, UI-7, UI-3, UI-5, UI-8, FR-D5, FR-D2, FR-E1, FR-I3, FR-I5, FR-L1/L2, [[business-requirements]] A2, [[decisions]] D3, D13, D16, D17, [[adr-0001-network-architecture]]
 Status: Done (reviewed 2026-10-21)
+
+*Forward note (2026-10-21, [[adr-0004-i18n-strategy]]):* US-F15.1
+([[f15-localization]]) rechannels this mapping's rendered strings — control
+labels and reasons/status — into typed ids (`ControlId`, `ReasonCode`,
+`{ code, params? }`) formatted from the i18n catalog. States, controls and
+availability are unchanged; this table stays normative.
 
 Clarification (2026-10-21, delivery scope — mapped against deterministic
 fixture scenarios; the real networked engine F1–F12 has not landed):
@@ -223,6 +231,12 @@ escalated debt resolution (D13). Spectator mode does not exist in v1
 ## US-F13.4 — Notifications & messages area
 Trace: UI-13, UI-6, NFR-1, [[decisions]] D9, D13, D16
 Status: Done (reviewed 2026-10-21)
+
+*Forward note (2026-10-21, [[adr-0004-i18n-strategy]]):* US-F15.1
+([[f15-localization]]) rechannels the log's rendered `text` into
+discriminated payloads per `LogKind`, formatted from the i18n catalog —
+*what* is logged and when it toasts/blocks is unchanged; this story's
+semantics stay normative.
 
 Clarification (2026-10-21, all three via user Q&A — architect-raised gaps,
 defaults confirmed):

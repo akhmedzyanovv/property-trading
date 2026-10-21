@@ -66,7 +66,7 @@ GOOJF, Mortgage, Settlement, Bankruptcy, Sequencer, Command log, …).
 
 | ID | Requirement | Trace |
 |---|---|---|
-| FR-B1 | The app SHALL ship exactly one fixed classic board of 40 spaces matching the rule set: 22 Sites in 8 colour groups, 4 Stations, 2 Utilities, 3 Chance spaces, 3 Community Chest spaces, Go To Jail, Jail/Just Visiting, Free Parking, GO, an Income Tax space and a Luxury Tax space; the board runs clockwise from GO, ordered from the cheapest brown Site up to Mayfair-class top Sites, with starting cash £1,500 and GO salary £200. [Rules: Equipment] | D5 |
+| FR-B1 | The app SHALL ship exactly one fixed classic board of 40 spaces matching the rule set: 22 Sites in 8 colour groups, 4 Stations, 2 Utilities, 3 Chance spaces, 3 Community Chest spaces, Go To Jail, Jail/Just Visiting, Free Parking, GO, an Income Tax space and a Luxury Tax space; the board runs clockwise from GO using the user-confirmed named board set recorded in [[decisions]] D19 (names are pure static-data content — no rent/price changes), with starting cash £1,500 and GO salary £200. [Rules: Equipment] | D5, D19 |
 | FR-B2 | The app SHALL contain Title Deed data for 28 properties (22 Sites, 4 Stations, 2 Utilities), each with purchase price, rent schedule, mortgage value, and for Sites the house cost and hotel cost. [Rules: Equipment] | D5 |
 | FR-B3 | The app SHALL contain the full Chance deck (16 cards) and Community Chest deck (16 cards), finite stock of 32 Houses and 12 Hotels, two six-sided dice (2d6), and one token per player. [Rules: Equipment] | D5 |
 
@@ -216,7 +216,7 @@ framework-free (NFR-2); everything below is Angular presentation.
 | ID | Requirement |
 |---|---|
 | UI-9 | **Game screen layout.** Three fixed regions on one screen: the board centre; a side panel holding the player roster (name, token mark, cash balance, Jail/GOOJF/bankrupt status, with other players' cash visible) plus the persistent message log; and a controls bar fixed along the bottom edge. Transient situations that require interaction (auction UI-1, buy offer FR-E1, trade UI-3, settlement UI-5, jail turn UI-7, insolvency UI-8) open as modal overlays on top of the layout. On mobile (NFR-6) the same three regions collapse responsively: the board pans/scrolls, roster collapses into a compact summary bar, the feed and the controls bar are fixed at the bottom; the screen works in portrait and landscape. |
-| UI-10 | **Board rendering.** The board renders as an original, flat vector graphic (CSS/SVG): 40 spaces per FR-B1 with colour-group bands and paraphrased space names (NFR-7); per-property ownership indication in the owner's player colour; house/hotel markers reflecting building counts (FR-J2 states modelled); mortgage shown as a visibly face-down/greyed deed state (FR-L1); Jail/Just-Visiting indication (FR-I2/FR-I6); and one token mark per player. Rendering derives from the deterministic engine state only (NFR-2) — the board is presentation, never stateful. |
+| UI-10 | **Board rendering.** The board renders as an original, flat vector graphic (CSS/SVG): 40 spaces per FR-B1 with colour-group bands and space names from the named board set ([[decisions]] D19); rule text stays paraphrased (NFR-7); per-property ownership indication in the owner's player colour; house/hotel markers reflecting building counts (FR-J2 states modelled); mortgage shown as a visibly face-down/greyed deed state (FR-L1); Jail/Just-Visiting indication (FR-I2/FR-I6); and one token mark per player. Rendering derives from the deterministic engine state only (NFR-2) — the board is presentation, never stateful. |
 | UI-11 | **Token animation.** A moved token animates step-by-step along the board path to its destination, reproducing the same movement path on all peers. Animation is presentation-only: it never gates command submission or processing, and replay derives the final space regardless (NFR-3). Dice results are displayed before/with the movement. |
 | UI-12 | **Title-deed views.** Tapping any owned board space opens that property's Title Deed card — print price, rent schedule, house/hotel cost, mortgage value per FR-B2 — read-only for other players' deeds. A side-panel deed list grouped by colour group provides the same views. Deed text is paraphrased (NFR-7). |
 | UI-13 | **Notifications & messages area.** A persistent, scrolling log in the side panel records every game event — dice results, routine rent charges (UI-6/D9), card draws, trades, auction bids/results, taxes, GO salary, jail events, connection/join/leave/reconnect messages (NFR-1, F1) — each correlating with the command(s) that produced it. Events that currently require *action* from this player additionally surface as transient toasts and open their overlay (UI-5, UI-7); blocking situations (escalated debt per D13; an open auction per A2) are marked as blocking so players know the turn is held. |
@@ -226,7 +226,8 @@ framework-free (NFR-2); everything below is Angular presentation.
 
 ## 6. Non-functional requirements
 
-All traceable to [[adr-0001-network-architecture]]:
+All traceable to [[adr-0001-network-architecture]] (NFR-9 traces to
+[[decisions]] D20 instead):
 
 | ID | Requirement | ADR anchor |
 |---|---|---|
@@ -236,8 +237,9 @@ All traceable to [[adr-0001-network-architecture]]:
 | NFR-4 | Seamless resume: a joining/reconnecting player recovers via snapshot + log tail while ≥1 peer remains; declared limitation — a game ends permanently when all tabs close. | Reconnect / limitations |
 | NFR-5 | No server-side anti-cheat in v1: the only validation is the turn-lock / command-ownership check (`command.playerId == currentPlayer`, plus whitelisted any-time actions per UI-2). | Cheating |
 | NFR-6 | Responsive UI for 2–6 players across mobile and desktop; sequencer rotation invisible to players. | Platform |
-| NFR-7 | Legal/IP: neutral naming (working title "Property Trading", [[decisions]] D4); no trademarked brand as product name; all rule text in-app paraphrased, never quoted. | — |
+| NFR-7 | Legal/IP: neutral naming (working title "Property Trading", [[decisions]] D4); no trademarked brand as product name; all rule text in-app paraphrased, never quoted (real-world names as board flavour are acceptable per D19). | — |
 | NFR-8 | State-hash consistency check on peers with self-healing via missing-log-segment requests. | Design point 3 |
+| NFR-9 | i18n readiness ([[decisions]] D20): exactly two locales — English and Russian. **v1 = English-only but prepared:** every user-facing string extracted (no hard-coded UI text), locale-ready static-data model; static board/deck data (FR-B1–B3) carries both en and ru names per space/card from day one; deck/card text en in v1 with ru copies in the same data file; currency/number formatting stays £ per FR-B1; rule/deed text paraphrased in whichever language (NFR-7 posture). **v2 = Russian UI.** Technical i18n approach (Angular i18n vs runtime provider) is an architect/ADR input, not fixed here. | — (decision D20) |
 
 ---
 
@@ -245,7 +247,7 @@ All traceable to [[adr-0001-network-architecture]]:
 
 | Req. group | ADR-0001 anchor | 2026-10-19 decision ([[decisions]]) |
 |---|---|---|
-| A1–A3, B, C1 | P2P mesh 2–6; gameplay touches no server | D1 (standard only), D4 (naming) |
+| A1–A3, B, C1 | P2P mesh 2–6; gameplay touches no server | D1 (standard only), D4 (naming), D19 (board naming set) |
 | C2, D1–D4, G6 | Commands carry their own randomness | D6 (seeded decks) — *proposal, confirm* |
 | D3 | — (rules posture) | strict-classic D3 |
 | E | — | D2 (full auction rule) |
@@ -254,6 +256,7 @@ All traceable to [[adr-0001-network-architecture]]:
 | K, L, N | Turn lock + command log | D3, user emphasised enforcement |
 | M4 | No persistence after all tabs closed | v1 limitation accepted |
 | NFR-1–8 | ad loc. | — |
+| NFR-9 (i18n prep) | — | D20 (en v1 prepared; ru UI v2) |
 
 ---
 

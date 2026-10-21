@@ -9,7 +9,7 @@ Traces: [[business-requirements]] FR-A1, FR-A2, FR-B1–B3, FR-C1–C4, NFR-3 ·
 Related: [[glossary]], [[f01-create-share-room]], [[f03-turn-movement]].
 
 ## US-F2.1 — Fixed board and domain data load
-Trace: FR-B1, FR-B2, FR-B3, NFR-2, [[decisions]] D5
+Trace: FR-B1, FR-B2, FR-B3, NFR-2, NFR-9, [[decisions]] D5, D19, D20, D22
 Status: Ready
 
 **As a** player
@@ -24,7 +24,19 @@ clockwise spaces from GO (22 Sites in 8 colour groups, 4 Stations, 2 Utilities,
 Parking, GO, Income Tax, Luxury Tax); Title Deeds for all 28 properties
 (price, rent schedule, mortgage value, and for Sites house + hotel cost);
 16+16 card decks; 32 Houses / 12 Hotels stock; 2d6 dice; £1,500 start cash;
-£200 GO salary; Spaces ordered cheapest brown → top-value Site.
+£200 GO salary; spaces ordered cheapest group to top-value Site, named per
+the user-confirmed named board set ([[decisions]] D19 — numbering/table
+above describes counts only, not names).
+
+*Named board set & locales (added 2026-10-21):* canonical space/card names
+are the D19 set, authored in this data file; per NFR-9/D20 each space and
+card carries both `en` and `ru` names from day one (ru: «Балтийский» /
+«Финляндский» / «Ладожский» / «Московский» вокзалы, «Электрокомпания» /
+«Водоканал», «Вкусно и точка», «Лада»; other brands identical across
+locales; deck/card *text* en in v1 with ru copies in the same file). Per
+[[decisions]] D22 the ru card/prose copies are **user-authored** — until the
+user supplies them, the en value occupies both locale slots as first-pass
+fallback; the ba does not draft translations.
 
 *Validation ownership (arising from the F13.1 review, 2026-10-20):* US-F2.1
 owns confirming the board/deed data against the rule set. The current
@@ -40,6 +52,8 @@ becomes the fixed data (D5).
 - [ ] Both decks hold exactly 16 cards; house/hotel stock counters start at
   32/12 on every peer.
 - [ ] The data is rule-paraphrased, not quoted (NFR-7 posture).
+- [ ] Every space and card carries both `en` and `ru` names/titles per D19/D20
+  (NFR-9); deck/card text has en copies plus ru copies in the same data file.
 
 ## US-F2.2 — Start the game: tokens, cash, seat order, system Bank
 Trace: FR-A1, FR-A2, FR-C1, FR-C4, [[decisions]] D1, [[adr-0001-network-architecture]]

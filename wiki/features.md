@@ -1,8 +1,8 @@
 # Features — v1 "Property Trading"
 
 Feature index for v1. Stories live on the per-feature pages below, authored from
-[[business-requirements]] (FR/UI/NFR), [[decisions]] D1–D15 and
-[[adr-0001-network-architecture]].
+[[business-requirements]] (FR/UI/NFR), [[decisions]] D1–D22,
+[[adr-0001-network-architecture]] and [[adr-0004-i18n-strategy]].
 
 **Status legend:** feature is `Ready` when all its stories are `Ready`;
 `Draft` when any story is `Blocked on OQ-…` (see [[business-requirements]] §10)
@@ -19,7 +19,7 @@ any point after F0 (see "Story dependencies" below).
 |---|---|---|---|---|---|
 | F0 | App initialization & project scaffold | Enabling feature: Angular workspace, Clean Architecture layer homes, verified build/test commands — no FR/UI/NFR traces | [[adr-0001-network-architecture]], NFR-2, NFR-7, D4 | Ready | [[f00-app-init]] |
 | F1 | Create & share room | Create room, share link, join live game, resume, connection-retry, IP posture | FR-A3, FR-C1, NFR-1, NFR-4, NFR-6, NFR-7 | Ready | [[f01-create-share-room]] |
-| F2 | Game setup & first turn | Room → game transition: board/data, £1,500, seat order, first player, seeded decks, system Bank | FR-A1, FR-A2, FR-B1–B3, FR-C1–C4, NFR-3, D5, D6 | Ready | [[f02-setup-first-turn]] |
+| F2 | Game setup & first turn | Room → game transition: board/data, £1,500, seat order, first player, seeded decks, system Bank | FR-A1, FR-A2, FR-B1–B3, FR-C1–C4, NFR-3, D5, D19, D20 | Ready | [[f02-setup-first-turn]] |
 | F3 | Turn & movement | Roll/move loop, doubles, third-doubles jailing, GO salary, turn-end barrier | FR-D1–D5, NFR-3, NFR-5, D6 | Ready | [[f03-turn-movement]] |
 | F4 | Buying & auctions | Buy offer at deed price; mandatory immediate auction on decline | FR-E1, FR-E2, UI-1 | Ready | [[f04-buying-auctions]] |
 | F5 | Rent | Site/utilities/stations rent computation and automatic non-blocking collection | FR-F1–F6, UI-6, D8, D9 | Ready | [[f05-rent]] |
@@ -30,8 +30,9 @@ any point after F0 (see "Story dependencies" below).
 | F10 | Mortgages | Mortgage, lift (+10%), transfer pricing (L4), re-enable building | FR-L1–L5, FR-K4 | Ready | [[f10-mortgages]] |
 | F11 | Debt, bankruptcy & win | Structured settlement, insolvency wizard, bankruptcy resolution, win screen, mesh exit | FR-M1–M5, FR-N1–N3, UI-5, UI-8 | Ready | [[f11-debt-bankruptcy-win]] |
 | F12 | Connection robustness | State-hash consistency check, self-heal via log-tail requests, sequencer continuity | NFR-2, NFR-8, NFR-4 | Ready | [[f12-connection-robustness]] |
-| F13 | Game screen: layout, board, notifications, controls | Cross-cutting screen: board centre + roster/log side panel + controls bar, vector board, token animation, deed views, event log + toasts, state→controls mapping, mortgage whitelisting | §5.1 UI-9–UI-14, NFR-2/3/5/6/7, D16, D17 | Ready | [[f13-game-screen]] |
+| F13 | Game screen: layout, board, notifications, controls | Cross-cutting screen: board centre + roster/log side panel + controls bar, vector board, token animation, deed views, event log + toasts, state→controls mapping, mortgage whitelisting | §5.1 UI-9–UI-14, NFR-2/3/5/6/7, D16, D17, D19 | Ready | [[f13-game-screen]] |
 | F14 | Design system & typography | Cross-cutting presentation restyle: "Paper / Warm Editorial" tokens, self-hosted Fraunces/Inter/IBM Plex Mono, figures in mono, three-token depth model — no behaviour change | [[adr-0003-visual-design-typography]], D4, D16 | Ready | [[f14-design-typography]] |
+| F15 | Localization: v1 i18n prep & ru UI (v2) | Typed runtime catalogs, structured engine output (no UI prose in read models), bilingual static-data plumbing, fixed `formatGBP` — ru enablement is v2 (F15.2, deferred) | NFR-9, FR-B1 (£), NFR-2, NFR-7, D19, D20, D21, D22, [[adr-0004-i18n-strategy]] | Ready (US-F15.1; F15.2 = v2) | [[f15-localization]] |
 
 ---
 
@@ -44,7 +45,10 @@ feature it owns no requirement ([[f00-app-init]]) — its traces are to
 and the repo's Clean Architecture convention. **F14 is likewise excluded by
 design:** it is a cross-cutting presentation restyle owning no new
 requirement — its traces live in [[adr-0003-visual-design-typography]] and
-D4/D16 ([[f14-design-typography]]).
+D4/D16 ([[f14-design-typography]]). **F15 is not excluded:** it owns
+NFR-9 ([[adr-0004-i18n-strategy]]); its F15.2 ru-UI bullet is v2 scope
+(D20) and is noted in the coverage row as such
+([[f15-localization]]).
 
 | Req. group | Covered by |
 |---|---|
@@ -118,6 +122,7 @@ D4/D16 ([[f14-design-typography]]).
 | NFR-6 | F1 US-F1.2, F13 US-F13.1 |
 | NFR-7 | F1 US-F1.1, F13 US-F13.1, US-F13.2 |
 | NFR-8 | F12 US-F12.1 |
+| NFR-9 | F15 US-F15.1 (prep); bilingual data authored by F2 US-F2.1; F15.2 = v2 |
 
 **Result: no unmapped requirements.** FR-L3 is covered once (in F5, where the
 behaviour naturally lives) and referenced from F10's mortgage pages. §5.1
@@ -198,6 +203,7 @@ a valid implementation order — use the waves below. No renumbering.
 | F14.1 | — | F0 ✅ and F13.1 ✅ set the :root token pattern |
 | F14.2 | F14.1 | tokens/families must exist; all surfaces live since F13.4 ✅ |
 | F14.3 | F14.1 | shadow tokens applied to existing surfaces |
+| F15.1 | F2.1 | localized static-data shape for name selection |
 
 ### Suggested implementation order (waves)
 
@@ -205,13 +211,17 @@ a valid implementation order — use the waves below. No renumbering.
 |---|---|---|---|
 | 0 | Done already | [[f00-app-init]] (all) · [[f13-game-screen]] US-F13.1–F13.4 | ✅ Done |
 | 1 | Core loop + mesh backbone | [[f01-create-share-room]] F1.1, F1.2 · [[f02-setup-first-turn]] F2.1–F2.4 · [[f03-turn-movement]] F3.1–F3.4 · [[f12-connection-robustness]] F12.1, F12.2 | Ready |
-| 2 | Landing economy | [[f04-buying-auctions]] F4.1–F4.2 · [[f05-rent]] F5.1–F5.3 · [[f06-cards]] F6.1, F6.2, F6.4, F6.5 · [[f07-taxes-free-parking-jail]] F7.2, F7.3 · [[f08-building-selling]] F8.1, F8.2, F8.4, F8.6 · [[f03-turn-movement]] F3.5 · [[f01-create-share-room]] F1.3, F1.4 · [[f14-design-typography]] F14.1 | Ready |
+| 2 | Landing economy | [[f15-localization]] F15.1 · [[f04-buying-auctions]] F4.1–F4.2 · [[f05-rent]] F5.1–F5.3 · [[f06-cards]] F6.1, F6.2, F6.4, F6.5 · [[f07-taxes-free-parking-jail]] F7.2, F7.3 · [[f08-building-selling]] F8.1, F8.2, F8.4, F8.6 · [[f03-turn-movement]] F3.5 · [[f01-create-share-room]] F1.3, F1.4 · [[f14-design-typography]] F14.1 | Ready |
 | 3 | Asset transactions | [[f10-mortgages]] F10.1, F10.2 · [[f09-trading]] F9.1 · [[f05-rent]] F5.4 · [[f11-debt-bankruptcy-win]] F11.1 · then [[f14-design-typography]] F14.2, F14.3 | Ready |
 | 4 | Completing dependent flows | [[f05-rent]] F5.5 · [[f06-cards]] F6.3 · [[f07-taxes-free-parking-jail]] F7.1, F7.4, F7.5 · [[f09-trading]] F9.2, F9.3 ⇄ F10.3 pair · [[f08-building-selling]] F8.3 · [[f10-mortgages]] F10.4 · [[f11-debt-bankruptcy-win]] F11.2 | Ready |
 | 5 | Elimination & P2 | [[f08-building-selling]] F8.5 (P2 per D7) · [[f11-debt-bankruptcy-win]] F11.3–F11.6 | Ready |
 
 Note: F14.1 may also slot before Wave 1 (tokens first = less restyle churn);
-its dependency block permits it at any point.
+its dependency block permits it at any point. F15.1 may likewise run late in
+Wave 1 once US-F2.1 lands ([[f02-setup-first-turn]]), but must complete
+before Wave 2's string-heavy flows harden English text — after F15.1, the
+catalog-only standing rule applies to every later story
+([[adr-0004-i18n-strategy]]).
 
 ## Open questions affecting stories
 
@@ -265,3 +275,15 @@ are recorded in [[decisions]] (D8–D11 and D13–D14 for the OQs, D15 for A1 �
   ([[f14-design-typography]] — restyling only, no behaviour change, owns no
   new requirement, so it is excluded from the coverage table like F0).
   F0 → Done remains the gate for starting any F1–F14 implementation.
+- **Naming & i18n session (2026-10-21):** two user decisions resolved via
+  Q&A — (1) the board naming set ([[decisions]] D19: FR-B1/UI-10 amended;
+  names are static data + presentation only, engine terms unchanged);
+  (2) localization scope ([[decisions]] D20 → NFR-9: en-only v1 with i18n
+  prep, ru UI in v2, bilingual static data). The architect then resolved the
+  technical i18n approach — runtime typed catalogs + structured engine
+  output, recorded as [[adr-0004-i18n-strategy]]; feature F15 authored from
+  it as `Ready` (US-F15.1 in v1 waves; F15.2 = v2 deferred bullet,
+  [[f15-localization]]). Two further user answers recorded the same day:
+  D21 (v2 locale selection = auto-detect + persistent manual override) and
+  D22 (ru prose in v1 static data is user-authored, en as first-pass
+  fallback). No open questions remain.

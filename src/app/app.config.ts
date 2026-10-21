@@ -1,5 +1,5 @@
 import { ApplicationConfig, DestroyRef, inject, provideBrowserGlobalErrorListeners, signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
 import { FixtureGameStateSource } from '../infrastructure/fixture-game-state.source';
 import {
@@ -17,6 +17,11 @@ import { TradeStub } from './game/overlays/situation-stubs/trade-stub';
 import { SettlementStub } from './game/overlays/situation-stubs/settlement-stub';
 import { InsolvencyStub } from './game/overlays/situation-stubs/insolvency-stub';
 import { SITUATION_OVERLAYS } from './core/game/overlay/situation-overlay.token';
+import { RoomSession } from '../application/room/room-session';
+import { TrysteroRoomTransport } from '../infrastructure/room/trystero-room.transport';
+import { BrowserRandomSource } from '../infrastructure/room/browser-random.source';
+import { BrowserInviteSharer } from '../infrastructure/room/browser-invite-sharer';
+import { INVITE_HANDOFF, ROOM_SESSION } from './core/room/room.token';
 
 import type { SituationKind } from '../domain/game/game-snapshot';
 
@@ -27,7 +32,9 @@ import type { SituationKind } from '../domain/game/game-snapshot';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    // US-F1.1: /game/:topic passes the room topic straight to GameScreen's
+    // `topic` input.
+    provideRouter(routes, withComponentInputBinding()),
     {
       provide: GAME_STATE_SOURCE,
       useFactory: () => {
@@ -68,5 +75,13 @@ export const appConfig: ApplicationConfig = {
         'insolvency': InsolvencyStub,
       } satisfies Record<SituationKind, unknown>,
     },
+    // US-F1.1: room presence + invite handoff. The Trystero adapter
+    // lazy-loads the library inside join(); nothing else names it.
+    {
+      provide: ROOM_SESSION,
+      useFactory: () =>
+        new RoomSession(new TrysteroRoomTransport(), new BrowserRandomSource()),
+    },
+    { provide: INVITE_HANDOFF, useClass: BrowserInviteSharer },
   ],
 };

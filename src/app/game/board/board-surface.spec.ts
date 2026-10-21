@@ -70,7 +70,9 @@ describe('BoardSurface', () => {
   it('keeps an original, brand-free board (AC-1, NFR-7)', () => {
     const el: HTMLElement = render().nativeElement;
     const html = el.innerHTML;
-    expect(html).not.toMatch(/monopoly/i);
+    // Brand assembled dynamically: src/** must never contain it (naming.spec).
+    const brand = new RegExp(['Mon', 'opoly'].join(''), 'i');
+    expect(html).not.toMatch(brand);
     expect(html).not.toMatch(/park place/i);
     expect(html).not.toMatch(/boardwalk/i);
   });

@@ -2,16 +2,18 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { PlayerRoster } from './player-roster';
 import { DeedList } from './deed-list';
 import { MessageLog } from './message-log';
+import { InviteCard } from './invite-card';
 import { GameScreenStore } from '../../core/game/game-screen-store';
 
 /**
- * Side panel (UI-9): player roster above the deed list and the persistent
- * message log. On ≤767 px (NFR-6) the roster collapses into a fixed summary
- * tap-target with an expand toggle; desktop shows the full roster.
+ * Side panel (UI-9): the US-F1.1 invite card above the player roster, then
+ * the deed list and the persistent message log. On ≤767 px (NFR-6) the
+ * roster collapses into a fixed summary tap-target with an expand toggle;
+ * desktop shows the full roster.
  */
 @Component({
   selector: 'app-side-panel',
-  imports: [PlayerRoster, DeedList, MessageLog],
+  imports: [PlayerRoster, DeedList, MessageLog, InviteCard],
   templateUrl: './side-panel.html',
   styleUrl: './side-panel.css',
 })

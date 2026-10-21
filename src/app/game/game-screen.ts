@@ -1,4 +1,10 @@
-import { Component, inject } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+} from '@angular/core';
 import { OverlayHost } from './overlays/overlay-host';
 import { SidePanel } from './panel/side-panel';
 import { ControlsBar } from './controls/controls-bar';
@@ -8,14 +14,21 @@ import { GameScreenStore } from '../core/game/game-screen-store';
 import { TokenAnimationService } from '../core/game/token-animation.service';
 import { GameEventsService } from '../core/game/game-events.service';
 import { Toasts } from './panel/toasts';
+import { RoomSessionStore } from '../core/room/room-session-store';
 
 /**
  * US-F13.1/F13.2: fixed three-region game screen (UI-9/D16): board centre,
- * side panel (roster + message log), controls bar. Situation overlays render
- * modally above via OverlayHost; the deed card rides along. The outer layout
- * is component-fixed — flows never change it. Token animation is
- * presentation-only: it feeds the board display and gates nothing (NFR-3).
- * Toasts (US-F13.4) render the transient notification stack.
+ * side panel (invite card + roster + message log), controls bar. Situation
+ * overlays render modally above via OverlayHost; the deed card rides along.
+ * The outer layout is component-fixed — flows never change it. Token
+ * animation is presentation-only: it feeds the board display and gates
+ * nothing (NFR-3). Toasts (US-F13.4) render the transient notification stack.
+ *
+ * US-F1.1: this screen IS the room view behind `/game/:topic` (fixture game
+ * stands in until F2's lobby). The URL topic opens the room mesh — watched
+ * reactively so a `/:topic` → `/:topic` navigation re-fires open (the
+ * component instance is reused; RoomSession.open is idempotent with
+ * leave-on-switch) — and the mesh leaves on screen teardown.
  */
 @Component({
   selector: 'app-game-screen',
@@ -29,4 +42,21 @@ export class GameScreen {
   protected readonly animation = inject(TokenAnimationService);
   // Instantiated with the screen so every event is seen on every peer (UI-13).
   protected readonly events = inject(GameEventsService);
+  // US-F1.1: room presence for the invite card / roster bridge.
+  protected readonly room = inject(RoomSessionStore);
+
+  /** Route parameter via withComponentInputBinding: the room topic. */
+  readonly topic = input<string>();
+
+  constructor() {
+    // US-F1.1: open/re-open whenever the URL topic changes (not just at init:
+    // route-param-to-route-param navigation reuses this component instance).
+    effect(() => {
+      const topic = this.topic();
+      if (topic) this.room.open(topic);
+    });
+    // US-F1.1: leaving the screen leaves the mesh (reload keeps the URL, so
+    // reopening re-joins; resume semantics are F1.3 scope).
+    inject(DestroyRef).onDestroy(() => this.room.leave());
+  }
 }

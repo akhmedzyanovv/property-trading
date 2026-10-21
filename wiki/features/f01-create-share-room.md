@@ -41,7 +41,7 @@ AC-3) remains to be verified per the reviewer's note.
 ## US-F1.2 — Open link and join a room on any device
 Trace: FR-C1, FR-A1, NFR-6, [[adr-0001-network-architecture]], [[business-requirements]] A3
 Depends on: US-F1.1 ([[f01-create-share-room]]) — room + share link must exist
-Status: Ready
+Status: Done (reviewed 2026-10-21)
 
 **As a** joining player
 **I want** to open the shared link on a phone or desktop and join the game —
@@ -58,6 +58,26 @@ anything.
   clockwise turn order (assumption A3, FR-C4).
 - [ ] The UI is responsive and usable on mobile and desktop viewports
   (NFR-6).
+
+**Resolutions (user-confirmed, 2026-10-21):**
+- *State reconstruction on joining a running game:* this story delivers only
+  the join-completes → active-view precondition; it does not implement replay.
+  The log/snapshot replay mechanism is [[f12-connection-robustness]] /
+  [[f01-create-share-room#US-F1.3]] work (see the `Depends on:` link on F1.3);
+  until then, the replay gate here stands as an extension point.
+- *Cross-peer agreement on join order:* the mesh carries no messages until
+  [[f12-connection-robustness]], so in this story each peer derives join order
+  locally from peer-connect events (opener = seat 0); the canonical
+  turn-order instantiation is [[f02-setup-first-turn]]. Cross-peer agreement
+  on join order arrives with F12.1's message surface.
+- *Room-full refusal (interim):* with no message surface before
+  [[f12-connection-robustness]], each peer applies the 2–6 capacity rule
+  locally, and incumbent vs newcomer is indistinguishable — the consequence is
+  that any over-capacity observation makes **every** observing peer
+  self-eject, so an attempt to open a full room's link dissolves the room and
+  recovery is re-opening the link. The window matters mainly after game start
+  arrives (F2): the durable admission protocol belongs to F12.1's message
+  surface.
 
 ## US-F1.3 — Reconnect and resume after a drop or reload
 Trace: NFR-4, NFR-3, [[business-requirements]] FR-M4 (limited), [[adr-0001-network-architecture]]

@@ -142,7 +142,7 @@ a valid implementation order — use the waves below. No renumbering.
 | F0.2 | F0.1 | layer homes on workspace |
 | F0.3 | F0.2 | commands documented after layout |
 | F1.1 | F0 ✅ | scaffold only; Done 2026-10-21 |
-| F1.2 | F1.1 | room + share link must exist |
+| F1.2 | F1.1 ✅ | room + share link must exist; Done 2026-10-21 |
 | F1.3 | F1.2, F12.1 | joined room to resume; AC verified "by the state-hash check of F12" |
 | F1.4 | F1.1, F1.2 | retry on initial join (F1.1) and mid-game reconnect (F1.2) |
 | F2.1 | F0.2 ✅ | layer homes for static data |

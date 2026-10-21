@@ -10,7 +10,10 @@ Related: [[glossary]] (Topic / room), [[f02-setup-first-turn]] (game start).
 
 ## US-F1.1 — Create room and share invite link
 Trace: FR-A3, NFR-7, [[decisions]] D4, [[adr-0001-network-architecture]]
-Status: Ready
+Status: Done (reviewed 2026-10-21)
+
+*Post-merge user check:* the manual two-tab WebRTC e2e (runtime half of
+AC-3) remains to be verified per the reviewer's note.
 
 **As a** room owner (any player)
 **I want** to create a room with one action and get a shareable link
@@ -26,6 +29,14 @@ Status: Ready
 - [ ] Every user-visible name (app title, invite text, share message) uses the
   neutral working title "Property Trading"; the trademarked brand name never
   appears anywhere in the product (NFR-7, D4).
+
+**Resolutions (user-confirmed, 2026-10-21):**
+- *Pre-game screen state:* until F2's game-start flow lands, `/game/{topic}`
+  keeps the existing fixture game screen — an explicit dev stand-in (per
+  [[f13-game-screen]]) — with the invite card / share status overlaid. The real
+  waiting/lobby state is F2 scope; this story does not build one.
+- *Share message copy:* the default share text is
+  `Join my Property Trading room: {link}` (neutral title per NFR-7, D4).
 
 ## US-F1.2 — Open link and join a room on any device
 Trace: FR-C1, FR-A1, NFR-6, [[adr-0001-network-architecture]], [[business-requirements]] A3

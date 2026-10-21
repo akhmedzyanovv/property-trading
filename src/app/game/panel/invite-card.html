@@ -1,0 +1,22 @@
+@if (store.isRoomActive()) {
+  <section class="invite" aria-label="Room invite">
+    <div class="invite__header">
+      <span class="invite__dot" [attr.data-status]="store.status()" aria-hidden="true"></span>
+      <span class="invite__status">{{ statusLine() }}</span>
+    </div>
+
+    <a class="invite__link" [href]="store.inviteUrl()!">{{ store.inviteUrl() }}</a>
+    <span class="invite__sharecopy">{{ store.shareText() }}</span>
+
+    <div class="invite__actions">
+      @if (store.canShare) {
+        <button type="button" class="invite__btn invite__btn--primary" (click)="share()">
+          Share
+        </button>
+      }
+      <button type="button" class="invite__btn invite__btn--copy" (click)="copy()">
+        {{ store.copied() ? 'Copied ✓' : 'Copy link' }}
+      </button>
+    </div>
+  </section>
+}

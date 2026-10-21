@@ -1,0 +1,55 @@
+/* US-F1.1 home entry (ADR-0003 tokens + table feel). */
+.entry {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  background: var(--color-surface);
+}
+
+.entry__card {
+  max-width: 34rem;
+  padding: 2rem;
+  box-sizing: border-box;
+  border: 1px solid var(--color-line);
+  border-top: 4px solid var(--group-green);
+  border-radius: 0.75rem;
+  background: var(--color-surface-raised);
+  box-shadow: 0 1px 2px rgb(34 48 28 / 0.08);
+  text-align: center;
+}
+
+.entry__title {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  letter-spacing: 0.02em;
+}
+
+.entry__lede {
+  margin: 0 0 1.5rem;
+  color: var(--color-faint);
+  line-height: 1.5;
+}
+
+.entry__create {
+  min-height: 44px; /* NFR-6 tap target */
+  padding: 0.75rem 2rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 0.5rem;
+  background: var(--group-green);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.entry__create:hover {
+  background: #168f4a;
+}
+
+.entry__note {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-faint);
+}

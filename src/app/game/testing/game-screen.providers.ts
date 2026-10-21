@@ -14,6 +14,43 @@ import type { SpaceId } from '../../../domain/board/space';
 import { COMMAND_SINK, GAME_STATE_SOURCE, MY_PLAYER_ID } from '../../core/game/game-state.token';
 import { SITUATION_OVERLAYS } from '../../core/game/overlay/situation-overlay.token';
 import { ANIMATION_CLOCK, type AnimationClock } from '../../core/game/animation-clock';
+import { INVITE_HANDOFF, ROOM_SESSION } from '../../core/room/room.token';
+import type { InviteHandoff } from '../../../application/room/invite-handoff';
+import type {
+  RoomStatus,
+  StatusListener,
+} from '../../../application/room/room-transport';
+
+/** Room presence stub for component specs: opens recorded, manual emits. */
+export class StubRoomSession {
+  opens: string[] = [];
+  private readonly statusListeners = new Set<StatusListener>();
+
+  open(topic: string): void {
+    this.opens.push(topic);
+  }
+
+  leave(): void {
+    /* covered by RoomSession's spec */
+  }
+
+  emit(status: RoomStatus): void {
+    for (const listener of this.statusListeners) listener(status);
+  }
+
+  onStatus(listener: StatusListener): Unsubscribe {
+    this.statusListeners.add(listener);
+    return () => this.statusListeners.delete(listener);
+  }
+
+  onPeerJoin(): Unsubscribe {
+    return () => undefined;
+  }
+
+  onPeerLeave(): Unsubscribe {
+    return () => undefined;
+  }
+}
 
 /** Manually-driven GameStateSource for Angular component specs. */
 export class StubGameStateSource implements GameStateSource, CommandSink {
@@ -207,6 +244,18 @@ export function gameScreenProviders(
     { provide: MY_PLAYER_ID, useValue: me },
     { provide: COMMAND_SINK, useValue: sink },
     { provide: SITUATION_OVERLAYS, useValue: fullMap },
+    // US-F1.1 room ports: offline stubs; the game screen's mesh lifecycle
+    // opens/stubs nothing here — components only need injectable ports.
+    { provide: ROOM_SESSION, useValue: new StubRoomSession() },
+    {
+      provide: INVITE_HANDOFF,
+      useValue: {
+        urlOf: (topic: string) => `https://test.example/game/${topic}`,
+        canShare: (): boolean => false,
+        share: async () => 'unsupported',
+        copy: async (): Promise<'copied'> => 'copied',
+      } satisfies InviteHandoff,
+    },
   ];
   if (clock) providers.push({ provide: ANIMATION_CLOCK, useValue: clock });
   return { providers, source, sink };

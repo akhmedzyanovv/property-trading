@@ -1,4 +1,10 @@
-import { Component, DestroyRef, inject, input, OnInit } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+} from '@angular/core';
 import { OverlayHost } from './overlays/overlay-host';
 import { SidePanel } from './panel/side-panel';
 import { ControlsBar } from './controls/controls-bar';
@@ -19,8 +25,10 @@ import { RoomSessionStore } from '../core/room/room-session-store';
  * nothing (NFR-3). Toasts (US-F13.4) render the transient notification stack.
  *
  * US-F1.1: this screen IS the room view behind `/game/:topic` (fixture game
- * stands in until F2's lobby). The URL topic opens the room mesh on init and
- * the mesh leaves on screen teardown.
+ * stands in until F2's lobby). The URL topic opens the room mesh — watched
+ * reactively so a `/:topic` → `/:topic` navigation re-fires open (the
+ * component instance is reused; RoomSession.open is idempotent with
+ * leave-on-switch) — and the mesh leaves on screen teardown.
  */
 @Component({
   selector: 'app-game-screen',
@@ -28,7 +36,7 @@ import { RoomSessionStore } from '../core/room/room-session-store';
   templateUrl: './game-screen.html',
   styleUrl: './game-screen.css',
 })
-export class GameScreen implements OnInit {
+export class GameScreen {
   protected readonly store = inject(GameScreenStore);
   // Instantiated with the screen so movements replay on every peer (UI-11).
   protected readonly animation = inject(TokenAnimationService);
@@ -40,13 +48,15 @@ export class GameScreen implements OnInit {
   /** Route parameter via withComponentInputBinding: the room topic. */
   readonly topic = input<string>();
 
-  private readonly destroyRef = inject(DestroyRef);
-
-  ngOnInit(): void {
-    const topic = this.topic();
-    if (topic) this.room.open(topic);
+  constructor() {
+    // US-F1.1: open/re-open whenever the URL topic changes (not just at init:
+    // route-param-to-route-param navigation reuses this component instance).
+    effect(() => {
+      const topic = this.topic();
+      if (topic) this.room.open(topic);
+    });
     // US-F1.1: leaving the screen leaves the mesh (reload keeps the URL, so
     // reopening re-joins; resume semantics are F1.3 scope).
-    this.destroyRef.onDestroy(() => this.room.leave());
+    inject(DestroyRef).onDestroy(() => this.room.leave());
   }
 }

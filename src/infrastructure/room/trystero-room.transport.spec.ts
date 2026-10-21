@@ -11,6 +11,7 @@ const joinRoom = vi.fn();
 vi.mock('trystero/nostr', () => ({ joinRoom: (...args: unknown[]) => joinRoom(...args) }));
 
 const TOPIC = '0123456789abcdef';
+const OTHER_TOPIC = 'abcdefghjkmnpqrs';
 
 /** Builds a fake trystero room with recorded leave + settable handlers. */
 function fakeRoom() {
@@ -77,7 +78,7 @@ describe('TrysteroRoomTransport.join', () => {
     expect(statuses).toEqual(['connecting', 'error']);
   });
 
-  it('marks error status on trystero onJoinError', async () => {
+  it('marks error status on trystero onJoinError before open', async () => {
     const statuses: string[] = [];
     const transport = new TrysteroRoomTransport();
     transport.onStatus((status) => statuses.push(status));
@@ -85,6 +86,23 @@ describe('TrysteroRoomTransport.join', () => {
     await settleJoin();
     joinRoom.mock.calls[0][2]['onJoinError']();
     expect(statuses).toEqual(['connecting', 'open', 'error']);
+  });
+
+  it('drops a stale onJoinError after leaving (epoch guard)', async () => {
+    const statuses: string[] = [];
+    const transport = new TrysteroRoomTransport();
+    transport.onStatus((status) => statuses.push(status));
+    transport.join(TOPIC);
+    await settleJoin();
+
+    transport.leave();
+    transport.join(OTHER_TOPIC); // epoch advances past the first closure
+    joinRoom.mock.calls[0][2]['onJoinError'](); // first join's stale closure
+    // Drain the second join fully: its 'open' must still arrive even though
+    // the stale closure fired in between (the guard only suppresses 'error').
+    await vi.waitFor(() =>
+      expect(statuses).toEqual(['connecting', 'open', 'idle', 'connecting', 'open']),
+    );
   });
 });
 

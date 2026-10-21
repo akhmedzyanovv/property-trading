@@ -149,7 +149,7 @@ describe('InviteCard (US-F1.1)', () => {
     expect(button.textContent).toContain('Copied');
   });
 
-  it('counts peers live on the status line (shows once more than self)', async () => {
+  it('counts remote peers, self excluded, on the status line (shown once >1)', async () => {
     await openRoom();
 
     session.emitJoin('p1');
@@ -169,5 +169,17 @@ describe('InviteCard (US-F1.1)', () => {
     fixture.detectChanges();
     expect(el().querySelector('.invite__status')?.textContent).toContain('Connection failed');
     expect(el().querySelector('.invite__dot')?.getAttribute('data-status')).toBe('error');
+  });
+
+  it('renders the failure state without link or actions when the topic is malformed', async () => {
+    // store.open surfaces an invalid URL topic as 'error' with no invite URL.
+    store.open('not-a-valid-topic');
+    fixture.detectChanges();
+
+    expect(el().querySelector('.invite')).not.toBeNull();
+    expect(el().querySelector('.invite__link')).toBeNull();
+    expect(el().querySelector('.invite__actions')).toBeNull();
+    expect(el().querySelector('.invite__status')?.textContent).toContain('Connection failed');
+    expect(session.opens).toEqual([]); // malformed topic never reaches the mesh
   });
 });

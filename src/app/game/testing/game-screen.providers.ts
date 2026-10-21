@@ -24,6 +24,7 @@ import type {
 /** Room presence stub for component specs: opens recorded, manual emits. */
 export class StubRoomSession {
   opens: string[] = [];
+  leaves = 0;
   private readonly statusListeners = new Set<StatusListener>();
 
   open(topic: string): void {
@@ -31,7 +32,7 @@ export class StubRoomSession {
   }
 
   leave(): void {
-    /* covered by RoomSession's spec */
+    this.leaves += 1;
   }
 
   emit(status: RoomStatus): void {
@@ -233,12 +234,14 @@ export function gameScreenProviders(
   providers: Provider[];
   source: StubGameStateSource;
   sink: CommandSink;
+  room: StubRoomSession;
 } {
   const overlayMap = ALL_KINDS.reduce<Partial<Record<SituationKind, Type<unknown>>>>(
     (acc, kind) => ({ ...acc, [kind]: TestOverlayStub }),
     {},
   );
   const fullMap = overlayMap as Record<SituationKind, Type<unknown>>;
+  const room = new StubRoomSession();
   const providers: Provider[] = [
     { provide: GAME_STATE_SOURCE, useValue: source },
     { provide: MY_PLAYER_ID, useValue: me },
@@ -246,7 +249,7 @@ export function gameScreenProviders(
     { provide: SITUATION_OVERLAYS, useValue: fullMap },
     // US-F1.1 room ports: offline stubs; the game screen's mesh lifecycle
     // opens/stubs nothing here — components only need injectable ports.
-    { provide: ROOM_SESSION, useValue: new StubRoomSession() },
+    { provide: ROOM_SESSION, useValue: room },
     {
       provide: INVITE_HANDOFF,
       useValue: {
@@ -258,5 +261,5 @@ export function gameScreenProviders(
     },
   ];
   if (clock) providers.push({ provide: ANIMATION_CLOCK, useValue: clock });
-  return { providers, source, sink };
+  return { providers, source, sink, room };
 }

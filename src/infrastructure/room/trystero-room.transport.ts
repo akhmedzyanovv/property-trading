@@ -62,7 +62,13 @@ export class TrysteroRoomTransport implements RoomTransport {
       const room = joinRoom(
         { appId: APP_ID },
         topic,
-        { onJoinError: () => this.emitStatus('error') },
+        // onJoinError carries the epoch too: a stale closure from a switch or
+        // leave inside the handshake window must not emit after 'idle'.
+        {
+          onJoinError: () => {
+            if (this.epoch === epoch) this.emitStatus('error');
+          },
+        },
       );
       if (this.epoch !== epoch) {
         room.leave();

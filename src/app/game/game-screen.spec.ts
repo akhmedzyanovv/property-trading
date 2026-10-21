@@ -10,6 +10,7 @@ import {
 } from './testing/game-screen.providers';
 import { type AnimationClock } from '../core/game/animation-clock';
 import type { GameSnapshot } from '../../domain/game/game-snapshot';
+import { StubRoomSession } from './testing/game-screen.providers';
 
 /** Manual playback driver for deterministic token-step assertions. */
 class ManualClock implements AnimationClock {
@@ -43,12 +44,14 @@ class ManualClock implements AnimationClock {
 describe('GameScreen', () => {
   let source: StubGameStateSource;
   let clock: ManualClock;
+  let room: StubRoomSession;
   let fixture: ComponentFixture<GameScreen>;
 
   beforeEach(async () => {
     clock = new ManualClock();
     const harness = gameScreenProviders(new StubGameStateSource(), clock);
     source = harness.source;
+    room = harness.room;
     await TestBed.configureTestingModule({
       imports: [GameScreen],
       providers: harness.providers,
@@ -256,5 +259,32 @@ describe('GameScreen', () => {
     clock.runAll();
     render();
     expect(tokenSpace(5)).toBe('39');
+  });
+
+  /** US-F1.1: the room view lifecycle. */
+  it('opens the room for the URL topic and re-opens on a changed topic', () => {
+    // Simulates withComponentInputBinding feeding /game/:topic — including a
+    // `/:topic` → `/:topic` navigation that reuses the component instance.
+    fixture.componentRef.setInput('topic', '0123456789abcdef');
+    render();
+    expect(room.opens).toEqual(['0123456789abcdef']);
+
+    fixture.componentRef.setInput('topic', 'abcdefghjkmnpqrs');
+    render();
+    expect(room.opens).toEqual(['0123456789abcdef', 'abcdefghjkmnpqrs']);
+
+    // Setting a falsy/absent topic must not clobber the open room.
+    fixture.componentRef.setInput('topic', undefined);
+    render();
+    expect(room.opens).toHaveLength(2);
+  });
+
+  it('leaves the room mesh when the screen is destroyed (F1.1 lifecycle)', () => {
+    fixture.componentRef.setInput('topic', '0123456789abcdef');
+    render();
+    expect(room.leaves).toBe(0);
+
+    fixture.destroy();
+    expect(room.leaves).toBe(1);
   });
 });

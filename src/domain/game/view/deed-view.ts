@@ -41,7 +41,7 @@ export function groupedDeeds(
       space.groupId ?? 'stations-utilities';
     const entry: DeedListEntry = {
       spaceId: space.id,
-      name: space.name,
+      name: space.names.en,
       ownerId: snapshot.ownership[space.id] ?? null,
     };
     byGroup.set(groupId, [...(byGroup.get(groupId) ?? []), entry]);

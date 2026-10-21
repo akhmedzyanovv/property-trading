@@ -36,8 +36,8 @@ describe('groupedDeeds', () => {
     const brown = groupedDeeds(snapshot, BOARD_SPACES)[0];
     expect(brown.label).toBe('Brown');
     expect(brown.entries).toEqual([
-      { spaceId: 1, name: 'Brown Site 1', ownerId: 0 },
-      { spaceId: 3, name: 'Brown Site 2', ownerId: 1 },
+      { spaceId: 1, name: 'Golem Brewhouse', ownerId: 0 },
+      { spaceId: 3, name: 'Pivo Microbrewery', ownerId: 1 },
     ]);
   });
 

@@ -210,7 +210,7 @@ function scenarioState(key: FixtureScenarioKey): {
     phase: 'awaiting-roll' as const,
     doublesRollAgain,
   });
-  /** The unowned Brown Site 1 the demo buy/auction flows revolve around. */
+  /** The unowned Golem Brewhouse the demo buy/auction flows revolve around. */
   const unownedSpaceOne = { ownershipPatch: { 1: undefined } };
 
   switch (key) {
@@ -227,7 +227,7 @@ function scenarioState(key: FixtureScenarioKey): {
         flow: { kind: 'buy-decision', player: 0, space: 1 },
         outcome: null,
         log: BASE_LOG,
-        positionsPatch: { 0: 1 }, // the demo landing on Brown Site 1
+        positionsPatch: { 0: 1 }, // the demo landing on Golem Brewhouse
         ...unownedSpaceOne,
       };
     case 'auction-my-slot':
@@ -238,9 +238,9 @@ function scenarioState(key: FixtureScenarioKey): {
         outcome: null,
         log: [
           ...BASE_LOG,
-          { id: 'f-log-14', kind: 'auction', players: [0], text: 'Alice declined to buy Brown Site 1 — auction opens.', blocking: true },
+          { id: 'f-log-14', kind: 'auction', players: [0], text: 'Alice declined to buy Golem Brewhouse — auction opens.', blocking: true },
         ],
-        positionsPatch: { 0: 1 }, // the demo landing on Brown Site 1
+        positionsPatch: { 0: 1 }, // the demo landing on Golem Brewhouse
         ...unownedSpaceOne,
       };
     case 'auction-waiting':

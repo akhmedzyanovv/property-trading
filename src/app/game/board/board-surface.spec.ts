@@ -44,13 +44,13 @@ describe('BoardSurface', () => {
     }
   });
 
-  it('renders data-driven paraphrased names verbatim (AC-1, NFR-7)', () => {
+  it('renders data-driven names verbatim in en (AC-1, NFR-7)', () => {
     const el: HTMLElement = render().nativeElement;
     const spaces = el.querySelectorAll<HTMLButtonElement>(`.space[data-space-id]`);
     for (const space of BOARD_SPACES) {
       const button = spaces[space.id];
-      expect(button.querySelector('.space__name')?.textContent?.trim()).toBe(space.name);
-      expect(button.getAttribute('aria-label')).toBe(space.name);
+      expect(button.querySelector('.space__name')?.textContent?.trim()).toBe(space.names.en);
+      expect(button.getAttribute('aria-label')).toBe(space.names.en);
     }
   });
 

@@ -1,4 +1,5 @@
 import type { ColourGroupId } from './colour-group';
+import type { LocalizedText } from '../localized-text';
 
 /** Fixed spaces of the board ring, positions 0–39 (FR-B1, D5). */
 export type SpaceId =
@@ -25,10 +26,12 @@ export interface BoardSpace {
   readonly id: SpaceId;
   readonly kind: SpaceKind;
   /**
-   * Neutral placeholder name for F13.1; the paraphrased set (D4) is authored
-   * once in F2 US-F2.1 — trademarked names must never appear here (NFR-7).
+   * Bilingual name per the D19 named board set (NFR-9/D20), authored once in
+   * US-F2.1: proper-noun ru for stations/utilities/D19 brands, other brands
+   * identical across locales, and — until the user's ru prose lands (D22) —
+   * neutral spaces carry the en value in both slots.
    */
-  readonly name: string;
+  readonly names: LocalizedText;
   /** Colour group of Sites only; undefined for every other kind. */
   readonly groupId?: ColourGroupId;
 }
@@ -36,5 +39,5 @@ export interface BoardSpace {
 /** Cash amounts charged when landing on the two tax spaces (FR-B1). */
 export const TAX_AMOUNTS = {
   incomeTax: 200,
-  superTax: 100,
+  luxuryTax: 100,
 } as const;

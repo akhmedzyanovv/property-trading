@@ -42,7 +42,7 @@ describe('DeedCard', () => {
     const dlg = deedDialog(harness);
     expect(dlg.open).toBe(true);
     const text = dlg.textContent ?? '';
-    expect(text).toContain('Orange Site 1');
+    expect(text).toContain('Stars Coffee');
     expect(text).toContain('£180');
     expect(text).toContain('unimproved');
     expect(text).toContain('£14');
@@ -60,7 +60,7 @@ describe('DeedCard', () => {
     harness.store.openDeed(5);
     harness.fixture.detectChanges();
     const text = deedDialog(harness).textContent ?? '';
-    expect(text).toContain('Station 1');
+    expect(text).toContain('Baltiysky');
     expect(text).toContain('£25');
     expect(text).toContain('£50');
     expect(text).toContain('£100');
@@ -134,13 +134,13 @@ describe('DeedCard opened from board and deed list (integration)', () => {
   it('side-panel deed list entry opens the same card content', () => {
     const entries = fixture.nativeElement.querySelectorAll('.deeds__entry');
     expect(entries.length).toBe(28);
-    const entry = [...entries].find((e) => e.textContent?.includes('Station 2'));
+    const entry = [...entries].find((e) => e.textContent?.includes('Finlyandsky'));
     expect(entry).toBeTruthy();
     (entry as HTMLElement).click();
     fixture.detectChanges();
     expect(store.selectedDeedSpaceId()).toBe(15);
     const text = deedCardContent();
-    expect(text).toContain('Station 2');
+    expect(text).toContain('Finlyandsky');
     expect(text).toContain('£100');
   });
 

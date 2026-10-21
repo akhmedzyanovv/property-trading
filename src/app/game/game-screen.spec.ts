@@ -254,7 +254,7 @@ describe('GameScreen', () => {
     render();
     const dialog: HTMLDialogElement = (render().nativeElement as HTMLElement).querySelector('dialog')!;
     expect(dialog.open).toBe(true);
-    expect(dialog.textContent).toContain('Dark Blue Site 1');
+    expect(dialog.textContent).toContain('NVIDIA');
     // Walk unaffected by the tap.
     clock.runAll();
     render();

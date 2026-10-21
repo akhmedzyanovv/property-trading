@@ -1,16 +1,28 @@
 import type { BoardSpace, SpaceId } from './space';
-import { COLOUR_GROUPS, type ColourGroupId } from './colour-group';
+import type { ColourGroupId } from './colour-group';
 import type { SiteDeed, StationDeed, TitleDeed, UtilityDeed } from './title-deed';
+import { same } from '../localized-text';
 
-// Validated by F2 US-F2.1 — F13.1 ships neutral placeholder names only; the
-// real paraphrased name set (D4) replaces the `name` fields in F2 without
-// changing any other data here.
+/**
+ * The fixed board set of US-F2.1 (FR-B1–B3, D5/D19/D20/D22): canonical
+ * money values — user-confirmed 2026-10-21 (see
+ * [[f02-setup-first-turn]] US-F2.1) — plus the D19 named board set authored
+ * bilingually per NFR-9/D20. Names are pure static-data content; the D19/D22
+ * ru prose posture holds (en value in both slots until the user's ru copy
+ * lands for neutral spaces and card text).
+ */
 
-/** Salary collected when passing Start (£, FR-B3). */
+/** Salary collected when passing GO (£, FR-B3). */
 export const GO_SALARY = 200;
 
 /** Starting cash for every player (£). */
 export const START_CASH = 1500;
+
+/** Building stock the system Bank starts with (FR-B3). */
+export const BUILDING_STOCK = { houses: 32, hotels: 12 } as const;
+
+/** The game's dice equipment (FR-B3): two six-sided dice. */
+export const DICE_SPEC = { count: 2, sides: 6 } as const;
 
 const BROWN: ColourGroupId = 'brown';
 const LIGHT_BLUE: ColourGroupId = 'light-blue';
@@ -21,53 +33,48 @@ const YELLOW: ColourGroupId = 'yellow';
 const GREEN: ColourGroupId = 'green';
 const DARK_BLUE: ColourGroupId = 'dark-blue';
 
-const siteName = (groupId: ColourGroupId, nth: number): string => {
-  const label = COLOUR_GROUPS.find((g) => g.id === groupId)?.label ?? groupId;
-  return `${label} Site ${nth}`;
-};
-
-/** The fixed 40-space ring in classic order (FR-B1). */
+/** The fixed 40-space ring in classic order (FR-B1, D19 named set). */
 export const BOARD_SPACES: readonly BoardSpace[] = [
-  { id: 0, kind: 'start', name: 'Start' },
-  { id: 1, kind: 'site', name: siteName(BROWN, 1), groupId: BROWN },
-  { id: 2, kind: 'chest', name: 'Community Chest' },
-  { id: 3, kind: 'site', name: siteName(BROWN, 2), groupId: BROWN },
-  { id: 4, kind: 'tax', name: 'Income Tax' },
-  { id: 5, kind: 'station', name: 'Station 1' },
-  { id: 6, kind: 'site', name: siteName(LIGHT_BLUE, 1), groupId: LIGHT_BLUE },
-  { id: 7, kind: 'chance', name: 'Chance' },
-  { id: 8, kind: 'site', name: siteName(LIGHT_BLUE, 2), groupId: LIGHT_BLUE },
-  { id: 9, kind: 'site', name: siteName(LIGHT_BLUE, 3), groupId: LIGHT_BLUE },
-  { id: 10, kind: 'jail-visiting', name: 'Jail (Just Visiting)' },
-  { id: 11, kind: 'site', name: siteName(PINK, 1), groupId: PINK },
-  { id: 12, kind: 'utility', name: 'Utility 1' },
-  { id: 13, kind: 'site', name: siteName(PINK, 2), groupId: PINK },
-  { id: 14, kind: 'site', name: siteName(PINK, 3), groupId: PINK },
-  { id: 15, kind: 'station', name: 'Station 2' },
-  { id: 16, kind: 'site', name: siteName(ORANGE, 1), groupId: ORANGE },
-  { id: 17, kind: 'chest', name: 'Community Chest' },
-  { id: 18, kind: 'site', name: siteName(ORANGE, 2), groupId: ORANGE },
-  { id: 19, kind: 'site', name: siteName(ORANGE, 3), groupId: ORANGE },
-  { id: 20, kind: 'free-parking', name: 'Free Parking' },
-  { id: 21, kind: 'site', name: siteName(RED, 1), groupId: RED },
-  { id: 22, kind: 'chance', name: 'Chance' },
-  { id: 23, kind: 'site', name: siteName(RED, 2), groupId: RED },
-  { id: 24, kind: 'site', name: siteName(RED, 3), groupId: RED },
-  { id: 25, kind: 'station', name: 'Station 3' },
-  { id: 26, kind: 'site', name: siteName(YELLOW, 1), groupId: YELLOW },
-  { id: 27, kind: 'site', name: siteName(YELLOW, 2), groupId: YELLOW },
-  { id: 28, kind: 'utility', name: 'Utility 2' },
-  { id: 29, kind: 'site', name: siteName(YELLOW, 3), groupId: YELLOW },
-  { id: 30, kind: 'go-to-jail', name: 'Go To Jail' },
-  { id: 31, kind: 'site', name: siteName(GREEN, 1), groupId: GREEN },
-  { id: 32, kind: 'site', name: siteName(GREEN, 2), groupId: GREEN },
-  { id: 33, kind: 'chest', name: 'Community Chest' },
-  { id: 34, kind: 'site', name: siteName(GREEN, 3), groupId: GREEN },
-  { id: 35, kind: 'station', name: 'Station 4' },
-  { id: 36, kind: 'chance', name: 'Chance' },
-  { id: 37, kind: 'site', name: siteName(DARK_BLUE, 1), groupId: DARK_BLUE },
-  { id: 38, kind: 'tax', name: 'Super Tax' },
-  { id: 39, kind: 'site', name: siteName(DARK_BLUE, 2), groupId: DARK_BLUE },
+  { id: 0, kind: 'start', names: same('GO') },
+  { id: 1, kind: 'site', names: same('Golem Brewhouse'), groupId: BROWN },
+  { id: 2, kind: 'chest', names: same('Community Chest') },
+  { id: 3, kind: 'site', names: same('Pivo Microbrewery'), groupId: BROWN },
+  { id: 4, kind: 'tax', names: same('Income Tax') },
+  { id: 5, kind: 'station', names: { en: 'Baltiysky', ru: 'Балтийский вокзал' } },
+  { id: 6, kind: 'site', names: same('Pyunkang Yul'), groupId: LIGHT_BLUE },
+  { id: 7, kind: 'chance', names: same('Chance') },
+  { id: 8, kind: 'site', names: same('Anua'), groupId: LIGHT_BLUE },
+  { id: 9, kind: 'site', names: same('COSRX'), groupId: LIGHT_BLUE },
+  { id: 10, kind: 'jail-visiting', names: same('Jail (Just Visiting)') },
+  { id: 11, kind: 'site', names: same('Canyon'), groupId: PINK },
+  { id: 12, kind: 'utility', names: { en: 'Electric Company', ru: 'Электрокомпания' } },
+  { id: 13, kind: 'site', names: same('Trek'), groupId: PINK },
+  { id: 14, kind: 'site', names: same('GIANT'), groupId: PINK },
+  { id: 15, kind: 'station', names: { en: 'Finlyandsky', ru: 'Финляндский вокзал' } },
+  { id: 16, kind: 'site', names: same('Stars Coffee'), groupId: ORANGE },
+  { id: 17, kind: 'chest', names: same('Community Chest') },
+  { id: 18, kind: 'site', names: same('Dub'), groupId: ORANGE },
+  { id: 19, kind: 'site', names: same('Ecru'), groupId: ORANGE },
+  { id: 20, kind: 'free-parking', names: same('Free Parking') },
+  { id: 21, kind: 'site', names: same('Maag'), groupId: RED },
+  { id: 22, kind: 'chance', names: same('Chance') },
+  { id: 23, kind: 'site', names: same("Rostic's"), groupId: RED },
+  { id: 24, kind: 'site', names: { en: 'Vkusno & tochka', ru: 'Вкусно и точка' }, groupId: RED },
+  { id: 25, kind: 'station', names: { en: 'Ladozhsky', ru: 'Ладожский вокзал' } },
+  { id: 26, kind: 'site', names: { en: 'Lada', ru: 'Лада' }, groupId: YELLOW },
+  { id: 27, kind: 'site', names: same('Geely'), groupId: YELLOW },
+  { id: 28, kind: 'utility', names: { en: 'Waterworks', ru: 'Водоканал' } },
+  { id: 29, kind: 'site', names: same('Zeekr'), groupId: YELLOW },
+  { id: 30, kind: 'go-to-jail', names: same('Go To Jail') },
+  { id: 31, kind: 'site', names: same('Christian Dior'), groupId: GREEN },
+  { id: 32, kind: 'site', names: same('Louis Vuitton'), groupId: GREEN },
+  { id: 33, kind: 'chest', names: same('Community Chest') },
+  { id: 34, kind: 'site', names: same('Gucci'), groupId: GREEN },
+  { id: 35, kind: 'station', names: { en: 'Moskovsky', ru: 'Московский вокзал' } },
+  { id: 36, kind: 'chance', names: same('Chance') },
+  { id: 37, kind: 'site', names: same('NVIDIA'), groupId: DARK_BLUE },
+  { id: 38, kind: 'tax', names: same('Luxury Tax') },
+  { id: 39, kind: 'site', names: same('Apple'), groupId: DARK_BLUE },
 ] as const satisfies readonly BoardSpace[];
 
 const site = (

@@ -222,7 +222,23 @@ escalated debt resolution (D13). Spectator mode does not exist in v1
 
 ## US-F13.4 — Notifications & messages area
 Trace: UI-13, UI-6, NFR-1, [[decisions]] D9, D13, D16
-Status: Ready
+Status: Done (reviewed 2026-10-21)
+
+Clarification (2026-10-21, all three via user Q&A — architect-raised gaps,
+defaults confirmed):
+- **Auto-open scope:** the area auto-opens only the overlays the state→controls
+  mapping cannot express — settlement (UI-5) and jail (UI-7). The buy offer
+  (FR-E1) and the "my bidding slot" auction view stay owned by US-F13.3's
+  mapping (rows 2–3) and do **not** toast-and-open from the notification area.
+- **Informational toast scope (F13.3 row 5):** routine auto-resolving events —
+  rent (UI-6/D9), taxes, card draws, GO salary, jail turn starts/ends — toast
+  **only the affected participants** (`entry.players` contains me; FR-F6
+  notifies owner and payer). The permanent log entry is still visible to
+  everyone; no broadcast toasts.
+- **Blocking visibility for bystanders:** non-participants get **no toast**
+  when an auction opens or debt escalates (D13/A2); blocking visibility for
+  them is the log entry's visible "Next roll blocked" tag (AC-4). Toast +
+  overlay remain participant-only.
 
 **As a** player
 **I want** a persistent, scrolling message log of every game event plus
@@ -242,15 +258,15 @@ blocking so players know the next roll is held; routine rent entries are
 not marked blocking (D9/D13 distinction visible).
 
 **Acceptance criteria:**
-- [ ] Every logged command's user-visible effect appears in the log, on all
+- [x] Every logged command's user-visible effect appears in the log, on all
   peers; the log survives resume (state replay, NFR-3).
-- [ ] Routine rent entries show payer, owner and amount and carry no blocking
+- [x] Routine rent entries show payer, owner and amount and carry no blocking
   indication (UI-6, D9).
-- [ ] Escalated debt and open-auction entries are visibly marked as blocking
+- [x] Escalated debt and open-auction entries are visibly marked as blocking
   ("next roll blocked", D13/A2).
-- [ ] Events requiring player action additionally toast and open their
+- [x] Events requiring player action additionally toast and open their
   overlay; toasts never replace the permanent log entry.
-- [ ] Connection events (peer join/leave, reconnection, state self-heal) appear
+- [x] Connection events (peer join/leave, reconnection, state self-heal) appear
   in the log (NFR-1, [[f12-connection-robustness]]).
 
 ## US-F13.5 — Mortgage / lift are whitelisted any-time controls

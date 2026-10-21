@@ -1,12 +1,21 @@
-<ol class="log" aria-label="Messages">
+<!-- US-F13.4: the persistent message log (role=log), oldest → newest. -->
+<ol
+  #listRef
+  class="log"
+  role="log"
+  aria-label="Messages"
+  data-test="log"
+  (scroll)="onScroll($any($event.target))"
+>
   @for (entry of store.log(); track entry.id) {
     <li
-      class="log__entry"
-      [class.log__entry--blocking]="entry.blocking"
-      [class.log__entry--tagged]="entry.blocking"
+      [class]="entryClass(entry)"
+      data-test="log-entry"
+      [attr.data-log-kind]="entry.kind"
+      [attr.data-blocking]="entry.blocking ? 'true' : null"
     >
       @if (entry.blocking) {
-        <span class="log__tag">Blocking</span>
+        <span class="log__tag">Next roll blocked</span>
       }
       <span class="log__text">{{ entry.text }}</span>
     </li>

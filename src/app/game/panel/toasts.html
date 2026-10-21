@@ -1,0 +1,18 @@
+<!-- US-F13.4: transient notification stack, announced politely (UI-13). -->
+@if (events.toasts().length > 0) {
+  <ul class="toasts" role="status" aria-live="polite" data-test="toasts">
+    @for (toast of events.toasts(); track toast.id) {
+      <li class="toast" [attr.data-toast-kind]="toast.kind" data-test="toast">
+        <span class="toast__text">{{ toast.text }}</span>
+        <button
+          type="button"
+          class="toast__dismiss"
+          aria-label="Dismiss notification"
+          (click)="events.dismiss(toast.id)"
+        >
+          ×
+        </button>
+      </li>
+    }
+  </ul>
+}

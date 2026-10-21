@@ -142,7 +142,23 @@ space regardless (NFR-3).
 
 ## US-F13.3 — State → available-controls mapping (binding)
 Trace: UI-14, NFR-5, UI-2, UI-1, UI-7, UI-3, UI-5, UI-8, FR-D5, FR-D2, FR-E1, FR-I3, FR-I5, FR-L1/L2, [[business-requirements]] A2, [[decisions]] D3, D13, D16, D17, [[adr-0001-network-architecture]]
-Status: Ready
+Status: Done (reviewed 2026-10-21)
+
+Clarification (2026-10-21, delivery scope — mapped against deterministic
+fixture scenarios; the real networked engine F1–F12 has not landed):
+- Sequencer-rejection (AC-1) and any-time command ownership (AC-9) are
+  enforced **mapping-side** now; engine-side enforcement is owned by
+  [[f02-setup-first-turn]] F2/F3.
+- Buy's "cash checked" is enforced mapping-side against the authoritative
+  deed price data; the dialog re-checks at submission when
+  [[f04-buying-auctions]] F4 lands.
+- Pay £50 stays enabled with insufficient cash — pressing routes the
+  attempt into the debt machinery ([[f07-taxes-free-parking-jail]]
+  US-F7.5 pattern).
+- Build/Sell + Mortgage/Lift remain visible-disabled pending
+  [[f08-building-selling]] US-F8.2 / [[f10-mortgages]] US-F10.1;
+  Winner screen pending [[f11-debt-bankruptcy-win]] US-F11.5
+  (REMOVE-IN markers).
 
 **As a** player
 **I want** the controls area to offer exactly the actions the rules allow me
@@ -179,29 +195,29 @@ escalated debt resolution (D13). Spectator mode does not exist in v1
 ([[business-requirements]] §2).
 
 **Acceptance criteria:**
-- [ ] Every state above presents exactly its mapped controls; no state offers
+- [x] Every state above presents exactly its mapped controls; no state offers
   an active control the engine's turn-lock would reject (NFR-5).
-- [ ] A control unavailable to this player but applicable to the state is
+- [x] A control unavailable to this player but applicable to the state is
   visible-disabled with the reason ("Waiting for Anna's roll", "Auction in
   progress"); state-impossible controls are hidden (UI-14).
-- [ ] Roll is refused-and-explained while landing resolution or escalated
+- [x] Roll is refused-and-explained while landing resolution or escalated
   debt resolution is outstanding (FR-D5, D13); routine rent never triggers
   the block (D9).
-- [ ] The buy decision offers only Buy/Decline to the landing player; Decline
+- [x] The buy decision offers only Buy/Decline to the landing player; Decline
   immediately opens the auction for all (D2).
-- [ ] During any open auction, all any-time actions are suspended for all
+- [x] During any open auction, all any-time actions are suspended for all
   players with the reason visible (A2); bidding slots enforce turn order.
-- [ ] The jailed player sees exactly Pay £50 / Use GOOJF / Roll at each jailed
+- [x] The jailed player sees exactly Pay £50 / Use GOOJF / Roll at each jailed
   turn start (FR-I3); Use-GOOJF is hidden while none is owned; the third
   failed turn needs no confirmation (FR-I4).
-- [ ] During escalated debt resolution only the participants have dialog
+- [x] During escalated debt resolution only the participants have dialog
   controls; other players' any-time actions are suspended with the blocking
   reason shown (D13).
-- [ ] Turn end requires no button: once the landing is resolved and no
+- [x] Turn end requires no button: once the landing is resolved and no
   doubles roll remains, the next player's Roll state appears (FR-D5, D16/5).
-- [ ] During other players' turns, any-time commands issue successfully and
+- [x] During other players' turns, any-time commands issue successfully and
   are accepted only from the command's legitimate owner (whitelisting, NFR-5).
-- [ ] The mapping derives from engine state only — no client-side hidden state
+- [x] The mapping derives from engine state only — no client-side hidden state
   (NFR-2).
 
 ## US-F13.4 — Notifications & messages area

@@ -30,13 +30,57 @@ export interface MovementEvent {
   readonly dice: readonly [number, number] | null;
 }
 
+/** UI-14/D16 turn phases, derived by the engine read model (no client state, NFR-2). */
+export type TurnPhase = 'awaiting-roll' | 'auto-resolving' | 'turn-ended';
+
+/** Whose turn it is and what the engine is waiting for (FR-D1–D5, D16). */
+export interface TurnInfo {
+  readonly player: PlayerId;
+  readonly phase: TurnPhase;
+  /** True when this player rolled doubles and rolls again (FR-D2). */
+  readonly doublesRollAgain: boolean;
+}
+
+/**
+ * Detailed pending situation flow, engine-authored (UI-1/FR-E1/UI-3/UI-5(UI-8)/UI-7).
+ * This is the state the US-F13.3 controls mapping binds to; the six modal
+ * overlay kinds are presentation projections of it (see app/game).
+ */
+export type ActiveFlow =
+  /** FR-E1: buy decision pending for the landing player. */
+  | { readonly kind: 'buy-decision'; readonly player: PlayerId; readonly space: SpaceId }
+  /** UI-1 auction (decline FR-E2 / bankruptcy FR-M2 / stock shortage FR-J6). */
+  | {
+      readonly kind: 'auction';
+      /** Whose bidding slot is active (turn order enforced, A2). */
+      readonly slot: PlayerId;
+      /** Players who already passed. */
+      readonly passed: readonly PlayerId[];
+      /** Current standing bid (£); 0 when the opening bid has not been made. */
+      readonly currentBid: number;
+      readonly cause: 'decline' | 'bankruptcy' | 'stock-shortage';
+    }
+  /** UI-5/UI-8 escalated debt resolution — blocking per D13. */
+  | { readonly kind: 'debt-resolution'; readonly debtor: PlayerId; readonly creditor: PlayerId }
+  /** UI-3 open trade offer awaiting the target player. */
+  | { readonly kind: 'trade-offer'; readonly from: PlayerId; readonly to: PlayerId };
+
+/** FR-M4: the game is over; replay/summary flows own the details. */
+export interface Outcome {
+  readonly winner: PlayerId;
+}
+
 /** Read-only engine state pushed to the presentation layer (NFR-2). */
 export interface GameSnapshot {
   readonly players: readonly PlayerState[];
   /** Space id → owning player id for currently owned properties. */
   readonly ownership: Readonly<Partial<Record<SpaceId, PlayerId>>>;
-  /** The situation flow currently blocking/active, if any. */
-  readonly situation: SituationKind | null;
+  /** Current turn, or null before the first turn begins (F2). */
+  readonly turn: TurnInfo | null;
+  /** The pending situation flow, if any (auction, buy decision, debt, trade). */
+  readonly flow: ActiveFlow | null;
+  /** FR-M4 game outcome, or null while the game runs. */
+  readonly outcome: Outcome | null;
   readonly log: readonly LogEntry[];
   /** Tokens' current spaces; bankrupt players NEVER appear here (FR-M5 invariant). */
   readonly positions: Readonly<Partial<Record<PlayerId, SpaceId>>>;

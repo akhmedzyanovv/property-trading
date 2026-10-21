@@ -1,8 +1,15 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, DestroyRef, inject, provideBrowserGlobalErrorListeners, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { FixtureGameStateSource } from '../infrastructure/fixture-game-state.source';
-import { GAME_STATE_SOURCE } from './core/game/game-state.token';
+import {
+  FIXTURE_SCENARIOS,
+  scenarioKeyOf,
+  type FixtureScenarioKey,
+} from '../application/fixture/fixture-snapshot';
+import { COMMAND_SINK, GAME_STATE_SOURCE, MY_PLAYER_ID } from './core/game/game-state.token';
+import { DEV_SCENARIO_SWITCHER, type DevScenarioSwitcher } from './core/game/dev-scenario.token';
+import { FIXTURE_VIEWER } from '../application/fixture/fixture-snapshot';
 import { AuctionStub } from './game/overlays/situation-stubs/auction-stub';
 import { BuyOfferStub } from './game/overlays/situation-stubs/buy-offer-stub';
 import { JailStub } from './game/overlays/situation-stubs/jail-stub';
@@ -26,8 +33,28 @@ export const appConfig: ApplicationConfig = {
       useFactory: () => {
         // TEMPORARY fixture wiring until the engine store lands in F2/F3.
         const source = new FixtureGameStateSource();
-        source.startDemoTicker(); // REMOVE-IN F2/F3 (demo ticker)
+        // REMOVE-IN F2/F3 (demo ticker): tied to the injector's lifetime.
+        const stopTicker = source.startDemoTicker();
+        inject(DestroyRef).onDestroy(stopTicker);
         return source;
+      },
+    },
+    // US-F13.3: command submission + viewer seat. Both stand in for F1/F3 wiring.
+    { provide: COMMAND_SINK, useExisting: GAME_STATE_SOURCE },
+    { provide: MY_PLAYER_ID, useValue: FIXTURE_VIEWER },
+    {
+      // REMOVE-IN F2/F3: fixture scenario switcher (development demo only,
+      // implemented here so presentation stays port-only, adr-0002).
+      provide: DEV_SCENARIO_SWITCHER,
+      useFactory: (): DevScenarioSwitcher => {
+        const source = inject(GAME_STATE_SOURCE) as FixtureGameStateSource;
+        const current = signal<string | null>(scenarioKeyOf(source.snapshot()));
+        source.subscribe((snapshot) => current.set(scenarioKeyOf(snapshot)));
+        return {
+          list: FIXTURE_SCENARIOS.map((scenario) => ({ ...scenario })),
+          current: current.asReadonly(),
+          select: (key: string) => source.setScenario(key as FixtureScenarioKey),
+        };
       },
     },
     {

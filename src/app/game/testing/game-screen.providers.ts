@@ -1,6 +1,8 @@
 import { Component, Provider, Type } from '@angular/core';
 import { GameStateSource, Unsubscribe } from '../../../application/game-state-source';
+import { CommandSink } from '../../../application/command-sink';
 import { createFixtureSnapshot } from '../../../application/fixture/fixture-snapshot';
+import { ControlId } from '../../../domain/game/view/controls-mapping';
 import {
   GameSnapshot,
   MovementEvent,
@@ -9,12 +11,12 @@ import {
 } from '../../../domain/game/game-snapshot';
 import type { PlayerId } from '../../../domain/game/player';
 import type { SpaceId } from '../../../domain/board/space';
-import { GAME_STATE_SOURCE } from '../../core/game/game-state.token';
+import { COMMAND_SINK, GAME_STATE_SOURCE, MY_PLAYER_ID } from '../../core/game/game-state.token';
 import { SITUATION_OVERLAYS } from '../../core/game/overlay/situation-overlay.token';
 import { ANIMATION_CLOCK, type AnimationClock } from '../../core/game/animation-clock';
 
 /** Manually-driven GameStateSource for Angular component specs. */
-export class StubGameStateSource implements GameStateSource {
+export class StubGameStateSource implements GameStateSource, CommandSink {
   private readonly listeners = new Set<(snapshot: GameSnapshot) => void>();
 
   private current: GameSnapshot = createFixtureSnapshot();
@@ -26,6 +28,11 @@ export class StubGameStateSource implements GameStateSource {
   subscribe(listener: (snapshot: GameSnapshot) => void): Unsubscribe {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /** CommandSink no-op for specs that do not exercise submissions. */
+  submit(_controlId: ControlId): void {
+    void _controlId;
   }
 
   /** Simulates an engine snapshot push (AC-2 updates). */
@@ -48,7 +55,7 @@ export class StubGameStateSource implements GameStateSource {
   }
 
   fixture(variant = 0): GameSnapshot {
-    return createFixtureSnapshot(variant);
+    return createFixtureSnapshot('ambient', variant);
   }
 }
 
@@ -160,6 +167,14 @@ export function bankruptcySnapshot(
 })
 export class TestOverlayStub {}
 
+/** CommandSink stand-in that records submitted control ids. */
+export class SpyCommandSink implements CommandSink {
+  readonly submitted: ControlId[] = [];
+  submit(controlId: ControlId): void {
+    this.submitted.push(controlId);
+  }
+}
+
 const ALL_KINDS: readonly SituationKind[] = [
   'auction',
   'buy-offer',
@@ -175,9 +190,12 @@ const ALL_KINDS: readonly SituationKind[] = [
 export function gameScreenProviders(
   source = new StubGameStateSource(),
   clock?: AnimationClock,
+  sink: CommandSink = new SpyCommandSink(),
+  me: PlayerId = 0,
 ): {
   providers: Provider[];
   source: StubGameStateSource;
+  sink: CommandSink;
 } {
   const overlayMap = ALL_KINDS.reduce<Partial<Record<SituationKind, Type<unknown>>>>(
     (acc, kind) => ({ ...acc, [kind]: TestOverlayStub }),
@@ -186,8 +204,10 @@ export function gameScreenProviders(
   const fullMap = overlayMap as Record<SituationKind, Type<unknown>>;
   const providers: Provider[] = [
     { provide: GAME_STATE_SOURCE, useValue: source },
+    { provide: MY_PLAYER_ID, useValue: me },
+    { provide: COMMAND_SINK, useValue: sink },
     { provide: SITUATION_OVERLAYS, useValue: fullMap },
   ];
   if (clock) providers.push({ provide: ANIMATION_CLOCK, useValue: clock });
-  return { providers, source };
+  return { providers, source, sink };
 }

@@ -1,12 +1,41 @@
 <div class="controls">
-  <p class="controls__placeholder">Controls — wired in US-F13.3 (UI-14)</p>
+  @if (store.controlsStatus(); as statusText) {
+    <p class="controls__status" role="status" aria-live="polite" data-test="status">
+      {{ statusText }}
+    </p>
+  }
 
-  <!-- REMOVE-IN F13.3: temporary dev buttons (overlay stubs only) -->
-  <div class="controls__dev" aria-label="Developer overlays (temporary)">
-    @for (kind of devKinds; track kind) {
-      <button type="button" class="controls__dev-button" (click)="open(kind)">
-        Dev: {{ kind }}
-      </button>
+  <!-- REMOVE-IN engine landing (F2/F3): fixture scenario switcher (development only) -->
+  @if (dev; as switcher) {
+    <label class="controls__dev">
+      <span class="controls__dev-label">Scenario</span>
+      <select data-test="dev-scenario" (change)="onScenarioChange($event)">
+        @for (scenario of switcher.list; track scenario.key) {
+          <option [value]="scenario.key" [selected]="scenario.key === switcher.current()">
+            {{ scenario.label }}
+          </option>
+        }
+      </select>
+    </label>
+  }
+
+  <div class="controls__actions" data-test="mapped-controls">
+    @for (view of store.controls(); track view.id) {
+      <span class="controls__slot">
+        <button
+          type="button"
+          class="controls__button"
+          [class.controls__button--disabled]="view.disabled"
+          [disabled]="view.disabled"
+          [title]="view.reason ?? null"
+          (click)="press(view.id)"
+        >
+          {{ view.label }}
+        </button>
+        @if (view.disabled && view.reason) {
+          <span class="controls__reason" data-test="reason">{{ view.reason }}</span>
+        }
+      </span>
     }
   </div>
 </div>

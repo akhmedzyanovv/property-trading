@@ -1,34 +1,38 @@
 import { describe, expect, it } from 'vitest';
-import { createFixtureSnapshot } from './fixture-snapshot';
+import { createFixtureSnapshot, FIXTURE_SCENARIOS, scenarioKeyOf } from './fixture-snapshot';
 import { BOARD_SPACES } from '../../domain/board/board-data';
 import type { SpaceId } from '../../domain/board/space';
 
 const BOARD_IDS = new Set(BOARD_SPACES.map((s) => s.id));
 
-/** Board-order successor: walks the 40-space ring (id 0 follows id 39). */
+/** Board-order predecessor on the 40-space ring (id 0 follows id 39). */
 function boardPredecessor(id: SpaceId): SpaceId {
-  return (((id - 1 + 40) % 40) as SpaceId);
+  return ((id - 1 + 40) % 40) as SpaceId;
 }
+
+/** Every scenario key the dev switcher and the command table rely on. */
+const ALL_SCENARIOS = FIXTURE_SCENARIOS.map((s) => s.key);
 
 describe('createFixtureSnapshot', () => {
   it('creates six players', () => {
     expect(createFixtureSnapshot().players).toHaveLength(6);
   });
 
-  it('varies roster statuses: one jailed, one bankrupt, one with GOOJF ×2', () => {
-    const players = createFixtureSnapshot().players;
+  it('ambient roster: one jailed, one bankrupt player, Chiara holds two GOOJF cards', () => {
+    const players = createFixtureSnapshot('ambient').players;
     expect(players.filter((p) => p.inJail)).toHaveLength(1);
     expect(players.filter((p) => p.bankrupt)).toHaveLength(1);
     expect(players.some((p) => p.goojfCards === 2)).toBe(true);
+    expect(createFixtureSnapshot('game-over').outcome).toEqual({ winner: 0 });
   });
 
   it('keeps bankrupt players at £0 cash', () => {
-    const bankrupt = createFixtureSnapshot().players.find((p) => p.bankrupt);
+    const bankrupt = createFixtureSnapshot('ambient').players.find((p) => p.bankrupt);
     expect(bankrupt?.cash).toBe(0);
   });
 
   it('covers every colour group and stations/utilities in ownership', () => {
-    const owned = Object.keys(createFixtureSnapshot().ownership).map(Number);
+    const owned = Object.keys(createFixtureSnapshot('ambient').ownership).map(Number);
     const groups = [
       [1, 3], [6, 9], [11], [16, 19], [21], [26, 29], [31], [37, 39],
       [5, 15], [12, 28],
@@ -36,29 +40,107 @@ describe('createFixtureSnapshot', () => {
     expect(owned).toEqual(expect.arrayContaining(groups));
   });
 
-  it('has a non-empty log with distinct entry ids', () => {
-    const log = createFixtureSnapshot().log;
+  it('has a log with distinct entry ids', () => {
+    const log = createFixtureSnapshot('ambient').log;
     expect(log.length).toBeGreaterThan(0);
     expect(new Set(log.map((e) => e.id)).size).toBe(log.length);
   });
 
-  it('is deterministic for the same seed variant', () => {
-    expect(createFixtureSnapshot(3)).toEqual(createFixtureSnapshot(3));
+  it('is deterministic for the same scenario and seed variant', () => {
+    expect(createFixtureSnapshot('ambient', 3)).toEqual(createFixtureSnapshot('ambient', 3));
   });
 
   it('changes cash deterministically with the seed variant for active players', () => {
-    const base = createFixtureSnapshot(0);
-    const shifted = createFixtureSnapshot(2);
+    const base = createFixtureSnapshot('ambient', 0);
+    const shifted = createFixtureSnapshot('ambient', 2);
     const drift = shifted.players.filter((p) => !p.bankrupt);
-    expect(
-      drift.every((p) => p.cash === base.players[p.id].cash + 20),
-    ).toBe(true);
+    expect(drift.every((p) => p.cash === base.players[p.id].cash + 20)).toBe(true);
     expect(drift.length).toBeGreaterThan(0);
+  });
+
+  describe('US-F13.3: turn/flow/outcome wiring per scenario', () => {
+    it('ambient targets another player’s roll; my-roll targets the viewer', () => {
+      expect(createFixtureSnapshot('ambient').turn).toEqual({
+        player: 2,
+        phase: 'awaiting-roll',
+        doublesRollAgain: false,
+      });
+      expect(createFixtureSnapshot('my-roll').turn).toEqual({
+        player: 0,
+        phase: 'awaiting-roll',
+        doublesRollAgain: false,
+      });
+      expect(createFixtureSnapshot('doubles-again').turn?.doublesRollAgain).toBe(true);
+    });
+
+    it('buy decision belongs to the landing player (FR-E1)', () => {
+      expect(createFixtureSnapshot('buy-decision').flow).toEqual({
+        kind: 'buy-decision',
+        player: 0,
+        space: 1,
+      });
+    });
+
+    it('auction scenarios vary slot and passed by viewer seat (A2)', () => {
+      expect(createFixtureSnapshot('auction-my-slot').flow).toMatchObject({
+        kind: 'auction',
+        slot: 0,
+        passed: [],
+      });
+      expect(createFixtureSnapshot('auction-waiting').flow).toMatchObject({ kind: 'auction', slot: 2 });
+      expect(createFixtureSnapshot('auction-passed').flow).toMatchObject({
+        kind: 'auction',
+        passed: [0],
+      });
+    });
+
+    it('debt names debtor and creditor; trade names from/to (D13/UI-3)', () => {
+      expect(createFixtureSnapshot('debt-debtor').flow).toEqual({
+        kind: 'debt-resolution',
+        debtor: 0,
+        creditor: 2,
+      });
+      expect(createFixtureSnapshot('debt-creditor').flow).toEqual({
+        kind: 'debt-resolution',
+        debtor: 2,
+        creditor: 0,
+      });
+      expect(createFixtureSnapshot('trade-offer').flow).toEqual({
+        kind: 'trade-offer',
+        from: 2,
+        to: 0,
+      });
+    });
+
+    it('auto-resolving has no flow; turn-ended/outcome variants carry no flow (D9/D16/FR-M4)', () => {
+      expect(createFixtureSnapshot('resolving').flow).toBeNull();
+      expect(createFixtureSnapshot('turn-ended').turn?.phase).toBe('turn-ended');
+      expect(createFixtureSnapshot('game-over').turn).toBeNull();
+      expect(createFixtureSnapshot('game-over').flow).toBeNull();
+    });
+
+    it('round-trips every scenario through scenarioKeyOf', () => {
+      for (const key of ALL_SCENARIOS) {
+        // Both jailed-turn GOOJF variants converge to the same demo key; the
+        // command table below covers both button sets.
+        const expected = key === 'jailed-turn-no-goojf' ? 'jailed-turn' : key;
+        expect(scenarioKeyOf(createFixtureSnapshot(key)), key).toBe(expected);
+      }
+    });
+
+    it('blocking log entries accompany blocking flows (A2/D13 markers)', () => {
+      expect(
+        createFixtureSnapshot('auction-my-slot').log.some((e) => e.blocking === true),
+      ).toBe(true);
+      expect(
+        createFixtureSnapshot('resolving').log.every((e) => e.blocking !== true),
+      ).toBe(true);
+    });
   });
 
   describe('read-model invariants (US-F13.2)', () => {
     it('seeds positions for every non-bankrupt player and none for bankrupt ones (FR-M5)', () => {
-      const snapshot = createFixtureSnapshot();
+      const snapshot = createFixtureSnapshot('ambient');
       const bankruptIds = snapshot.players.filter((p) => p.bankrupt).map((p) => p.id);
       expect(bankruptIds).toEqual([1]);
       for (const player of snapshot.players) {
@@ -72,7 +154,7 @@ describe('createFixtureSnapshot', () => {
     });
 
     it('contrasts imprisoned (Alice) vs Just Visiting (Eva) on space 10', () => {
-      const snapshot = createFixtureSnapshot();
+      const snapshot = createFixtureSnapshot('ambient');
       expect(snapshot.positions[0]).toBe(10);
       expect(snapshot.players[0].inJail).toBe(true);
       expect(snapshot.positions[4]).toBe(10);
@@ -80,7 +162,7 @@ describe('createFixtureSnapshot', () => {
     });
 
     it('seeds a default lastMovement whose path ends at the player\'s position', () => {
-      const snapshot = createFixtureSnapshot();
+      const snapshot = createFixtureSnapshot('ambient');
       const movement = snapshot.lastMovement;
       expect(movement).not.toBeNull();
       expect(movement?.kind).toBe('roll');
@@ -94,7 +176,7 @@ describe('createFixtureSnapshot', () => {
     });
 
     it('keeps building values within the FR-J2 BuildingLevel model', () => {
-      const snapshot = createFixtureSnapshot();
+      const snapshot = createFixtureSnapshot('ambient');
       const levels: unknown[] = [0, 1, 2, 3, 4, 'hotel'];
       for (const [spaceId, level] of Object.entries(snapshot.buildings)) {
         expect(levels).toContain(level);
@@ -104,7 +186,7 @@ describe('createFixtureSnapshot', () => {
     });
 
     it('marks every mortgaged space as owned (FR-L1/L3)', () => {
-      const snapshot = createFixtureSnapshot();
+      const snapshot = createFixtureSnapshot('ambient');
       Object.entries(snapshot.mortgaged).forEach(([spaceId]) => {
         expect(snapshot.ownership[Number(spaceId) as SpaceId]).toBeDefined();
       });
@@ -112,8 +194,8 @@ describe('createFixtureSnapshot', () => {
     });
 
     it('stays presence-static across seed variants (tokens don\'t thrash on demo pushes)', () => {
-      const base = createFixtureSnapshot(0);
-      const shifted = createFixtureSnapshot(1);
+      const base = createFixtureSnapshot('ambient', 0);
+      const shifted = createFixtureSnapshot('ambient', 1);
       expect(shifted.positions).toEqual(base.positions);
       expect(shifted.buildings).toEqual(base.buildings);
       expect(shifted.mortgaged).toEqual(base.mortgaged);

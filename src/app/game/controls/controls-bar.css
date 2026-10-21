@@ -8,26 +8,68 @@
   flex-wrap: wrap;
 }
 
-.controls__placeholder {
-  color: var(--color-faint);
-  font-style: italic;
+.controls__status {
   margin: 0;
+  color: var(--color-ink-soft, var(--color-ink));
+  font-size: 0.9rem;
 }
 
-.controls__dev {
+.controls__actions {
   display: flex;
-  gap: 0.25rem;
+  align-items: center;
+  gap: 0.5rem;
   flex-wrap: wrap;
-  margin-inline-start: auto;
 }
 
-.controls__dev-button {
+.controls__slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-inline-size: 100%;
+}
+
+.controls__button {
   min-inline-size: 44px;
   min-block-size: 44px;
   padding: 0 0.75rem;
-  border: 1px dashed var(--color-line-strong);
+  border: 1px solid var(--color-line-strong);
   border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-ink);
   cursor: pointer;
+}
+
+.controls__button:disabled,
+.controls__button--disabled {
+  border-style: dashed;
+  color: var(--color-faint);
+  cursor: not-allowed;
+}
+
+/* The reason a disabled control is unavailable stays visible (UI-14). */
+.controls__reason {
+  color: var(--color-faint);
+  font-size: 0.78rem;
+  max-inline-size: 16rem;
+}
+
+.controls__dev {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-inline-start: auto;
+}
+
+.controls__dev-label {
+  color: var(--color-faint);
+  font-size: 0.78rem;
+}
+
+.controls__dev select {
+  min-block-size: 44px;
+  border: 1px dashed var(--color-line-strong);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  padding: 0 0.5rem;
 }

@@ -14,6 +14,7 @@ const snapshot: GameSnapshot = {
   positions: {},
   buildings: {},
   mortgaged: {},
+  buildingStock: { houses: 32, hotels: 12 },
   lastMovement: null,
 };
 

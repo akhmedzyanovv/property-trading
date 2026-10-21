@@ -1,0 +1,46 @@
+<!-- US-F2.2 lobby: invite handoff + join-order seats + the Start gate. -->
+<section class="lobby" aria-label="Waiting for the game to start" data-test="lobby">
+  <p class="lobby__headline" role="status" aria-live="polite">
+    Waiting room — the game starts from this room's join order.
+  </p>
+
+  <app-invite-card />
+
+  <ul class="lobby__seats" aria-label="Seats in join order">
+    @for (seat of seats(); track seat.seat) {
+      <li
+        class="lobby__seat"
+        [attr.data-test]="'seat-' + seat.seat"
+        [class.lobby__seat--self]="isSelf(seat.peerId)"
+      >
+        <span
+          class="lobby__mark"
+          [style.--token]="markColour(seat.seat)"
+          [attr.aria-label]="'Token ' + mark(seat.seat) + ' for seat ' + (seat.seat + 1)"
+        >
+          {{ mark(seat.seat) }}
+        </span>
+        <span class="lobby__order">Turn {{ seat.seat + 1 }}</span>
+        <span class="lobby__name">{{ playerName(seat.seat) }}</span>
+        @if (isSelf(seat.peerId)) {
+          <span class="lobby__you">You</span>
+        }
+      </li>
+    }
+  </ul>
+
+  <div class="lobby__start">
+    <button
+      type="button"
+      class="lobby__start-btn"
+      data-test="start-game"
+      [disabled]="!canStart()"
+      (click)="startGame()"
+    >
+      Start game
+    </button>
+    @if (!canStart()) {
+      <span class="lobby__reason" data-test="start-reason">{{ gateReason }}</span>
+    }
+  </div>
+</section>

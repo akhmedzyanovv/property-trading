@@ -26,6 +26,12 @@ app-controls-bar {
   display: block;
 }
 
+/* US-F2.2: the pre-start lobby fills the screen instead of the three regions. */
+app-waiting-lobby {
+  display: block;
+  height: 100%;
+}
+
 /*
  * Mobile & landscape-phone (≤767px wide or ≤460px tall, NFR-6, D16): 100dvh
  * single column — the board pans/scrolls, the side panel is height-capped

@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAX_PLAYERS, isCapacityExceeded, type Seat } from './seats';
+import { MIN_PLAYERS, MAX_PLAYERS, isCapacityExceeded, type Seat } from './seats';
 
 describe('MAX_PLAYERS (FR-A1)', () => {
   it('caps the room at 6 seated players', () => {
     expect(MAX_PLAYERS).toBe(6);
+  });
+});
+
+describe('MIN_PLAYERS (FR-A1/C1, US-F2.2/D25)', () => {
+  it('requires at least 2 seated players to start the game', () => {
+    expect(MIN_PLAYERS).toBe(2);
   });
 });
 

@@ -1,6 +1,8 @@
-import { Component, Provider, Type } from '@angular/core';
+import { Component, Provider, Type, signal } from '@angular/core';
 import { GameStateSource, Unsubscribe } from '../../../application/game-state-source';
 import { CommandSink } from '../../../application/command-sink';
+import { createInitialGameState } from '../../../domain/game/start/initial-state';
+import { defaultRoster } from '../../../domain/game/start/roster';
 import { createFixtureSnapshot } from '../../../application/fixture/fixture-snapshot';
 import { ControlId } from '../../../domain/game/view/controls-mapping';
 import {
@@ -12,6 +14,8 @@ import {
 import type { PlayerId } from '../../../domain/game/player';
 import type { SpaceId } from '../../../domain/board/space';
 import { COMMAND_SINK, GAME_STATE_SOURCE, MY_PLAYER_ID } from '../../core/game/game-state.token';
+import { GAME_START } from '../../core/game/game-start.token';
+import type { GameStart } from '../../../application/game/game-start';
 import { SITUATION_OVERLAYS } from '../../core/game/overlay/situation-overlay.token';
 import { ANIMATION_CLOCK, type AnimationClock } from '../../core/game/animation-clock';
 import { INVITE_HANDOFF, ROOM_SESSION } from '../../core/room/room.token';
@@ -27,6 +31,7 @@ import type {
 export class StubRoomSession {
   opens: string[] = [];
   leaves = 0;
+  private ledger: readonly Seat[] = [];
   private readonly statusListeners = new Set<StatusListener>();
   private readonly seatsListeners = new Set<(seats: readonly Seat[]) => void>();
   private readonly admissionListeners = new Set<(admission: Admission) => void>();
@@ -40,7 +45,13 @@ export class StubRoomSession {
   }
 
   seats(): readonly Seat[] {
-    return [];
+    return this.ledger;
+  }
+
+  /** US-F2.2: manually pushes a seat ledger (lobby specs). */
+  emitSeats(seats: readonly Seat[]): void {
+    this.ledger = [...seats];
+    for (const listener of this.seatsListeners) listener(this.ledger);
   }
 
   admission(): Admission {
@@ -64,8 +75,9 @@ export class StubRoomSession {
     return () => undefined;
   }
 
-  onSeats(): Unsubscribe {
-    return () => undefined;
+  onSeats(listener: (seats: readonly Seat[]) => void): Unsubscribe {
+    this.seatsListeners.add(listener);
+    return () => this.seatsListeners.delete(listener);
   }
 
   onAdmission(): Unsubscribe {
@@ -233,6 +245,22 @@ export class SpyCommandSink implements CommandSink {
   }
 }
 
+/** GameStart spy that counts start presses (US-F2.2 lobby wiring). */
+export class SpyGameStart implements GameStart {
+  starts = 0;
+  start(): void {
+    this.starts += 1;
+  }
+}
+
+/**
+ * US-F2.2 helper: a fully valid started snapshot (default 2-seat roster, the
+ * deterministic initial arrangement) for specs that need the started branch.
+ */
+export function startedSnapshot(): GameSnapshot {
+  return createInitialGameState(defaultRoster(2));
+}
+
 const ALL_KINDS: readonly SituationKind[] = [
   'auction',
   'buy-offer',
@@ -249,11 +277,13 @@ export function gameScreenProviders(
   source = new StubGameStateSource(),
   clock?: AnimationClock,
   sink: CommandSink = new SpyCommandSink(),
-  me: PlayerId = 0,
+  me: PlayerId | null = 0,
+  gameStart: GameStart = new SpyGameStart(),
 ): {
   providers: Provider[];
   source: StubGameStateSource;
   sink: CommandSink;
+  gameStart: SpyGameStart | GameStart;
   room: StubRoomSession;
 } {
   const overlayMap = ALL_KINDS.reduce<Partial<Record<SituationKind, Type<unknown>>>>(
@@ -264,8 +294,11 @@ export function gameScreenProviders(
   const room = new StubRoomSession();
   const providers: Provider[] = [
     { provide: GAME_STATE_SOURCE, useValue: source },
-    { provide: MY_PLAYER_ID, useValue: me },
+    // US-F2.2: the viewer seat as a signal (null while seatless), matching
+    // the composition root's RoomSessionStore.mySeat source.
+    { provide: MY_PLAYER_ID, useValue: signal<PlayerId | null>(me) },
     { provide: COMMAND_SINK, useValue: sink },
+    { provide: GAME_START, useValue: gameStart },
     { provide: SITUATION_OVERLAYS, useValue: fullMap },
     // US-F1.1 room ports: offline stubs; the game screen's mesh lifecycle
     // opens/stubs nothing here — components only need injectable ports.
@@ -281,5 +314,5 @@ export function gameScreenProviders(
     },
   ];
   if (clock) providers.push({ provide: ANIMATION_CLOCK, useValue: clock });
-  return { providers, source, sink, room };
+  return { providers, source, sink, gameStart, room };
 }

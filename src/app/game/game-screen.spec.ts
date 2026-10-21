@@ -7,9 +7,12 @@ import {
   snapshotWithMovement,
   bankruptcySnapshot,
   rollSnapshot,
+  startedSnapshot,
 } from './testing/game-screen.providers';
 import { type AnimationClock } from '../core/game/animation-clock';
 import type { GameSnapshot } from '../../domain/game/game-snapshot';
+import { LOBBY_STATE } from '../../domain/game/start/initial-state';
+import { GameScreenStore } from '../core/game/game-screen-store';
 import { StubRoomSession } from './testing/game-screen.providers';
 
 /** Manual playback driver for deterministic token-step assertions. */
@@ -286,5 +289,43 @@ describe('GameScreen', () => {
 
     fixture.destroy();
     expect(room.leaves).toBe(1);
+  });
+
+  it('US-F2.2 AC-seam: a lobby snapshot shows the waiting lobby and hides the started board', () => {
+    source.publish(LOBBY_STATE);
+    const el = render().nativeElement as HTMLElement;
+    expect(el.querySelector('[data-test="lobby-screen"]')).toBeTruthy();
+    expect(el.querySelector('app-waiting-lobby')).toBeTruthy();
+    expect(el.querySelector('app-board-surface')).toBeNull();
+    expect(el.querySelectorAll('[data-region]').length).toBe(0); // no started regions
+  });
+
+  it('US-F2.2: a started snapshot shows the three-region board again', () => {
+    source.publish(LOBBY_STATE);
+    render();
+    source.publish(startedSnapshot());
+    const el = render().nativeElement as HTMLElement;
+    expect(el.querySelector('[data-test="started-screen"]')).toBeTruthy();
+    expect(el.querySelector('app-waiting-lobby')).toBeNull();
+    expect(el.querySelectorAll('[data-region]').length).toBe(3);
+  });
+
+  it('US-F2.2 AC-1/AC-3: the started state puts every token on GO and lists the roster in join order', () => {
+    source.publish(startedSnapshot());
+    const el = render().nativeElement as HTMLElement;
+    for (const playerId of [0, 1]) {
+      const token = el.querySelector<HTMLElement>(`.token[data-token-player="${playerId}"]`);
+      expect(token, `token ${playerId}`).toBeTruthy();
+      expect(token?.getAttribute('data-token-space')).toBe('0'); // GO
+    }
+    const rows = [...el.querySelectorAll('[data-player-id]')];
+    expect(rows).toHaveLength(2);
+    expect(el.textContent).toContain('Player 1'); // D23 placeholders
+    expect(el.textContent).toContain('Player 2');
+    // Turn-order badges match roster (seat) order (FR-C4).
+    expect(rows[0].textContent).toContain('#1');
+    expect(rows[1].textContent).toContain('#2');
+    // No deed is owned at start — the Bank holds all 28 (AC-2 view).
+    expect(TestBed.inject(GameScreenStore).ownerColourBySpace().size).toBe(0);
   });
 });

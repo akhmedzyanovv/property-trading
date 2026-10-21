@@ -235,6 +235,21 @@ describe('createFixtureSnapshot', () => {
       expect(snapshot.buildings[21]).toBe('hotel');
     });
 
+    it('reports a Bank building stock consistent with the seeded builds (US-F2.2, FR-B3)', () => {
+      const snapshot = createFixtureSnapshot('ambient');
+      // BUILDINGS_SEED stands 10 houses + 1 hotel; stock must be the remainder
+      // of the full 32/12 (US-F2.1 canon stock).
+      expect(snapshot.buildingStock).toEqual({ houses: 22, hotels: 11 });
+      const housesBuilt = Object.values(snapshot.buildings)
+        .filter((level) => level !== undefined && level !== 'hotel')
+        .reduce<number>((total, level) => total + (level as number), 0);
+      const hotelsBuilt = Object.values(snapshot.buildings).filter(
+        (level) => level === 'hotel',
+      ).length;
+      expect(snapshot.buildingStock.houses + housesBuilt).toBe(32);
+      expect(snapshot.buildingStock.hotels + hotelsBuilt).toBe(12);
+    });
+
     it('marks every mortgaged space as owned (FR-L1/L3)', () => {
       const snapshot = createFixtureSnapshot('ambient');
       Object.entries(snapshot.mortgaged).forEach(([spaceId]) => {

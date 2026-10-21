@@ -1,10 +1,8 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { buildShareText, type Invite } from '../../../domain/room/invite';
 import { parseTopic } from '../../../domain/room/topic';
+import { SELF_PEER_ID, type Admission } from '../../../application/room/room-session';
 import type { RoomStatus } from '../../../application/room/room-transport';
-import type {
-  Admission,
-} from '../../../application/room/room-session';
 import type { Seat } from '../../../domain/room/seats';
 import { INVITE_HANDOFF, ROOM_SESSION } from './room.token';
 
@@ -37,6 +35,14 @@ export class RoomSessionStore {
 
   /** Sticky admission verdict; `refused-full` drives the full-room banner. */
   readonly admission = signal<Admission>('admitted');
+
+  /**
+   * US-F2.2: the local peer's own seat from the ledger, or null while the
+   * peer holds none. The composition root sources MY_PLAYER_ID from this.
+   */
+  readonly mySeat = computed<number | null>(
+    () => this.seats().find((seat) => seat.peerId === SELF_PEER_ID)?.seat ?? null,
+  );
 
   /** Absolute invite URL once a room exists or is open; null until then. */
   readonly inviteUrl = signal<string | null>(null);

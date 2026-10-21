@@ -1,10 +1,11 @@
 import type {
   ActiveFlow,
   BuildingLevel,
+  BuildingStock,
   GameSnapshot,
   MovementEvent,
 } from '../../domain/game/game-snapshot';
-import { START_CASH } from '../../domain/board/board-data';
+import { BUILDING_STOCK, START_CASH } from '../../domain/board/board-data';
 import type { PlayerId, PlayerState } from '../../domain/game/player';
 import type { LogEntry } from '../../domain/game/log-entry';
 import type { SpaceId } from '../../domain/board/space';
@@ -382,8 +383,24 @@ export function createFixtureSnapshot(scenario: FixtureScenarioKey = 'ambient', 
     buildings: { ...BUILDINGS_SEED },
     mortgaged: { ...MORTGAGED_SEED },
     lastMovement: LAST_MOVEMENT_SEED,
+    // US-F2.2: the demo seed stands mid-game — the Bank stock reflects the
+    // builds standing on the board (BUILDINGS_SEED uses 10 houses + 1 hotel).
+    buildingStock: { ...BUILDING_STOCK_SEED },
   };
 }
+
+/**
+ * US-F2.2: the demo seed stands mid-game, so the Bank stock the snapshot
+ * reports is the full FR-B3 stock minus the builds standing on the board
+ * (BUILDINGS_SEED uses 10 houses + 1 hotel → 22/11 remaining).
+ */
+const BUILDING_STOCK_SEED: BuildingStock = (() => {
+  const housesBuilt = Object.values(BUILDINGS_SEED)
+    .filter((level) => level !== undefined && level !== 'hotel')
+    .reduce<number>((total, level) => total + (level as number), 0);
+  const hotelsBuilt = Object.values(BUILDINGS_SEED).filter((level) => level === 'hotel').length;
+  return { houses: BUILDING_STOCK.houses - housesBuilt, hotels: BUILDING_STOCK.hotels - hotelsBuilt };
+})();
 
 /**
  * Re-derives the scenario key behind a snapshot (demo switcher + command

@@ -48,3 +48,9 @@
   border-inline-start: 3px solid var(--color-warning);
   padding-inline-start: 0.4rem;
 }
+
+/* US-F2.2: the game-start entry reads as a milestone, not an event. */
+.log__entry--setup {
+  font-weight: 600;
+  color: var(--color-ink);
+}

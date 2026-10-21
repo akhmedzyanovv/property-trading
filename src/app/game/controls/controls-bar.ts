@@ -2,7 +2,6 @@ import { Component, inject } from '@angular/core';
 import { GameScreenStore } from '../../core/game/game-screen-store';
 import { SituationOverlayService } from '../../core/game/overlay/situation-overlay.service';
 import { COMMAND_SINK } from '../../core/game/game-state.token';
-import { DEV_SCENARIO_SWITCHER } from '../../core/game/dev-scenario.token';
 import { SituationKind } from '../../../domain/game/game-snapshot';
 import { ControlId } from '../../../domain/game/view/controls-mapping';
 
@@ -12,7 +11,7 @@ import { ControlId } from '../../../domain/game/view/controls-mapping';
  * reject is ever pressed, unavailable-but-applicable controls render disabled
  * with their reason, state-impossible ones are absent. Press behaviour:
  * overlay-flow controls open their situation dialog, others submit through
- * the CommandSink port (fixture stand-in until the engine lands).
+ * the CommandSink port (the engine store's submit stub refuses until F2.3/F3.1).
  */
 @Component({
   selector: 'app-controls-bar',
@@ -23,7 +22,6 @@ export class ControlsBar {
   protected readonly store = inject(GameScreenStore);
   private readonly overlays = inject(SituationOverlayService);
   private readonly sink = inject(COMMAND_SINK);
-  protected readonly dev = inject(DEV_SCENARIO_SWITCHER);
 
   /** What pressing each mapped control does; the mapping owns existence/availability. */
   private static readonly PRESS: Readonly<Record<ControlId, { readonly overlay?: SituationKind; readonly submits: boolean }>> = {
@@ -52,11 +50,5 @@ export class ControlsBar {
     const action = ControlsBar.PRESS[id];
     if (action.overlay) this.overlays.open(action.overlay);
     if (action.submits) this.sink.submit(id);
-  }
-
-  /** Dev strip only (REMOVE-IN engine landing, F2/F3). */
-  protected onScenarioChange(event: Event): void {
-    const key = (event.target as HTMLSelectElement).value;
-    this.dev?.select(key);
   }
 }

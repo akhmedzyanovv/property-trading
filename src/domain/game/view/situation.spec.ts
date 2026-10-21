@@ -44,6 +44,7 @@ function snapshot(over: Partial<GameSnapshot> = {}): GameSnapshot {
     positions: { 0: 1, 2: 17 },
     buildings: {},
     mortgaged: {},
+    buildingStock: { houses: 32, hotels: 12 },
     lastMovement: null,
     ...over,
   };

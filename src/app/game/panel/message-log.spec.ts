@@ -98,6 +98,19 @@ describe('MessageLog', () => {
     expect(items.at(-1)?.textContent).toContain('Femi draws a Chance card.');
     expect(items.at(-1)?.getAttribute('data-log-kind')).toBe('card');
   });
+
+  it('US-F2.2: the setup entry renders the milestone kind with its styled row', () => {
+    const seeded: GameSnapshot = {
+      ...createFixtureSnapshot('ambient'),
+      log: [{ id: 'setup-1', kind: 'setup', text: 'Game started — every token on GO with £1,500.' }],
+    };
+    source.publish(seeded);
+    const items = entries();
+    expect(items).toHaveLength(1);
+    expect(items[0].getAttribute('data-log-kind')).toBe('setup');
+    expect(items[0].querySelector('.log__tag')).toBeNull(); // never blocking
+    expect(items[0].querySelector('.log__text')?.textContent).toContain('£1,500');
+  });
 });
 
 /**

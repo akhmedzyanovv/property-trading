@@ -45,6 +45,16 @@ describe('PlayerRoster', () => {
     expect(rowText(1)).toContain('Bankrupt');
   });
 
+  it('US-F2.2: shows the #N turn-order badge per row in seat order (FR-C4)', () => {
+    const badges = [...fixture.nativeElement.querySelectorAll('[data-test="turn-order"]')];
+    expect(badges.map((b) => b.textContent?.trim())).toEqual(
+      ['#1', '#2', '#3', '#4', '#5', '#6'],
+    );
+    // The badge rides the same row as the player it orders.
+    expect(rowText(0)).toContain('#1');
+    expect(rowText(5)).toContain('#6');
+  });
+
   it('updates cash from a pushed snapshot (engine state only)', async () => {
     expect(rowText(0)).toContain('£1,500');
     source.publish(source.fixture(3));

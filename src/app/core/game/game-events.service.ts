@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { GAME_STATE_SOURCE, MY_PLAYER_ID } from './game-state.token';
 import { ANIMATION_CLOCK } from './animation-clock';
 import { SituationOverlayService } from './overlay/situation-overlay.service';
@@ -46,10 +46,14 @@ export interface Toast {
 @Injectable({ providedIn: 'root' })
 export class GameEventsService {
   private readonly source = inject(GAME_STATE_SOURCE);
-  private readonly me = inject<number>(MY_PLAYER_ID);
+  /** Viewer seat as a signal (US-F2.2); null while the peer holds no seat. */
+  private readonly meSignal = inject(MY_PLAYER_ID);
   private readonly clock = inject(ANIMATION_CLOCK);
   private readonly overlay = inject(SituationOverlayService);
   private readonly destroyRef = inject(DestroyRef);
+
+  /** Viewerless default: a seat no player holds → only the bystander view (NFR-2). */
+  private readonly me = computed<PlayerId>(() => this.meSignal() ?? -1);
 
   private readonly stack = signal<readonly Toast[]>([]);
   /** Live toasts, oldest first; the component renders the stack bottom-up. */
@@ -67,7 +71,7 @@ export class GameEventsService {
     // The boot snapshot is already on screen: absorb its situation and log as
     // baselines so neither seed toasts (US-F13.4 connect behaviour).
     const boot = this.source.snapshot();
-    this.lastSituation = deriveActionableSituation(boot, this.me);
+    this.lastSituation = deriveActionableSituation(boot, this.me());
     for (const entry of boot.log) this.seenLogIds.add(entry.id);
     const unsubscribe = this.source.subscribe((snapshot) => this.onSnapshot(snapshot));
     this.destroyRef.onDestroy(() => {
@@ -88,14 +92,14 @@ export class GameEventsService {
 
   private onSnapshot(snapshot: GameSnapshot): void {
     // Trigger 1: actionable-situation transitions only (null→K, K1→K2).
-    const next = deriveActionableSituation(snapshot, this.me);
+    const next = deriveActionableSituation(snapshot, this.me());
     if (next !== null && next !== this.lastSituation) this.onSituation(next, snapshot);
     this.lastSituation = next;
     // Trigger 2: unseen log deltas for this viewer (confirmed default 2).
     for (const entry of snapshot.log) {
       if (this.seenLogIds.has(entry.id)) continue;
       this.seenLogIds.add(entry.id);
-      if (TOASTABLE_KINDS.has(entry.kind) && (entry.players?.includes(this.me) ?? false)) {
+      if (TOASTABLE_KINDS.has(entry.kind) && (entry.players?.includes(this.me()) ?? false)) {
         this.push(entry.kind, entry.text);
       }
     }
@@ -109,12 +113,13 @@ export class GameEventsService {
 
   /** Service-local copy, name-derived from the snapshot's player names. */
   private situationText(kind: SituationKind, snapshot: GameSnapshot): string {
+    const me = this.me();
     const nameOf = (id: PlayerId): string =>
       snapshot.players.find((p) => p.id === id)?.name ?? 'the player';
     switch (kind) {
       case 'settlement': {
         const flow = snapshot.flow;
-        return flow?.kind === 'debt-resolution' && flow.debtor === this.me
+        return flow?.kind === 'debt-resolution' && flow.debtor === me
           ? `You owe ${nameOf(flow.creditor)} — settlement pending.`
           : flow?.kind === 'debt-resolution'
             ? `${nameOf(flow.debtor)} owes you — accept, reject or counter.`

@@ -1,4 +1,5 @@
-<div class="screen">
+@if (store.started()) {
+<div class="screen" data-test="started-screen">
 <app-board-surface
   class="screen__board"
   data-region="board"
@@ -20,3 +21,7 @@
 
   <app-toasts />
 </div>
+} @else {
+  <!-- US-F2.2: the F2 lobby replaces the fixture stand-in pre-start. -->
+  <app-waiting-lobby data-test="lobby-screen" />
+}

@@ -70,6 +70,15 @@ export interface Outcome {
   readonly winner: PlayerId;
 }
 
+/**
+ * FR-B3 building stock the system Bank holds during play (houses/hotels left);
+ * US-F2.2 starts it at the full static stock (D5/D7: finite, engine-owned).
+ */
+export interface BuildingStock {
+  readonly houses: number;
+  readonly hotels: number;
+}
+
 /** Read-only engine state pushed to the presentation layer (NFR-2). */
 export interface GameSnapshot {
   readonly players: readonly PlayerState[];
@@ -86,6 +95,8 @@ export interface GameSnapshot {
   readonly positions: Readonly<Partial<Record<PlayerId, SpaceId>>>;
   /** Buildings standing on Sites (FR-J2); absent = 0. */
   readonly buildings: Readonly<Partial<Record<SpaceId, BuildingLevel>>>;
+  /** Houses/hotels remaining with the system Bank (FR-B3/D7; US-F2.2). */
+  readonly buildingStock: BuildingStock;
   /** A mortgaged property stays owned (FR-L1/L3); this marks its visible state. */
   readonly mortgaged: Readonly<Partial<Record<SpaceId, true>>>;
   /** Last engine-authored movement, replayed identically on every peer (UI-11/D18). */

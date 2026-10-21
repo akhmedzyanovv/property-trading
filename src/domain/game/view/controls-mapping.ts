@@ -304,6 +304,12 @@ export function deriveControls(state: GameSnapshot, me: PlayerId): ControlsView 
     return awaitingRollControls(state, me, turn);
   }
 
-  // No turn yet (pre-game / F2 seam): nothing actionable, no lying controls.
-  return { controls: [], status: 'Waiting for the game to begin' };
+  // No turn yet: a started game awaits F2.3's opening roll-off; an empty
+  // roster is the pre-start lobby (US-F2.2).
+  return {
+    controls: [],
+    status: state.players.length > 0
+      ? 'Waiting for the opening roll-off'
+      : 'Waiting for the game to begin',
+  };
 }

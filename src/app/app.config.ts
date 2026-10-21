@@ -1,15 +1,17 @@
-import { ApplicationConfig, DestroyRef, inject, provideBrowserGlobalErrorListeners, signal } from '@angular/core';
+import {
+  ApplicationConfig,
+  computed,
+  inject,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
-import { FixtureGameStateSource } from '../infrastructure/fixture-game-state.source';
-import {
-  FIXTURE_SCENARIOS,
-  scenarioKeyOf,
-  type FixtureScenarioKey,
-} from '../application/fixture/fixture-snapshot';
+import { GameSession } from '../application/game/game-session';
+import type { GameStart } from '../application/game/game-start';
+import { GAME_START } from './core/game/game-start.token';
+import { defaultRoster } from '../domain/game/start/roster';
 import { COMMAND_SINK, GAME_STATE_SOURCE, MY_PLAYER_ID } from './core/game/game-state.token';
-import { DEV_SCENARIO_SWITCHER, type DevScenarioSwitcher } from './core/game/dev-scenario.token';
-import { FIXTURE_VIEWER } from '../application/fixture/fixture-snapshot';
+import { RoomSessionStore } from './core/room/room-session-store';
 import { AuctionStub } from './game/overlays/situation-stubs/auction-stub';
 import { BuyOfferStub } from './game/overlays/situation-stubs/buy-offer-stub';
 import { JailStub } from './game/overlays/situation-stubs/jail-stub';
@@ -35,36 +37,42 @@ export const appConfig: ApplicationConfig = {
     // US-F1.1: /game/:topic passes the room topic straight to GameScreen's
     // `topic` input.
     provideRouter(routes, withComponentInputBinding()),
+    // US-F2.2: the engine store — the lobby snapshot before start, the
+    // derived deterministic state after `GAME_START.start()` (D24).
     {
       provide: GAME_STATE_SOURCE,
-      useFactory: () => {
-        // TEMPORARY fixture wiring until the engine store lands in F2/F3.
-        const source = new FixtureGameStateSource();
-        // REMOVE-IN F2/F3 (demo ticker): tied to the injector's lifetime.
-        const stopTicker = source.startDemoTicker();
-        inject(DestroyRef).onDestroy(stopTicker);
-        return source;
+      useFactory: () => new GameSession(),
+    },
+    // US-F13.3: command submission. Command intake/sequencing itself lands
+    // with US-F2.3/F3.1 (GameSession.submit throws an honest stub error).
+    { provide: COMMAND_SINK, useExisting: GAME_STATE_SOURCE },
+    {
+      // US-F2.2 (D24): start is a LOCAL derivation from this peer's own seat
+      // ledger — any seated player may press Start; the peer builds the D23
+      // placeholder roster from its own ledger order and derives identically
+      // (no cross-peer start protocol exists in F2.2; F12.1 owns that).
+      provide: GAME_START,
+      useFactory: (): GameStart => {
+        const session = inject(GAME_STATE_SOURCE) as GameSession;
+        const room = inject(RoomSessionStore);
+        return {
+          start: () => {
+            const seats = room.seats();
+            session.start(
+              defaultRoster(seats.length),
+              room.mySeat() ?? -1, // -1 intentionally fails the seat guard
+            );
+          },
+        } satisfies GameStart;
       },
     },
-    // US-F13.3: command submission + viewer seat. Both stand in for F1/F3 wiring.
-    // US-F1.2: the fixture viewer id is NOT yet a room peer id — the seat
-    // ledger carries the interim `self` sentinel; peer-id → seat
-    // reconciliation is F2/F12.1 work.
-    { provide: COMMAND_SINK, useExisting: GAME_STATE_SOURCE },
-    { provide: MY_PLAYER_ID, useValue: FIXTURE_VIEWER },
+    // US-F2.2: the viewer seat is the room ledger's self seat (signal);
+    // null while this peer holds no seat.
     {
-      // REMOVE-IN F2/F3: fixture scenario switcher (development demo only,
-      // implemented here so presentation stays port-only, adr-0002).
-      provide: DEV_SCENARIO_SWITCHER,
-      useFactory: (): DevScenarioSwitcher => {
-        const source = inject(GAME_STATE_SOURCE) as FixtureGameStateSource;
-        const current = signal<string | null>(scenarioKeyOf(source.snapshot()));
-        source.subscribe((snapshot) => current.set(scenarioKeyOf(snapshot)));
-        return {
-          list: FIXTURE_SCENARIOS.map((scenario) => ({ ...scenario })),
-          current: current.asReadonly(),
-          select: (key: string) => source.setScenario(key as FixtureScenarioKey),
-        };
+      provide: MY_PLAYER_ID,
+      useFactory: () => {
+        const room = inject(RoomSessionStore);
+        return computed(() => room.mySeat());
       },
     },
     {

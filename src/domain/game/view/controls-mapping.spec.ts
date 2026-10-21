@@ -39,6 +39,7 @@ function snapshot(over: Partial<GameSnapshot> = {}): GameSnapshot {
     positions: { 0: 1, 2: 17, 3: 24 },
     buildings: {},
     mortgaged: {},
+    buildingStock: { houses: 32, hotels: 12 },
     lastMovement: null,
     ...over,
   };
@@ -237,10 +238,16 @@ describe('US-F13.3 controls mapping', () => {
     expect(loser.controls.find((c) => c.id === 'winner-screen')?.disabled).toBe(true);
   });
 
-  it('no turn yet: nothing actionable (pre-game seam)', () => {
+  it('no turn yet, started game: nothing actionable — opening roll-off status (US-F2.2/F2.3)', () => {
     const view = derive(snapshot({ turn: null }));
     expect(view.controls).toEqual([]);
-    expect(view.status).toContain('Waiting for');
+    expect(view.status).toBe('Waiting for the opening roll-off');
+  });
+
+  it('no turn yet, empty roster: pre-start lobby status (US-F2.2)', () => {
+    const view = derive(snapshot({ turn: null, players: [] }));
+    expect(view.controls).toEqual([]);
+    expect(view.status).toBe('Waiting for the game to begin');
   });
 
   it('every disabled control carries a visible reason; every enabled one claim none (UI-14)', () => {

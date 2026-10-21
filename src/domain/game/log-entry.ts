@@ -16,6 +16,7 @@ export type LogKind =
   | 'trade' // open/accepted trade (UI-3, FR-K5)
   | 'jail' // jailing, jailed turn start/end, auto-fine (FR-I1–I4)
   | 'debt' // escalated debt state changes (UI-5, D13)
+  | 'setup' // game start — the deterministic initial arrangement (US-F2.2)
   | 'connection'; // join/leave/reconnect/self-heal (NFR-1, F1/F12)
 
 /** One entry of the game message log. */

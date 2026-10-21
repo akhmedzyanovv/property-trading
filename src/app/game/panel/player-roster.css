@@ -24,6 +24,15 @@
   text-decoration: line-through dashed;
 }
 
+/* US-F2.2: the #N turn-order badge (roster order = seat = turn order). */
+.roster__order {
+  color: var(--color-faint);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-inline-size: 1.4rem;
+}
+
 .roster__mark {
   display: inline-grid;
   place-items: center;

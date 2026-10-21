@@ -1,4 +1,5 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { isGameStarted } from '../../../domain/game/start/initial-state';
 import { PlayerId, PlayerState } from '../../../domain/game/player';
 import { SpaceId } from '../../../domain/board/space';
 import { TITLE_DEEDS, BOARD_SPACES } from '../../../domain/board/board-data';
@@ -17,8 +18,21 @@ export class GameScreenStore {
   private readonly source = inject(GAME_STATE_SOURCE);
   private readonly animation = inject(TokenAnimationService);
 
-  /** The viewer's seat (US-F13.3); presentation-provided, engine-free. */
-  readonly me = inject(MY_PLAYER_ID);
+  /**
+   * The viewer's seat signal (US-F2.2: presentation-provided from the room
+   * seat ledger); `null` while the peer holds no seat.
+   */
+  private readonly meSignal = inject(MY_PLAYER_ID);
+
+  /** Raw viewer signal (null when seatless) for presentation consumers. */
+  readonly me = this.meSignal;
+
+  /**
+   * Viewerless default seat: deriveControls receives a seat id that can never
+   * equal a player id while no seat is held (null → -1), so the mapping shows
+   * only the bystander/waiting view — nothing is faked (NFR-2).
+   */
+  readonly meId = computed<PlayerId>(() => this.meSignal() ?? -1);
 
   private readonly internal = signal(this.source.snapshot());
 
@@ -33,12 +47,15 @@ export class GameScreenStore {
   readonly log = computed(() => this.snapshot().log);
 
   /** US-F13.3 binding controls mapping (UI-14/NFR-5) — engine state only. */
-  private readonly controlsView = computed(() => deriveControls(this.snapshot(), this.me));
+  private readonly controlsView = computed(() => deriveControls(this.snapshot(), this.meId()));
 
   readonly controls = computed<readonly ControlView[]>(() => this.controlsView().controls);
 
   /** Waiting/blocking indicator line accompanying the controls (UI-14). */
   readonly controlsStatus = computed<string | null>(() => this.controlsView().status);
+
+  /** US-F2.2: whether the engine has a started game on the table. */
+  readonly started = computed(() => isGameStarted(this.snapshot()));
 
   /** Token display positions: animation-driven, never consulted by flows (UI-11). */
   readonly positions = computed(() => {

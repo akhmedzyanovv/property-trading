@@ -1,8 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Provider } from '@angular/core';
 import { SituationOverlayService } from '../../core/game/overlay/situation-overlay.service';
-import { DEV_SCENARIO_SWITCHER } from '../../core/game/dev-scenario.token';
-import { MY_PLAYER_ID } from '../../core/game/game-state.token';
 import { ControlsBar } from './controls-bar';
 import { gameScreenProviders, SpyCommandSink } from '../testing/game-screen.providers';
 import { createFixtureSnapshot, type FixtureScenarioKey } from '../../../application/fixture/fixture-snapshot';
@@ -26,19 +24,8 @@ describe('ControlsBar (US-F13.3)', () => {
   let overlay: SituationOverlayService;
 
   function providers(): Provider[] {
-    const wired = gameScreenProviders(source, undefined, sink);
-    return [
-      ...wired.providers,
-      { provide: MY_PLAYER_ID, useValue: 0 },
-      {
-        // Minimal demo switcher standing in for the composition-root provider.
-        provide: DEV_SCENARIO_SWITCHER,
-        useValue: {
-          list: [],
-          select: (key: string) => source.publish(createFixtureSnapshot(key as FixtureScenarioKey)),
-        },
-      },
-    ];
+    // gameScreenProviders wires the viewer seat signal (default 0) itself.
+    return gameScreenProviders(source, undefined, sink).providers;
   }
 
   function boot(): void {
@@ -245,24 +232,5 @@ describe('ControlsBar (US-F13.3)', () => {
     expect(status()).toContain('You have won');
     button('Close room').click();
     expect(sink.submitted).toEqual(['close-room']); // winner may end the room
-  });
-
-  it('dev scenario switcher (REMOVE-IN F2/F3): selection republishes the mapped state', () => {
-    scenario('ambient');
-    const switcher = TestBed.inject(DEV_SCENARIO_SWITCHER);
-    switcher!.select('my-roll');
-    fixture.detectChanges();
-    expect(buttonIf('Roll')).toBeTruthy(); // republished 'my-roll' snapshot
-  });
-
-  it('dev scenario switcher is hidden when no switcher is wired', () => {
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      imports: [ControlsBar],
-      providers: gameScreenProviders().providers,
-    });
-    const bare = TestBed.createComponent(ControlsBar);
-    bare.detectChanges();
-    expect(bare.nativeElement.querySelector('[data-test="dev-scenario"]')).toBeNull();
   });
 });

@@ -1,0 +1,107 @@
+/* US-F2.2 waiting lobby — single-column card stack using ADR-0003 tokens. */
+.lobby {
+  box-sizing: border-box;
+  height: 100%;
+  overflow-y: auto;
+  padding: 1rem;
+  display: grid;
+  justify-items: stretch;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.lobby__headline {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-ink-muted, #6b6b6b);
+}
+
+/* Join-order seat strip (roster-style rows for a legible turn order). */
+.lobby__seats {
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-surface-raised);
+  display: grid;
+  gap: 0.35rem;
+}
+
+.lobby__seat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.35rem;
+  border-radius: 0.35rem;
+}
+
+.lobby__seat--self {
+  background: var(--color-ok-soft);
+}
+
+.lobby__mark {
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--token, var(--color-faint));
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.lobby__order {
+  color: var(--color-faint);
+  font-size: 0.72rem;
+  min-inline-size: 3.2rem;
+}
+
+.lobby__name {
+  font-weight: 600;
+}
+
+.lobby__you {
+  margin-inline-start: auto;
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  background: var(--group-green);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* D25/D16(4): disabled-with-reason Start gate. */
+.lobby__start {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.lobby__start-btn {
+  min-height: 44px; /* NFR-6 tap target */
+  padding: 0.4rem 1.1rem;
+  border: 1px solid var(--group-green);
+  border-radius: 0.4rem;
+  background: var(--group-green);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lobby__start-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lobby__reason {
+  color: var(--color-faint);
+  font-size: 0.8rem;
+}

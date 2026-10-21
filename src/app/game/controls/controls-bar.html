@@ -5,20 +5,6 @@
     </p>
   }
 
-  <!-- REMOVE-IN engine landing (F2/F3): fixture scenario switcher (development only) -->
-  @if (dev; as switcher) {
-    <label class="controls__dev">
-      <span class="controls__dev-label">Scenario</span>
-      <select data-test="dev-scenario" (change)="onScenarioChange($event)">
-        @for (scenario of switcher.list; track scenario.key) {
-          <option [value]="scenario.key" [selected]="scenario.key === switcher.current()">
-            {{ scenario.label }}
-          </option>
-        }
-      </select>
-    </label>
-  }
-
   <div class="controls__actions" data-test="mapped-controls">
     @for (view of store.controls(); track view.id) {
       <span class="controls__slot">

@@ -5,6 +5,10 @@
       [class.roster__row--bankrupt]="player.bankrupt"
       [attr.data-player-id]="player.id"
     >
+      <!-- US-F2.2 turn order (FR-C4): roster order = seat = turn order. -->
+      <span class="roster__order" data-test="turn-order" aria-label="Turn order">
+        #{{ $index + 1 }}
+      </span>
       <span
         class="roster__mark"
         [style.--token]="player.mark.colour"

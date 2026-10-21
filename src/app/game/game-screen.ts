@@ -10,6 +10,7 @@ import { SidePanel } from './panel/side-panel';
 import { ControlsBar } from './controls/controls-bar';
 import { BoardSurface } from './board/board-surface';
 import { DeedCard } from './deeds/deed-card';
+import { WaitingLobby } from './lobby/waiting-lobby';
 import { GameScreenStore } from '../core/game/game-screen-store';
 import { TokenAnimationService } from '../core/game/token-animation.service';
 import { GameEventsService } from '../core/game/game-events.service';
@@ -24,15 +25,18 @@ import { RoomSessionStore } from '../core/room/room-session-store';
  * animation is presentation-only: it feeds the board display and gates
  * nothing (NFR-3). Toasts (US-F13.4) render the transient notification stack.
  *
- * US-F1.1: this screen IS the room view behind `/game/:topic` (fixture game
- * stands in until F2's lobby). The URL topic opens the room mesh — watched
- * reactively so a `/:topic` → `/:topic` navigation re-fires open (the
- * component instance is reused; RoomSession.open is idempotent with
- * leave-on-switch) — and the mesh leaves on screen teardown.
+ * US-F1.1: this screen IS the room view behind `/game/:topic`. The URL topic
+ * opens the room mesh — watched reactively so a `/:topic` → `/:topic`
+ * navigation re-fires open (the component instance is reused; RoomSession.open
+ * is idempotent with leave-on-switch) — and the mesh leaves on screen teardown.
+ *
+ * US-F2.2: pre-start the screen shows the waiting lobby (D24/D25) instead of
+ * the started board; the branch is engine-derived from GameScreenStore.started
+ * (isGameStarted, no client-side hidden state, NFR-2).
  */
 @Component({
   selector: 'app-game-screen',
-  imports: [OverlayHost, SidePanel, ControlsBar, BoardSurface, DeedCard, Toasts],
+  imports: [OverlayHost, SidePanel, ControlsBar, BoardSurface, DeedCard, Toasts, WaitingLobby],
   templateUrl: './game-screen.html',
   styleUrl: './game-screen.css',
 })

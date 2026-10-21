@@ -43,6 +43,7 @@ becomes the fixed data (D5).
 
 ## US-F2.2 — Start the game: tokens, cash, seat order, system Bank
 Trace: FR-A1, FR-A2, FR-C1, FR-C4, [[decisions]] D1, [[adr-0001-network-architecture]]
+Depends on: US-F2.1 ([[f02-setup-first-turn]]) · US-F1.2 ([[f01-create-share-room]]) — deed/data model; seat order = join order
 Status: Ready
 
 **As a** player in a joined room
@@ -66,6 +67,7 @@ only, 2–6 players; winner = last player not bankrupt (FR-A1, D1).
 
 ## US-F2.3 — First player determined by highest roll
 Trace: FR-C2, NFR-3, [[adr-0001-network-architecture]]
+Depends on: US-F2.2 ([[f02-setup-first-turn]]) — rolls in a started game
 Status: Ready
 
 **As a** player waiting for the game to start
@@ -81,6 +83,7 @@ ties re-rolled **so that** the opening seat is agreed and random.
 
 ## US-F2.4 — Seeded card decks in the initial state
 Trace: FR-C3, FR-G6, NFR-3, [[decisions]] D6, [[adr-0001-network-architecture]]
+Depends on: US-F2.2 ([[f02-setup-first-turn]]) — seeds live in the initial state
 Status: Ready — *D6 note: D6 is a ba proposal "confirm with user" ([[decisions]]);
 treated as decided for story purposes per orchestrator instruction. If the user
 rejects D6, this story reopens.*

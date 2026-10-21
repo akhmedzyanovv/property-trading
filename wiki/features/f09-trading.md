@@ -13,6 +13,7 @@ pricing), [[f11-debt-bankruptcy-win]] (settlements are not trades; UI-5).
 
 ## US-F9.1 — Trade offer composer with transferable-property guard
 Trace: FR-K5, FR-K3, UI-3, FR-L4
+Depends on: US-F8.1 ([[f08-building-selling]]) — built-up-group transfer guard reads buildings state
 Status: Ready
 
 **As a** player
@@ -45,6 +46,7 @@ way the build & sell panel does (UI-2, NFR-5).
 
 ## US-F9.2 — GOOJF cards transfer via trade at an agreed price
 Trace: FR-G5, UI-4, UI-3, [[f07-taxes-free-parking-jail]] US-F7.4, [[f06-cards]] US-F6.5
+Depends on: US-F9.1 ([[f09-trading]]) · US-F6.5 ([[f06-cards]]) — composer + GOOJF holdings
 Status: Ready
 
 **As a** player who wants a GOOJF card
@@ -62,6 +64,7 @@ physical game (FR-G5, FR-I3(b)); [[f07-taxes-free-parking-jail]] US-F7.4 consume
 
 ## US-F9.3 — Mortgaged property can be transferred only to another player, never sold to the Bank; L4 pricing
 Trace: FR-K4, FR-L4, UI-3, [[f10-mortgages]], [[business-requirements]] FR-M3 (creditor case)
+Depends on: US-F9.1 ([[f09-trading]]) · US-F10.3 ([[f10-mortgages]]) ⇄ — L4 choice prompt ⇄ L4 state, co-delivered pair
 Status: Ready
 
 **As a** trading player receiving a mortgaged property

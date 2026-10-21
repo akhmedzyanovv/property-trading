@@ -14,6 +14,7 @@ resolved, D8).
 
 ## US-F6.1 — Draw top card, resolve fully, return to bottom
 Trace: FR-G1, FR-G6, FR-C3, NFR-3, [[decisions]] D6
+Depends on: US-F2.4 ([[f02-setup-first-turn]]) — seeded decks
 Status: Ready
 
 **As a** player landing on a Chance or Community Chest space
@@ -33,6 +34,7 @@ exactly like in the physical game.
 ## US-F6.2 — Advance-to-named-space cards with salary rules
 Trace: FR-G2, FR-D4, [[decisions]] D4, D18, [[f03-turn-movement]] US-F3.4,
 [[f13-game-screen]] US-F13.2
+Depends on: US-F6.1 ([[f06-cards]]) · US-F3.4 ([[f03-turn-movement]]) — advance card + GO-salary rules (D18 animation read model comes from Done F13.2)
 Status: Ready
 
 **As a** player drawing an "advance to …" card
@@ -60,6 +62,7 @@ is implied or shown for jailing moves, which slide directly (D18).
 
 ## US-F6.3 — Money cards: pay Bank / pay player / collect from each
 Trace: FR-G3, UI-5, FR-N1, FR-N2, [[decisions]] D13, [[f11-debt-bankruptcy-win]]
+Depends on: US-F6.1 ([[f06-cards]]) · US-F11.1 ([[f11-debt-bankruptcy-win]]) — "collect from each" = N mini-settlements in the UI-5 dialog
 Status: Ready
 
 **As a** player drawing a money card
@@ -77,6 +80,7 @@ payment flows **so that** multi-debtor cards can never fail silently.
 
 ## US-F6.4 — "Go To Jail" card
 Trace: FR-G4, FR-I2, [[f07-taxes-free-parking-jail]] US-F7.3
+Depends on: US-F6.1 ([[f06-cards]]) · US-F7.3 ([[f07-taxes-free-parking-jail]]) — jailing-cause coherence
 Status: Ready
 
 **As a** player drawing a Go To Jail card
@@ -91,6 +95,7 @@ Status: Ready
 
 ## US-F6.5 — GOOJF card is kept by the owner until used or traded
 Trace: FR-G5, UI-4, [[f07-taxes-free-parking-jail]] (use), [[f09-trading]] (sale)
+Depends on: US-F6.1 ([[f06-cards]]) — GOOJF exists only in the decks
 Status: Ready
 
 **As a** player receiving a Get Out Of Jail Free card

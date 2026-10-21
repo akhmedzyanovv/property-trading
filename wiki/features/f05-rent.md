@@ -15,6 +15,7 @@ escalated debt does, [[decisions]] D13),
 
 ## US-F5.1 — Site rent including doubling rules
 Trace: FR-F1, FR-F2, [[decisions]] D3
+Depends on: US-F2.1 ([[f02-setup-first-turn]]) · US-F3.1 ([[f03-turn-movement]]) — rent schedules + landing
 Status: Ready
 
 **As a** player owning a colour group
@@ -41,6 +42,7 @@ improved Sites are read off the deed schedule by building count.
 
 ## US-F5.2 — Station rent scales by landlord's Station count
 Trace: FR-F4, FR-B2, [[decisions]] D14
+Depends on: US-F2.1 ([[f02-setup-first-turn]]) · US-F3.1 ([[f03-turn-movement]]) — ibid (rent schedules + landing)
 Status: Ready
 
 **As a** landlord of Stations
@@ -60,6 +62,7 @@ Status: Ready
 
 ## US-F5.3 — Utility rent as multiple of the last roll that moved the payer
 Trace: FR-F3, [[decisions]] D8, FR-B2
+Depends on: US-F2.1 ([[f02-setup-first-turn]]) · US-F3.1 ([[f03-turn-movement]]) — last roll that moved the payer is movement state
 Status: Ready
 
 **As a** payer landing on a Utility
@@ -84,6 +87,7 @@ that led to the card space, and not a synthetic roll.
 
 ## US-F5.4 — Mortgaged property earns no rent
 Trace: FR-F5, FR-L3, [[f10-mortgages]]
+Depends on: US-F10.1 ([[f10-mortgages]]) — zero rent only exists for a mortgaged deed
 Status: Ready
 
 **As a** payer landing on a mortgaged property
@@ -100,6 +104,7 @@ a property.
 
 ## US-F5.5 — Automatic non-blocking rent collection with notification
 Trace: FR-F6, UI-6, FR-D5, [[decisions]] D9, D13
+Depends on: US-F5.1 ([[f05-rent]]) · US-F5.2 · US-F5.3 · US-F11.1 ([[f11-debt-bankruptcy-win]]) — insufficient-cash handover to the settlement dialog
 Status: Ready
 
 **As an** owner of landed-upon property

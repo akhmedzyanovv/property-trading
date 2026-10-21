@@ -20,6 +20,7 @@ settlement).
 
 ## US-F11.1 — Structured debt-settlement proposals instead of promises
 Trace: FR-N1, FR-N2, FR-N3, UI-5, FR-F6, [[decisions]] D3, D9, D13
+Depends on: US-F5.5 ([[f05-rent]]) (entry) · US-F8.6 ([[f08-building-selling]]) · US-F3.5 ([[f03-turn-movement]]) — handover point; building-free offers; D13 roll gate
 Status: Ready
 
 **As a** debtor who cannot fully pay in cash
@@ -53,6 +54,7 @@ as its own mini-settlement in this same dialog (UI-5, FR-G3).
 ## US-F11.2 — Insolvency wizard before any bankruptcy declaration
 Trace: FR-M1, UI-8, UI-5, NFR-3, [[business-requirements]] A1 (confirmed,
 [[decisions]] D15), [[decisions]] D11, D13
+Depends on: US-F11.1 ([[f11-debt-bankruptcy-win]]) · US-F8.6 ([[f08-building-selling]]) · US-F10.1 ([[f10-mortgages]]) — wizard; forced-sale sell/mortgage options
 Status: Ready
 
 **As a** player facing a debt I cannot pay
@@ -92,6 +94,7 @@ blocked at the sequencer ([[decisions]] D13).
 
 ## US-F11.3 — Bankruptcy to the Bank: deeds auctioned after the turn
 Trace: FR-M2, UI-1, UI-8, [[f04-buying-auctions]] US-F4.2, FR-G5
+Depends on: US-F11.2 ([[f11-debt-bankruptcy-win]]) · US-F4.2 ([[f04-buying-auctions]]) · US-F6.5 ([[f06-cards]]) — bankruptcy declared; auction reuse; GOOJF → deck
 Status: Ready — *the mechanics re-use the confirmed auction behaviour
 ([[f04-buying-auctions]] US-F4.2); the entry threshold is US-F11.2 (A1/D15,
 confirmed).*
@@ -119,6 +122,7 @@ eliminated during the same turn cannot win subsequent auctions.
 
 ## US-F11.4 — Bankruptcy to another player: buildings to Bank, assets pass
 Trace: FR-M3, FR-L4, FR-K2, FR-F5, [[glossary]] Bankruptcy
+Depends on: US-F11.2 ([[f11-debt-bankruptcy-win]]) · US-F10.3 ([[f10-mortgages]]) · US-F8.4 ([[f08-building-selling]]) — lift/keep-mortgaged choices; stock accounting
 Status: Ready
 
 **As a** creditor player
@@ -149,6 +153,7 @@ additional-10% where the property came under FR-L4(b)) or keep it mortgaged
 
 ## US-F11.5 — Winner screen and room closure
 Trace: FR-M4, FR-A1, [[f01-create-share-room]]
+Depends on: US-F11.3 ([[f11-debt-bankruptcy-win]]) / US-F11.4 · US-F1.1 ([[f01-create-share-room]]) — last-standing; close room
 Status: Ready
 
 **As a** player (survivor)
@@ -167,6 +172,7 @@ end, not a dangling board.
 
 ## US-F11.6 — Bankrupt device exits the mesh without disturbing state
 Trace: FR-M5, FR-M3, NFR-4, [[adr-0001-network-architecture]]
+Depends on: US-F11.2 ([[f11-debt-bankruptcy-win]]) / US-F11.3 · US-F12.2 ([[f12-connection-robustness]]) — elimination; sequencer rotation
 Status: Ready
 
 **As one of** the remaining players

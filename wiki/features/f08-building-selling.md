@@ -12,6 +12,7 @@ buildings stand).
 
 ## US-F8.1 — Building only on a complete, unmortgaged group, evenly
 Trace: FR-J1, FR-J2, FR-L1, FR-J5, [[decisions]] D3
+Depends on: US-F2.1 ([[f02-setup-first-turn]]) / US-F2.2 · US-F10.1 ([[f10-mortgages]]) ‡ — deed data + Bank stock; "none mortgaged" interlock (fixture-testable earlier)
 Status: Ready
 
 **As a** player
@@ -34,6 +35,7 @@ limits are engine-enforced, not advisory ([[decisions]] D3 posture).
 
 ## US-F8.2 — Build/sell panel available at any time with owner-whitelisted commands
 Trace: FR-J3, UI-2, NFR-5, [[adr-0001-network-architecture]], [[glossary]] Turn lock
+Depends on: US-F8.1 ([[f08-building-selling]]) — panel enforces build rules
 Status: Ready
 
 **As a** player
@@ -62,6 +64,7 @@ normally.
 
 ## US-F8.3 — Hotel conversion returns 4 houses to stock
 Trace: FR-J4, FR-J5
+Depends on: US-F8.1 ([[f08-building-selling]]) · US-F8.4 — conversion + stock
 Status: Ready
 
 **As a** player with a fully built Site
@@ -77,6 +80,7 @@ price **so that** the site upgrades while its Houses return to Bank stock.
 
 ## US-F8.4 — Finite house/hotel stock, wait-for-return
 Trace: FR-J5, [[decisions]] D7, FR-B3
+Depends on: US-F2.2 ([[f02-setup-first-turn]]) · US-F8.1 ([[f08-building-selling]]) — stock counters; refusals
 Status: Ready
 
 **As a** building player
@@ -92,6 +96,7 @@ exhausted, pending returns **so that** building scarcity is real (D7).
 
 ## US-F8.5 — Building-shortage auction of remaining stock
 Trace: FR-J6, UI-1, [[decisions]] D7, D10, [[f04-buying-auctions]]
+Depends on: US-F8.4 ([[f08-building-selling]]) · US-F4.2 ([[f04-buying-auctions]]) · US-F8.6 — exhausted stock; shared auction UI; scheduled after selling is stable (D7 P2)
 Status: Ready
 
 **As a** building player blocked by scarce stock
@@ -120,6 +125,7 @@ stock.
 
 ## US-F8.6 — Sell buildings only to the Bank at half price, even, any time
 Trace: FR-K1, FR-K2, UI-2, [[decisions]] D7, FR-L1, FR-J5
+Depends on: US-F8.1 ([[f08-building-selling]]) · US-F8.2 — even-sell mirror; panel
 Status: Ready
 
 **As a** player needing cash

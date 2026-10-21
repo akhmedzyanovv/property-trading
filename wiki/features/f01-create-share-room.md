@@ -29,6 +29,7 @@ Status: Ready
 
 ## US-F1.2 — Open link and join a room on any device
 Trace: FR-C1, FR-A1, NFR-6, [[adr-0001-network-architecture]], [[business-requirements]] A3
+Depends on: US-F1.1 ([[f01-create-share-room]]) — room + share link must exist
 Status: Ready
 
 **As a** joining player
@@ -49,6 +50,7 @@ anything.
 
 ## US-F1.3 — Reconnect and resume after a drop or reload
 Trace: NFR-4, NFR-3, [[business-requirements]] FR-M4 (limited), [[adr-0001-network-architecture]]
+Depends on: US-F1.2 ([[f01-create-share-room]]) · US-F12.1 ([[f12-connection-robustness]]) — joined room to resume; AC verified by the F12 state-hash check
 Status: Ready
 
 **As a** JIP player whose tab reloaded or connection dropped
@@ -66,6 +68,7 @@ Status: Ready
 
 ## US-F1.4 — Connection-failure retry path
 Trace: NFR-1, [[adr-0001-network-architecture]]
+Depends on: US-F1.1 ([[f01-create-share-room]]) · US-F1.2 — retry on initial join and mid-game reconnect
 Status: Ready
 
 **As a** player attempting to join or reconnect

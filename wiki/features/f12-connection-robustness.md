@@ -13,6 +13,7 @@ Related: [[glossary]] (Command log, Sequencer, Snapshot), [[f01-create-share-roo
 
 ## US-F12.1 — State-hash consistency check with self-healing
 Trace: NFR-8, NFR-2, NFR-3, [[adr-0001-network-architecture]] (design point 3)
+Depends on: US-F1.1 ([[f01-create-share-room]]) / US-F1.2 · US-F2.4 ([[f02-setup-first-turn]]) — mesh traffic + deterministic log
 Status: Ready
 
 **As a** player on the mesh
@@ -38,6 +39,7 @@ repair precondition (NFR-3). No server is involved in any step (FR-A3).
 
 ## US-F12.2 — Sequencer loss: rotation, claim by turn order, collision rule
 Trace: NFR-4, NFR-5, FR-M5, [[adr-0001-network-architecture]] (design point 1)
+Depends on: US-F12.1 ([[f12-connection-robustness]]) · US-F1.2 ([[f01-create-share-room]]) — seq numbering on a full-log mesh
 Status: Ready
 
 **As a** remaining player whose sequencer peer left

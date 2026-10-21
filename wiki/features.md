@@ -10,8 +10,10 @@ or on an unconfirmed assumption.
 
 **Ordering convention:** **F0 precedes all other features.** It is the
 enabling/infrastructure feature (app init & project scaffold) and maps to no
-FR/UI/NFR requirement — no story of F1–F13 starts implementation before F0
-is `Done` ([[f00-app-init]]).
+FR/UI/NFR requirement — no story of F1–F14 starts implementation before F0
+is `Done` ([[f00-app-init]]). **F14 is independent of the wave model:** as a
+cross-cutting presentation restyle it has no wave position and may slot at
+any point after F0 (see "Story dependencies" below).
 
 | ID | Feature | Purpose (one line) | Traces | Status | Page |
 |---|---|---|---|---|---|
@@ -85,7 +87,8 @@ D4/D16 ([[f14-design-typography]]).
 | FR-L1 | F10 US-F10.1 |
 | FR-L2 | F10 US-F10.2 |
 | FR-L3 | F5 US-F5.4 |
-| FR-L4 | F10 US-F10.3 || FR-L5 | F10 US-F10.4 |
+| FR-L4 | F10 US-F10.3 |
+| FR-L5 | F10 US-F10.4 |
 | FR-M1 | F11 US-F11.2 |
 | FR-M2 | F11 US-F11.3 |
 | FR-M3 | F11 US-F11.4 |
@@ -121,6 +124,94 @@ behaviour naturally lives) and referenced from F10's mortgage pages. §5.1
 UI-9–UI-14 (F13, added 2026-10-19) are mapped above; UI-1…UI-8 keep their
 behaviour-owning stories and gain F13 cross-references (where each overlay
 presents). FR-L1/L2 additionally trace into F13 US-F13.5 (D17 whitelisting).
+
+## Story dependencies
+
+**Hard predecessor** = a story cannot be implemented end-to-end without it;
+only hard dependencies are recorded. Each story lists its predecessors via a
+`Depends on:` line on its own feature page (directly below its `Trace:`
+line); successors are derived from the table here — never duplicated in
+stories. Multi-entry notation:
+`US-F10.3 ⇄ US-F9.3` = co-delivered pair, no order between the two;
+`‡` = hard for end-to-end, fixture-testable earlier. Feature IDs are **not**
+a valid implementation order — use the waves below. No renumbering.
+
+| Story | Hard predecessors | Rationale |
+|---|---|---|
+| F0.1 | — | root (Done) |
+| F0.2 | F0.1 | layer homes on workspace |
+| F0.3 | F0.2 | commands documented after layout |
+| F1.1 | F0 ✅ | scaffold only |
+| F1.2 | F1.1 | room + share link must exist |
+| F1.3 | F1.2, F12.1 | joined room to resume; AC verified "by the state-hash check of F12" |
+| F1.4 | F1.1, F1.2 | retry on initial join (F1.1) and mid-game reconnect (F1.2) |
+| F2.1 | F0.2 ✅ | layer homes for static data |
+| F2.2 | F2.1, F1.2 | deed/data model; seat order = join order |
+| F2.3 | F2.2 | rolls in a started game |
+| F2.4 | F2.2 | seeds live in the initial state |
+| F3.1 | F2.3, F2.2 | turn order + started game |
+| F3.2 | F3.1 | doubles extend the roll |
+| F3.3 | F3.2 | doubles counter |
+| F3.4 | F3.1 | crossing GO is a movement outcome |
+| F3.5 | F3.2/F3.4 | sequencer turn-barrier gate; its blockers come from successors (F4.1, F6.1, F11.1) — no hard forward dep |
+| F4.1 | F2.1, F3.1 | deed data + landing |
+| F4.2 | F4.1 | decline triggers the auction |
+| F5.1 | F2.1, F3.1 | rent schedules + landing |
+| F5.2 | F2.1, F3.1 | ibid |
+| F5.3 | F2.1, F3.1 | "last roll that moved the payer" is movement state |
+| F5.4 | F10.1 | zero rent only exists for a mortgaged deed (F10 is numbered after F5) |
+| F5.5 | F5.1–F5.3, F11.1 | insufficient-cash handover to the settlement dialog |
+| F6.1 | F2.4 | seeded decks |
+| F6.2 | F6.1, F3.4, F13.2 ✅ | advance card + GO-salary rules + D18 animation read model |
+| F6.3 | F6.1, F11.1 | "collect from each" = N mini-settlements in the UI-5 dialog |
+| F6.4 | F6.1, F7.3 | jailing-cause coherence |
+| F6.5 | F6.1 | GOOJF exists only in the decks |
+| F7.1 | F3.1, F11.1 | landing; insufficient-cash escalation to settlement |
+| F7.2 | F3.1 | landing |
+| F7.3 | F3.3, F6.4 | third-doubles cause + Go-To-Jail card cause |
+| F7.4 | F7.3, F6.5, F9.2 | jail state; surrender own/bought GOOJF |
+| F7.5 | F7.4, F11.1 | auto-fine; unpaid fine → settlement |
+| F7.6 | F7.3 | jail/visiting state |
+| F8.1 | F2.1/F2.2, F10.1 ‡ | deed data + Bank stock; "none mortgaged" interlock (fixture-testable earlier) |
+| F8.2 | F8.1 | panel enforces build rules |
+| F8.3 | F8.1, F8.4 | conversion + stock |
+| F8.4 | F2.2, F8.1 | stock counters; refusals |
+| F8.5 | F8.4, F4.2, F8.6 (D7 P2) | exhausted stock; shared auction UI; scheduled after selling is stable |
+| F8.6 | F8.1, F8.2 | even-sell mirror; panel |
+| F9.1 | F8.1 | built-up-group transfer guard reads buildings state |
+| F9.2 | F9.1, F6.5 | composer + GOOJF holdings |
+| F9.3 | F9.1, F10.3 ⇄ | L4 choice prompt ⇄ L4 state — co-delivered pair |
+| F10.1 | F8.6 | "buildings sold first" |
+| F10.2 | F10.1 | lift exists only for a mortgage |
+| F10.3 | F10.1, F9.3 ⇄ | mortgage + trade/creditor path |
+| F10.4 | F10.2, F8.1, F5.1 | building re-enabled; doubled rent resumes |
+| F11.1 | F5.5 (entry), F8.6, F3.5 | handover point; building-free offers; D13 roll gate |
+| F11.2 | F11.1, F8.6, F10.1 | wizard; forced-sale sell/mortgage options |
+| F11.3 | F11.2, F4.2, F6.5 | bankruptcy declared; auction reuse; GOOJF → deck |
+| F11.4 | F11.2, F10.3, F8.4 | lift/keep-mortgaged choices; stock accounting |
+| F11.5 | F11.3/F11.4, F1.1 | last-standing; close room |
+| F11.6 | F11.2/F11.3, F12.2 | elimination; sequencer rotation |
+| F12.1 | F1.1/F1.2, F2.4 | mesh traffic + deterministic log |
+| F12.2 | F12.1, F1.2 | seq numbering on a full-log mesh |
+| F13.1–F13.4 | — | Done 2026-10-20/21 |
+| F13.5 | F10.1, F10.2, F8.2 | mortgage actions + whitelist pattern |
+| F14.1 | — | F0 ✅ and F13.1 ✅ set the :root token pattern |
+| F14.2 | F14.1 | tokens/families must exist; all surfaces live since F13.4 ✅ |
+| F14.3 | F14.1 | shadow tokens applied to existing surfaces |
+
+### Suggested implementation order (waves)
+
+| Wave | Theme | Stories | Status |
+|---|---|---|---|
+| 0 | Done already | [[f00-app-init]] (all) · [[f13-game-screen]] US-F13.1–F13.4 | ✅ Done |
+| 1 | Core loop + mesh backbone | [[f01-create-share-room]] F1.1, F1.2 · [[f02-setup-first-turn]] F2.1–F2.4 · [[f03-turn-movement]] F3.1–F3.4 · [[f12-connection-robustness]] F12.1, F12.2 | Ready |
+| 2 | Landing economy | [[f04-buying-auctions]] F4.1–F4.2 · [[f05-rent]] F5.1–F5.3 · [[f06-cards]] F6.1, F6.2, F6.4, F6.5 · [[f07-taxes-free-parking-jail]] F7.2, F7.3 · [[f08-building-selling]] F8.1, F8.2, F8.4, F8.6 · [[f03-turn-movement]] F3.5 · [[f01-create-share-room]] F1.3, F1.4 · [[f14-design-typography]] F14.1 | Ready |
+| 3 | Asset transactions | [[f10-mortgages]] F10.1, F10.2 · [[f09-trading]] F9.1 · [[f05-rent]] F5.4 · [[f11-debt-bankruptcy-win]] F11.1 · then [[f14-design-typography]] F14.2, F14.3 | Ready |
+| 4 | Completing dependent flows | [[f05-rent]] F5.5 · [[f06-cards]] F6.3 · [[f07-taxes-free-parking-jail]] F7.1, F7.4, F7.5 · [[f09-trading]] F9.2, F9.3 ⇄ F10.3 pair · [[f08-building-selling]] F8.3 · [[f10-mortgages]] F10.4 · [[f11-debt-bankruptcy-win]] F11.2 | Ready |
+| 5 | Elimination & P2 | [[f08-building-selling]] F8.5 (P2 per D7) · [[f11-debt-bankruptcy-win]] F11.3–F11.6 | Ready |
+
+Note: F14.1 may also slot before Wave 1 (tokens first = less restyle churn);
+its dependency block permits it at any point.
 
 ## Open questions affecting stories
 

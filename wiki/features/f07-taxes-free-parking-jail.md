@@ -11,6 +11,7 @@ Related: [[glossary]] (Free Parking, Jail / Just Visiting, GOOJF).
 
 ## US-F7.1 — Income Tax and Luxury Tax spaces
 Trace: FR-H1, [[decisions]] D13
+Depends on: US-F3.1 ([[f03-turn-movement]]) · US-F11.1 ([[f11-debt-bankruptcy-win]]) — landing; insufficient-cash escalation to settlement
 Status: Ready
 
 **As a** player landing on a tax space
@@ -27,6 +28,7 @@ settle without debate.
 
 ## US-F7.2 — Free Parking is a no-effect space, no jackpot
 Trace: FR-I1, [[decisions]] D3
+Depends on: US-F3.1 ([[f03-turn-movement]]) — landing
 Status: Ready
 
 **As a** player landing on Free Parking
@@ -43,6 +45,7 @@ variant toggles).
 
 ## US-F7.3 — Exactly three jailing causes
 Trace: FR-I2, FR-D3, FR-G4, [[f03-turn-movement]] US-F3.3, [[f06-cards]] US-F6.4
+Depends on: US-F3.3 ([[f03-turn-movement]]) · US-F6.4 ([[f06-cards]]) — third-doubles cause + Go-To-Jail card cause
 Status: Ready
 
 **As a** player
@@ -58,6 +61,7 @@ never an arbitrator's judgement call.
 
 ## US-F7.4 — Three Jail exit methods offered each jailed turn
 Trace: FR-I3, UI-7, FR-G5, UI-4
+Depends on: US-F7.3 ([[f07-taxes-free-parking-jail]]) · US-F6.5 ([[f06-cards]]) · US-F9.2 ([[f09-trading]]) — jail state; surrender own/bought GOOJF
 Status: Ready
 
 **As a** jailed player
@@ -86,6 +90,7 @@ it came from (FR-G5).
 
 ## US-F7.5 — Three failed roll turns fine automatically and move
 Trace: FR-I4, UI-7
+Depends on: US-F7.4 ([[f07-taxes-free-parking-jail]]) · US-F11.1 ([[f11-debt-bankruptcy-win]]) — auto-fine; unpaid fine → settlement
 Status: Ready
 
 **As a** jailed player who fails to double-roll on three consecutive jailed
@@ -103,6 +108,7 @@ move my token **so that** no manual referee step is needed.
 
 ## US-F7.6 — Jail privileges and Just Visiting
 Trace: FR-I5, FR-I6, FR-F5
+Depends on: US-F7.3 ([[f07-taxes-free-parking-jail]]) — jail/visiting state
 Status: Ready
 
 **As a** jailed (or merely visiting) player

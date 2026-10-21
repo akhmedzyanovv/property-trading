@@ -271,6 +271,7 @@ not marked blocking (D9/D13 distinction visible).
 
 ## US-F13.5 — Mortgage / lift are whitelisted any-time controls
 Trace: FR-L1, FR-L2, UI-2, D17, NFR-5, [[adr-0001-network-architecture]], [[f10-mortgages]]
+Depends on: US-F10.1 ([[f10-mortgages]]) · US-F10.2 · US-F8.2 ([[f08-building-selling]]) — mortgage actions + whitelist pattern
 Status: Ready
 
 **As a** property owner

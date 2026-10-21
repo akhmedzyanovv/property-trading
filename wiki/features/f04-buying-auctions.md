@@ -12,6 +12,7 @@ bankruptcy), [[f08-building-selling]] (same UI reused for stock shortage).
 
 ## US-F4.1 — Buy offer at printed price
 Trace: FR-E1, [[decisions]] D2
+Depends on: US-F2.1 ([[f02-setup-first-turn]]) · US-F3.1 ([[f03-turn-movement]]) — deed data + landing
 Status: Ready
 
 **As a** player landing on an unowned Site, Station or Utility
@@ -28,6 +29,7 @@ Status: Ready
 
 ## US-F4.2 — Immediate auction on decline (shared auction UI)
 Trace: FR-E2, UI-1, [[decisions]] D2, [[business-requirements]] A2, [[adr-0001-network-architecture]]
+Depends on: US-F4.1 ([[f04-buying-auctions]]) — decline triggers the auction
 Status: Ready
 
 **As a** player (any one in the game)

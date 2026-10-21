@@ -13,6 +13,7 @@ rent), [[f08-building-selling]] (build/mortgage interlock), [[f09-trading]]
 
 ## US-F10.1 — Mortgage a property at its deed value, buildings sold first
 Trace: FR-L1, FR-K1, FR-K3, [[f08-building-selling]]
+Depends on: US-F8.6 ([[f08-building-selling]]) — "buildings sold first"
 Status: Ready
 
 **As a** player needing liquidity
@@ -39,6 +40,7 @@ while mortgaged.
 
 ## US-F10.2 — Lift a mortgage for the amount + 10%; only the owner pays
 Trace: FR-L2
+Depends on: US-F10.1 ([[f10-mortgages]]) — lift exists only for a mortgage
 Status: Ready
 
 **As an** owner of a mortgaged property
@@ -56,6 +58,7 @@ exact and not transferable to peers.
 
 ## US-F10.3 — Transferring a mortgaged property: FR-L4 pricing (incl. double-interest variant)
 Trace: FR-L4, FR-K4, [[f09-trading]] US-F9.3, FR-M3 (creditor case)
+Depends on: US-F10.1 ([[f10-mortgages]]) · US-F9.3 ([[f09-trading]]) ⇄ — mortgage + trade/creditor path, co-delivered pair
 Status: Ready
 
 **As a** player receiving a mortgaged property for an agreed price
@@ -77,6 +80,7 @@ Status: Ready
 
 ## US-F10.4 — Full-group un-mortgage re-enables building at full prices
 Trace: FR-L5, FR-J1, FR-J5, FR-F2
+Depends on: US-F10.2 ([[f10-mortgages]]) · US-F8.1 ([[f08-building-selling]]) · US-F5.1 ([[f05-rent]]) — building re-enabled; doubled rent resumes
 Status: Ready
 
 **As an** owner of a previously mortgaged colour group

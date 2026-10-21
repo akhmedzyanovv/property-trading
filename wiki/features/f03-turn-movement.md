@@ -11,6 +11,7 @@ Related: [[glossary]] (GO, Sequencer, Turn lock), [[f05-rent]],
 
 ## US-F3.1 — Roll two dice and move the token clockwise
 Trace: FR-D1, FR-B3, NFR-3, [[decisions]] D6, [[adr-0001-network-architecture]]
+Depends on: US-F2.3 ([[f02-setup-first-turn]]) · US-F2.2 — turn order + started game
 Status: Ready
 
 **As a** player whose turn it is
@@ -25,6 +26,7 @@ Status: Ready
 
 ## US-F3.2 — Doubles grant another roll
 Trace: FR-D2, [[decisions]] D6
+Depends on: US-F3.1 ([[f03-turn-movement]]) — doubles extend the roll
 Status: Ready
 
 **As a** player who rolled doubles
@@ -41,6 +43,7 @@ Status: Ready
 
 ## US-F3.3 — Third consecutive doubles cancels the move and jails the player
 Trace: FR-D3, FR-I2, [[decisions]] D3, D6, [[f07-taxes-free-parking-jail]]
+Depends on: US-F3.2 ([[f03-turn-movement]]) — doubles counter
 Status: Ready
 
 **As a** player who has just rolled a third consecutive doubles
@@ -60,6 +63,7 @@ jailing move (FR-I2).
 
 ## US-F3.4 — GO salary £200 on landing on or passing GO
 Trace: FR-D4, FR-G2, [[decisions]] D6, [[glossary]] GO
+Depends on: US-F3.1 ([[f03-turn-movement]]) — crossing GO is a movement outcome
 Status: Ready
 
 **As a** player moving clockwise around the board
@@ -83,6 +87,7 @@ earlier space (e.g. the cheapest brown Site).
 
 ## US-F3.5 — Turn ends only when the landing is fully resolved; next roll is refused
 Trace: FR-D5, FR-F6, FR-E2, NFR-5, [[decisions]] D9, [[glossary]] Turn lock, [[adr-0001-network-architecture]]
+Depends on: US-F3.2 ([[f03-turn-movement]]) / US-F3.4 — sequencer turn-barrier gate; its blockers come from successors (F4.1, F6.1, F11.1), no hard forward dep
 Status: Ready
 
 **As a** player waiting for my turn

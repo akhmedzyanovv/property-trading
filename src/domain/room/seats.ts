@@ -1,0 +1,23 @@
+/**
+ * US-F1.2 / FR-A1: a room seats 2–6 human players. The ≥2 end of the range
+ * is a game-start condition, not a room-admission rule — a room may sit
+ * idle with a single occupant until F2's game-start flow opens the table.
+ */
+
+/** Upper bound of FR-A1's 2–6 player range, enforced at room admission. */
+export const MAX_PLAYERS = 6;
+
+/** One seated participant: 0-based join-order position plus its peer id. */
+export interface Seat {
+  readonly seat: number;
+  readonly peerId: string;
+}
+
+/**
+ * True when `seatedCount` participants would push a room beyond FR-A1:
+ * exactly `MAX_PLAYERS` may sit; anything more is refused. The 2-player
+ * minimum is deliberately NOT modelled here (game-start scope, F2).
+ */
+export function isCapacityExceeded(seatedCount: number): boolean {
+  return seatedCount > MAX_PLAYERS;
+}

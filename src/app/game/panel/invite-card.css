@@ -29,8 +29,33 @@
   background: var(--color-ok);
 }
 
-.invite__dot[data-status='error'] {
+.invite__dot[data-status='error'],
+.invite__dot[data-status='idle'] {
   background: var(--color-danger);
+}
+
+/* US-F1.2: sticky refused-full verdict (user-confirmed copy, FR-A1). */
+.invite__refused {
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--color-danger);
+  border-radius: 0.4rem;
+  background: var(--color-danger-soft);
+  color: var(--color-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* US-F1.2 join-order seat strip (roster-style, self labelled "You"). */
+.invite__seats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap; /* NFR-6: mobile-safe wrap */
+  gap: 0.3rem 0.6rem;
+  font-size: 0.75rem;
+  color: var(--color-faint);
 }
 
 .invite__link {
@@ -69,4 +94,21 @@
 
 .invite__btn:hover {
   filter: brightness(0.96);
+}
+
+/* Mobile & landscape-phone (≤767px, NFR-6): seat labels wrap, banner copy
+ * keeps its line breaks friendly, actions stay reachable. */
+@media (max-width: 767px), (max-height: 460px) {
+  .invite__seats {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .invite__refused {
+    overflow-wrap: anywhere;
+  }
+
+  .invite__actions {
+    flex-wrap: wrap;
+  }
 }

@@ -124,7 +124,7 @@ export class GameEventsService {
         return 'Your jailed turn — pay £50, use GOOJF or roll.';
       case 'buy-offer': {
         const flow = snapshot.flow;
-        const space = flow?.kind === 'buy-decision' ? BOARD_SPACES[flow.space]?.name : undefined;
+        const space = flow?.kind === 'buy-decision' ? BOARD_SPACES[flow.space]?.names.en : undefined;
         return space
           ? `Your landing on ${space} — buy or decline.`
           : 'A buy decision awaits.';

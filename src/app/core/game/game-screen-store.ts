@@ -118,7 +118,7 @@ export class GameScreenStore {
     return {
       spaceId,
       deed,
-      name: space.name,
+      name: space.names.en,
       groupId: space.groupId ?? ('stations-utilities' as const),
       owner: ownerId === null ? null : (this.playerById(ownerId)?.name ?? 'Unknown'),
     };

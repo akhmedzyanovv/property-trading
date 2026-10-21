@@ -10,7 +10,7 @@ Related: [[glossary]], [[f01-create-share-room]], [[f03-turn-movement]].
 
 ## US-F2.1 — Fixed board and domain data load
 Trace: FR-B1, FR-B2, FR-B3, NFR-2, NFR-9, [[decisions]] D5, D19, D20, D22
-Status: Ready
+Status: Done (reviewed 2026-10-21; verdict ACCEPT, all 5 AC pass)
 
 **As a** player
 **I want** the game to present one fixed classic board with all its components
@@ -44,6 +44,30 @@ owns confirming the board/deed data against the rule set. The current
 US-style rent ladders, file-marked `// Validated by F2 US-F2.1`) are a
 provisional placeholder, **not** canon — US-F2.1's validation decides what
 becomes the fixed data (D5).
+
+*Canon data sign-off (user confirmed 2026-10-21):*
+- **Deed table (FR-B2/D5):** the reviewed 28 deeds (22 Sites — UK prices with
+  US-style rent ladders — 4 Stations, 2 Utilities; purchase price, rent
+  schedule, house/hotel cost, mortgage value) are **canon**. This resolves
+  F13.1's "UK prices + US-style rent ladders" concern as *identical numbers*.
+  Anchor tests hard-pin these values; a future user correction would change
+  the data plus the anchor assertions only.
+- **Taxes (FR-H1 data):** Income Tax is a **flat £200** (the historic
+  "10% of total worth" alternate is not used), Luxury Tax is **£100** — both
+  user-confirmed against the rule-set copy; anchored in tests.
+- **Deck composition (FR-B3):** the
+  classic **16 Chance + 16 Community Chest** lists, each with exactly one
+  GOOJF card, texts paraphrased (NFR-7), are **canon** — including the two
+  street-repair cards (pay per house / per hotel: Chance £25/£100, Community
+  Chest £40/£110). Their effect family is not enumerated in FR-G1–G6; F6 must
+  cover it under the FR-G3 money family — see the tracking note on
+  [[f06-cards]].
+- **Neutral-space ru names (NFR-9/D20/D22):** ru names for GO, Chance,
+  Community Chest, Jail (Just Visiting), Free Parking, Income Tax and Luxury
+  Tax are **user-authored** like all ru prose (D22 posture; the ba does not
+  draft them). Until the user's copy lands, those spaces carry the **en value
+  in both locale slots** as first-pass fallback — same as the ru card/prose
+  copies above.
 
 **Acceptance criteria:**
 - [ ] Every peer renders the same 40-space board from the same static data.

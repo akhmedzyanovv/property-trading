@@ -1,7 +1,8 @@
 /**
  * Colour groups of the fixed board (FR-B1). Eight groups, brown first.
- * Final paraphrased group labels are authored once in F2 US-F2.1; F13.1
- * ships neutral labels only.
+ * The group `label` is UI chrome for the deed-list heading — per adr-0004
+ * (item 3) it is rechanneled to the presentation catalog by F15.1, not
+ * authored here in F2.
  */
 export type ColourGroupId =
   | 'brown'
@@ -15,7 +16,7 @@ export type ColourGroupId =
 
 export interface ColourGroup {
   readonly id: ColourGroupId;
-  /** Neutral label for F13.1; replaced by the paraphrased set in F2 US-F2.1. */
+  /** UI-chrome heading for the deed list; catalog-mapped by F15.1 (adr-0004). */
   readonly label: string;
 }
 

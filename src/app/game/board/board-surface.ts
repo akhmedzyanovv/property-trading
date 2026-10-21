@@ -52,7 +52,8 @@ export class BoardSurface {
 
   /** aria-label with the mortgage state appended when present (FR-L1). */
   protected ariaLabel(space: BoardSpace): string {
-    return this.isMortgaged(space) ? `${space.name}, mortgaged` : space.name;
+    const name = space.names.en;
+    return this.isMortgaged(space) ? `${name}, mortgaged` : name;
   }
 
   /**

@@ -12,6 +12,16 @@ Related: [[glossary]] (Chance/Community Chest, GOOJF), [[f02-setup-first-turn]]
 [[f09-trading]] (GOOJF sale), [[f05-rent]] (card-landed utility rent —
 resolved, D8).
 
+> **F6 planning note (ba, 2026-10-21 — from US-F2.1 canon sign-off):** the
+> user-confirmed canonical decks ([[f02-setup-first-turn]] US-F2.1) contain
+> two **street-repair cards** (pay per house / per hotel — Chance £25/£100,
+> Community Chest £40/£110). This effect family is **not enumerated in
+> FR-G1–G6**; F6 planning must cover it under a money-family story —
+> FR-G3 "pay the Bank" (the US-F6.3 money story on this page), with
+> **per-building amounts computed from the owner's building counts**
+> (per-house, per-hotel). US-F2.1
+> only stores the card text; no data-model change is needed here.
+
 ## US-F6.1 — Draw top card, resolve fully, return to bottom
 Trace: FR-G1, FR-G6, FR-C3, NFR-3, [[decisions]] D6
 Depends on: US-F2.4 ([[f02-setup-first-turn]]) — seeded decks

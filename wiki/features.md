@@ -1,7 +1,7 @@
 # Features — v1 "Property Trading"
 
 Feature index for v1. Stories live on the per-feature pages below, authored from
-[[business-requirements]] (FR/UI/NFR), [[decisions]] D1–D22,
+[[business-requirements]] (FR/UI/NFR), [[decisions]] D1–D25,
 [[adr-0001-network-architecture]] and [[adr-0004-i18n-strategy]].
 
 **Status legend:** feature is `Ready` when all its stories are `Ready`;
@@ -19,7 +19,7 @@ any point after F0 (see "Story dependencies" below).
 |---|---|---|---|---|---|
 | F0 | App initialization & project scaffold | Enabling feature: Angular workspace, Clean Architecture layer homes, verified build/test commands — no FR/UI/NFR traces | [[adr-0001-network-architecture]], NFR-2, NFR-7, D4 | Ready | [[f00-app-init]] |
 | F1 | Create & share room | Create room, share link, join live game, resume, connection-retry, IP posture | FR-A3, FR-C1, NFR-1, NFR-4, NFR-6, NFR-7 | Ready | [[f01-create-share-room]] |
-| F2 | Game setup & first turn | Room → game transition: board/data, £1,500, seat order, first player, seeded decks, system Bank | FR-A1, FR-A2, FR-B1–B3, FR-C1–C4, NFR-3, D5, D19, D20 | Ready | [[f02-setup-first-turn]] |
+| F2 | Game setup & first turn | Room → game transition: board/data, £1,500, seat order, first player, seeded decks, system Bank | FR-A1, FR-A2, FR-B1–B3, FR-C1–C4, NFR-3, D5, D19, D20, D23–D25 | Ready | [[f02-setup-first-turn]] |
 | F3 | Turn & movement | Roll/move loop, doubles, third-doubles jailing, GO salary, turn-end barrier | FR-D1–D5, NFR-3, NFR-5, D6 | Ready | [[f03-turn-movement]] |
 | F4 | Buying & auctions | Buy offer at deed price; mandatory immediate auction on decline | FR-E1, FR-E2, UI-1 | Ready | [[f04-buying-auctions]] |
 | F5 | Rent | Site/utilities/stations rent computation and automatic non-blocking collection | FR-F1–F6, UI-6, D8, D9 | Ready | [[f05-rent]] |
@@ -151,7 +151,7 @@ a valid implementation order — use the waves below. No renumbering.
 | F1.3 | F1.2, F12.1 | joined room to resume; AC verified "by the state-hash check of F12" |
 | F1.4 | F1.1, F1.2 | retry on initial join (F1.1) and mid-game reconnect (F1.2) |
 | F2.1 | F0.2 ✅ | layer homes for static data; Done 2026-10-21 |
-| F2.2 | F2.1, F1.2 | deed/data model; seat order = join order |
+| F2.2 | F2.1, F1.2 | deed/data model; seat order = join order; Done 2026-10-21 |
 | F2.3 | F2.2 | rolls in a started game |
 | F2.4 | F2.2 | seeds live in the initial state |
 | F3.1 | F2.3, F2.2 | turn order + started game |
@@ -287,3 +287,13 @@ are recorded in [[decisions]] (D8–D11 and D13–D14 for the OQs, D15 for A1 �
   D21 (v2 locale selection = auto-detect + persistent manual override) and
   D22 (ru prose in v1 static data is user-authored, en as first-pass
   fallback). No open questions remain.
+- **F2 start-gate session (2026-10-21):** the architect raised four
+  requirement questions for US-F2.2 via the ba; all answered through user Q&A
+  and recorded as [[decisions]] **D23–D25** — auto seat placeholders
+  "Player 1…6" in F2.2 with real names arriving at F12.1 (D23); **any seated
+  player** may press Start (D24); start is a **local derivation** from the
+  peer's own seat ledger with no pre-message-surface start protocol —
+  handshake/roster broadcast is F12.1 work (D24); start requires **≥2 seated
+  players**, disabled-with-reason "Waiting for at least 2 players" at 1 seat
+  (D25). US-F2.2 stays `Ready`, nothing blocks design. No open questions
+  remain.

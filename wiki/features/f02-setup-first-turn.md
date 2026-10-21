@@ -80,9 +80,16 @@ becomes the fixed data (D5).
   (NFR-9); deck/card text has en copies plus ru copies in the same data file.
 
 ## US-F2.2 — Start the game: tokens, cash, seat order, system Bank
-Trace: FR-A1, FR-A2, FR-C1, FR-C4, [[decisions]] D1, [[adr-0001-network-architecture]]
+Trace: FR-A1, FR-A2, FR-C1, FR-C4, [[decisions]] D1, D23–D25, [[adr-0001-network-architecture]]
 Depends on: US-F2.1 ([[f02-setup-first-turn]]) · US-F1.2 ([[f01-create-share-room]]) — deed/data model; seat order = join order
-Status: Ready
+Status: Done (reviewed 2026-10-21; verdict ACCEPT, all 6 AC pass — the
+start-local-derivation AC verified by inspection)
+
+*Known interim limitation (reviewer note, 2026-10-21):* a Start press is
+local per D24 — other peers' tabs remain in the waiting lobby until
+[[f12-connection-robustness]] F12.1's message surface delivers the
+cross-peer start handshake; a manual two-tab demo shows divergent screens
+until then.
 
 **As a** player in a joined room
 **I want** the game to start with a fixed, deterministic arrangement
@@ -94,14 +101,34 @@ taxes/fines; it runs mortgages, auctions and building stock. Turn order =
 clockwise seat order = room join order (FR-C4, assumption A3). Standard game
 only, 2–6 players; winner = last player not bankrupt (FR-A1, D1).
 
+**Resolutions (start-gate Q&A, user-confirmed 2026-10-21 — [[decisions]]
+D23–D25):** player display names in this story are **auto seat placeholders**
+"Player 1"…"Player 6" (D23) — no name-entry UI is built here; name entry +
+cross-peer name transport arrive with [[f12-connection-robustness]] F12.1.
+**Any seated player** may press "Start game" — no room-owner-only gate
+(D24). Start is a **local derivation** from the peer's own seat ledger; this
+story invents **no pre-message-surface start protocol** — the cross-peer
+start handshake / roster broadcast is F12.1 work (D24; posture precedent:
+[[f01-create-share-room]] US-F1.2). At least **2 seated players** are
+required to start; at 1 seat the Start control shows disabled-with-reason
+"Waiting for at least 2 players" (D25, D16(4) convention).
+
 **Acceptance criteria:**
-- [ ] On start, every player's token is placed on GO with £1,500 cash.
-- [ ] The Bank holds all unowned Title Deeds and the full 32/12
+- [x] On start, every player's token is placed on GO with £1,500 cash.
+- [x] The Bank holds all unowned Title Deeds and the full 32/12
   house/hotel stock; it has system endpoints for paying and collecting — no
   player holds the Banker role.
-- [ ] Turn order is clockwise and equals the order players joined the room,
-  shown in a visible player list.
-- [ ] v1 ships the standard game only; no variant selection UI exists.
+- [x] Turn order is clockwise and equals the order players joined the room,
+  shown in a visible player list; the roster shows the auto seat
+  placeholders "Player 1"…"Player N" (FR-C4, D23).
+- [x] v1 ships the standard game only; no variant selection UI exists.
+- [x] Any seated player can press Start; with fewer than 2 seated players
+  the Start control renders disabled with the reason "Waiting for at least
+  2 players" (D24, D25).
+- [x] The initial game state derives entirely from the peer's own seat
+  ledger at the moment Start is pressed — no start handshake, roster or
+  start broadcast exists in this story (D24; the cross-peer start protocol
+  is F12.1 work). *(Verified by inspection.)*
 
 ## US-F2.3 — First player determined by highest roll
 Trace: FR-C2, NFR-3, [[adr-0001-network-architecture]]

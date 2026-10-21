@@ -30,6 +30,9 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-21 | i18n approach: runtime typed translation catalogs (no build-time $localize/locale builds); engine/read models emit structured message ids & payloads (NFR-2); static data carries inline en+ru (D20); £ formatting fixed en-GB; ru UI = v2 (F15.2) | [[adr-0004-i18n-strategy]] |
 | 2026-10-21 | Locale selection UX for v2: browser/device auto-detect on first launch + persistent manual in-app override (per-device; no v1 action) | [[adr-0004-i18n-strategy]], NFR-9 (D21) |
 | 2026-10-21 | ru card/prose text in v1 static data is user-authored — the user writes/approves the ru prose; en copies are the first-pass fallback (narrows D20) | [[business-requirements]] NFR-9, [[f02-setup-first-turn]] (D22) |
+| 2026-10-21 | Interim player display names: auto seat placeholders "Player 1…6" in F2.2 — no name entry/transport before F12.1's message surface | [[f02-setup-first-turn]] US-F2.2 (D23) |
+| 2026-10-21 | Game start: any seated player may press Start; start is a local derivation from the peer's own seat ledger — no pre-message-surface start protocol; cross-peer handshake/roster broadcast is F12.1 work | [[f02-setup-first-turn]] US-F2.2, [[adr-0001-network-architecture]] (D24) |
+| 2026-10-21 | Start gate: ≥2 seated players required; Start renders disabled-with-reason "Waiting for at least 2 players" at 1 seat | [[f02-setup-first-turn]] US-F2.2 (D25) |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -235,6 +238,31 @@ referenced from [[business-requirements]].
   fallback (forward-compatible with the D20 shape). Traces:
   [[f02-setup-first-turn]] US-F2.1 (data authorship), F15.2 (ru quality
   pass), NFR-9/D20.
+- **D23 — Interim player display names (user decision 2026-10-21).** Until the
+  F12.1 mesh message surface exists, players display as **auto-assigned seat
+  placeholders** — "Player 1"…"Player 6" by seat number — in the pre-game
+  lobby/roster and at game start. F2.2 builds **no name-entry UI**: a name a
+  player types could not reach the other peers before messages exist
+  (peer-name transport; see US-F1.2's join-order precedent). Name entry plus
+  cross-peer name carriage is F12.1 work. Traces: [[f02-setup-first-turn]]
+  US-F2.2, [[f01-create-share-room]] US-F1.2.
+- **D24 — Start permission & interim start posture (user decision
+  2026-10-21).** **Any seated player** may press "Start game" — no
+  room-owner-only gate is introduced (the creator is already framed as a
+  non-exclusive "owner (any player)" in FR-A3, and no FR fixes a start gate).
+  In F2.2 start is a **local derivation**: each peer enables Start and derives
+  the identical initial state from its own seat ledger (adopting US-F1.2's
+  local join-order posture to the start signal). **No pre-message-surface
+  start protocol** — no handshake, roster or start broadcast — is invented in
+  F2.2; the cross-peer start agreement is F12.1 work. Traces:
+  [[f02-setup-first-turn]] US-F2.2, [[adr-0001-network-architecture]],
+  [[f01-create-share-room]] US-F1.2.
+- **D25 — Start gate: minimum 2 seated players (user decision 2026-10-21).**
+  FR-A1's 2–6 lower bound (FR-C1) is enforced as a start gate: with fewer
+  than 2 seated players the Start control renders **disabled-with-reason**
+  "Waiting for at least 2 players" (the D16(4) disabled-with-reason
+  convention). No solo (1-player) game start exists in v1. Traces:
+  [[f02-setup-first-turn]] US-F2.2, [[business-requirements]] FR-A1/FR-C1.
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

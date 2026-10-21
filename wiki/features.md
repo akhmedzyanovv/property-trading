@@ -150,7 +150,7 @@ a valid implementation order — use the waves below. No renumbering.
 | F1.2 | F1.1 ✅ | room + share link must exist; Done 2026-10-21 |
 | F1.3 | F1.2, F12.1 | joined room to resume; AC verified "by the state-hash check of F12" |
 | F1.4 | F1.1, F1.2 | retry on initial join (F1.1) and mid-game reconnect (F1.2) |
-| F2.1 | F0.2 ✅ | layer homes for static data |
+| F2.1 | F0.2 ✅ | layer homes for static data; Done 2026-10-21 |
 | F2.2 | F2.1, F1.2 | deed/data model; seat order = join order |
 | F2.3 | F2.2 | rolls in a started game |
 | F2.4 | F2.2 | seeds live in the initial state |

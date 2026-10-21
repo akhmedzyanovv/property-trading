@@ -2,6 +2,10 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { buildShareText, type Invite } from '../../../domain/room/invite';
 import { parseTopic } from '../../../domain/room/topic';
 import type { RoomStatus } from '../../../application/room/room-transport';
+import type {
+  Admission,
+} from '../../../application/room/room-session';
+import type { Seat } from '../../../domain/room/seats';
 import { INVITE_HANDOFF, ROOM_SESSION } from './room.token';
 
 /** How long the invite card keeps the "Copied" confirmation visible. */
@@ -10,7 +14,8 @@ const COPIED_FEEDBACK_MS = 2000;
 /**
  * One explicit seam: converts RoomSession/InviteHandoff callbacks into
  * Angular signals (adr-0002). Everything the room UI renders reads from
- * here: status, peer count, invite URL, share copy and handoff actions.
+ * here: status, seat ledger, admission, invite URL, share copy and handoff
+ * actions.
  */
 @Injectable({ providedIn: 'root' })
 export class RoomSessionStore {
@@ -20,8 +25,18 @@ export class RoomSessionStore {
   /** Room mesh lifecycle shown by the invite card (US-F1.1). */
   readonly status = signal<RoomStatus>('idle');
 
-  /** Connected remote peers (self excluded) — roster joins land in F1.2. */
-  readonly peerCount = signal(0);
+  // No `peerCount`: the US-F1.2 seat ledger below took over the "N
+  // connected" role (self included, join-order honest). A live
+  // connected-peers count can return here if a consumer needs one (F2 lobby).
+
+  /**
+   * US-F1.2 seat ledger mirrored from RoomSession.onSeats: opener self at
+   * seat 0, remotes in local event-arrival order.
+   */
+  readonly seats = signal<readonly Seat[]>([]);
+
+  /** Sticky admission verdict; `refused-full` drives the full-room banner. */
+  readonly admission = signal<Admission>('admitted');
 
   /** Absolute invite URL once a room exists or is open; null until then. */
   readonly inviteUrl = signal<string | null>(null);
@@ -45,12 +60,10 @@ export class RoomSessionStore {
     const unsubscribe = [
       this.session.onStatus((status) => {
         this.status.set(status);
-        if (status === 'idle') this.peerCount.set(0);
       }),
-      this.session.onPeerJoin(() => this.peerCount.update((count) => count + 1)),
-      this.session.onPeerLeave(() =>
-        this.peerCount.update((count) => Math.max(0, count - 1)),
-      ),
+      // US-F1.2: mirror the seat ledger and the sticky admission verdict.
+      this.session.onSeats((seats) => this.seats.set(seats)),
+      this.session.onAdmission((admission) => this.admission.set(admission)),
     ];
     inject(DestroyRef).onDestroy(() => unsubscribe.forEach((fn) => fn()));
   }
@@ -58,18 +71,24 @@ export class RoomSessionStore {
   /** Generates a fresh topic + invite (room creation; offline, no join). */
   create(): Invite {
     this.status.set('idle');
-    this.peerCount.set(0);
+    this.seats.set([]);
+    this.admission.set('admitted');
     this.resetCopied();
     return this.session.create();
   }
 
   /**
    * Opens the room for a raw URL topic — the game-screen lifecycle hook.
-   * US-F1.1: today any URL visitor joins as room opener (F1.2 refines seats).
+   * US-F1.2: the join seats the local peer at the first free seat (opener =
+   * seat 0 locally); ledger/admission reset with the join.
    * A malformed topic is surfaced as `error`; the retry path is F1.4 scope.
    */
   open(rawTopic: string): void {
     this.status.set('connecting');
+    // Reset the ledger view up front so a refused banner from a previous
+    // room cannot leak into the new join.
+    this.seats.set([]);
+    this.admission.set('admitted');
     const topic = parseTopic(rawTopic);
     if (topic === null) {
       this.status.set('error');

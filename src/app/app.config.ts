@@ -47,6 +47,9 @@ export const appConfig: ApplicationConfig = {
       },
     },
     // US-F13.3: command submission + viewer seat. Both stand in for F1/F3 wiring.
+    // US-F1.2: the fixture viewer id is NOT yet a room peer id — the seat
+    // ledger carries the interim `self` sentinel; peer-id → seat
+    // reconciliation is F2/F12.1 work.
     { provide: COMMAND_SINK, useExisting: GAME_STATE_SOURCE },
     { provide: MY_PLAYER_ID, useValue: FIXTURE_VIEWER },
     {

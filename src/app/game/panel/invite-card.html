@@ -5,6 +5,20 @@
       <span class="invite__status">{{ statusLine() }}</span>
     </div>
 
+    @if (refused()) {
+      <p class="invite__refused" role="status" aria-live="polite">
+        This room is full — 6 players max. You left the room.
+      </p>
+    }
+
+    @if (store.seats().length > 0) {
+      <ul class="invite__seats" aria-label="Seats in join order">
+        @for (seat of store.seats(); track seat.seat) {
+          <li class="invite__seat">{{ seatLabel(seat) }}</li>
+        }
+      </ul>
+    }
+
     @if (store.inviteUrl(); as url) {
       <a class="invite__link" [href]="url">{{ url }}</a>
       <span class="invite__sharecopy">{{ store.shareText() }}</span>

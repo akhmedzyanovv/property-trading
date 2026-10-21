@@ -16,6 +16,8 @@ import { SITUATION_OVERLAYS } from '../../core/game/overlay/situation-overlay.to
 import { ANIMATION_CLOCK, type AnimationClock } from '../../core/game/animation-clock';
 import { INVITE_HANDOFF, ROOM_SESSION } from '../../core/room/room.token';
 import type { InviteHandoff } from '../../../application/room/invite-handoff';
+import type { Admission } from '../../../application/room/room-session';
+import type { Seat } from '../../../domain/room/seats';
 import type {
   RoomStatus,
   StatusListener,
@@ -26,6 +28,8 @@ export class StubRoomSession {
   opens: string[] = [];
   leaves = 0;
   private readonly statusListeners = new Set<StatusListener>();
+  private readonly seatsListeners = new Set<(seats: readonly Seat[]) => void>();
+  private readonly admissionListeners = new Set<(admission: Admission) => void>();
 
   open(topic: string): void {
     this.opens.push(topic);
@@ -33,6 +37,14 @@ export class StubRoomSession {
 
   leave(): void {
     this.leaves += 1;
+  }
+
+  seats(): readonly Seat[] {
+    return [];
+  }
+
+  admission(): Admission {
+    return 'admitted';
   }
 
   emit(status: RoomStatus): void {
@@ -49,6 +61,14 @@ export class StubRoomSession {
   }
 
   onPeerLeave(): Unsubscribe {
+    return () => undefined;
+  }
+
+  onSeats(): Unsubscribe {
+    return () => undefined;
+  }
+
+  onAdmission(): Unsubscribe {
     return () => undefined;
   }
 }

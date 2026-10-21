@@ -2,7 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { RoomSessionStore } from '../../core/room/room-session-store';
 import { INVITE_HANDOFF, ROOM_SESSION } from '../../core/room/room.token';
+import { SELF_PEER_ID } from '../../../application/room/room-session';
 import type { InviteHandoff } from '../../../application/room/invite-handoff';
+import type { Admission } from '../../../application/room/room-session';
+import type { Seat } from '../../../domain/room/seats';
 import type {
   RoomStatus,
   StatusListener,
@@ -13,12 +16,14 @@ import { InviteCard } from './invite-card';
 const TOPIC = '0123456789abcdef';
 const TEST_URL = `https://test.example/game/${TOPIC}`;
 
-/** Fake session: records opens and lets specs push status/peer events. */
+/** Fake session: records opens and lets specs push status/peer/seat events. */
 class FakeRoomSession {
   opens: string[] = [];
   private readonly statusListeners = new Set<StatusListener>();
   private readonly joinListeners = new Set<(peerId: string) => void>();
   private readonly leaveListeners = new Set<(peerId: string) => void>();
+  private readonly seatsListeners = new Set<(seats: readonly Seat[]) => void>();
+  private readonly admissionListeners = new Set<(admission: Admission) => void>();
 
   open(topic: string): void {
     this.opens.push(topic);
@@ -26,6 +31,14 @@ class FakeRoomSession {
 
   leave(): void {
     /* lifecycle asserted in RoomSession's own spec */
+  }
+
+  seats(): readonly Seat[] {
+    return [];
+  }
+
+  admission(): Admission {
+    return 'admitted';
   }
 
   emitStatus(status: RoomStatus): void {
@@ -38,6 +51,14 @@ class FakeRoomSession {
 
   emitLeave(peerId: string): void {
     for (const listener of this.leaveListeners) listener(peerId);
+  }
+
+  emitSeats(seats: readonly Seat[]): void {
+    for (const listener of this.seatsListeners) listener(seats);
+  }
+
+  emitAdmission(admission: Admission): void {
+    for (const listener of this.admissionListeners) listener(admission);
   }
 
   onStatus(listener: StatusListener): Unsubscribe {
@@ -53,6 +74,16 @@ class FakeRoomSession {
   onPeerLeave(listener: (peerId: string) => void): Unsubscribe {
     this.leaveListeners.add(listener);
     return () => this.leaveListeners.delete(listener);
+  }
+
+  onSeats(listener: (seats: readonly Seat[]) => void): Unsubscribe {
+    this.seatsListeners.add(listener);
+    return () => this.seatsListeners.delete(listener);
+  }
+
+  onAdmission(listener: (admission: Admission) => void): Unsubscribe {
+    this.admissionListeners.add(listener);
+    return () => this.admissionListeners.delete(listener);
   }
 }
 
@@ -149,18 +180,30 @@ describe('InviteCard (US-F1.1)', () => {
     expect(button.textContent).toContain('Copied');
   });
 
-  it('counts remote peers, self excluded, on the status line (shown once >1)', async () => {
+  it('shows seat fill from the ledger on the status line (self included)', async () => {
     await openRoom();
 
-    session.emitJoin('p1');
-    fixture.detectChanges();
-    expect(el().querySelector('.invite__status')?.textContent).toContain('Room open');
+    // No seats yet: the sharing hint stays, no counter is printed.
+    expect(el().querySelector('.invite__status')?.textContent).toContain(
+      'Room open — share the link to invite players',
+    );
 
-    session.emitJoin('p2');
-    session.emitJoin('p3');
-    session.emitLeave('p2');
+    // Seat ledger is the single occupancy source (F-3): self included.
+    session.emitSeats([
+      { seat: 0, peerId: SELF_PEER_ID },
+      { seat: 1, peerId: 'p1' },
+    ]);
     fixture.detectChanges();
-    expect(el().querySelector('.invite__status')?.textContent).toContain('2 players connected');
+    expect(el().querySelector('.invite__status')?.textContent).toContain(
+      'Room open · 2 of 6 seats filled',
+    );
+    expect(el().querySelector('.invite__status')?.textContent).not.toContain('players connected');
+    // Peer-count events alone no longer move the status line (no duelling counters).
+    session.emitJoin('p2');
+    fixture.detectChanges();
+    expect(el().querySelector('.invite__status')?.textContent).toContain(
+      '2 of 6 seats filled',
+    );
   });
 
   it('marks the failure state when the join errors', async () => {
@@ -181,5 +224,88 @@ describe('InviteCard (US-F1.1)', () => {
     expect(el().querySelector('.invite__actions')).toBeNull();
     expect(el().querySelector('.invite__status')?.textContent).toContain('Connection failed');
     expect(session.opens).toEqual([]); // malformed topic never reaches the mesh
+  });
+});
+
+describe('InviteCard seat strip (US-F1.2)', () => {
+  let session: FakeRoomSession;
+  let store: RoomSessionStore;
+  let fixture: ComponentFixture<InviteCard>;
+
+  beforeEach(async (): Promise<void> => {
+    session = new FakeRoomSession();
+    await TestBed.configureTestingModule({
+      imports: [InviteCard],
+      providers: [
+        { provide: ROOM_SESSION, useValue: session },
+        { provide: INVITE_HANDOFF, useValue: BASE_HANDOFF },
+      ],
+    }).compileComponents();
+    store = TestBed.inject(RoomSessionStore);
+    fixture = TestBed.createComponent(InviteCard);
+    fixture.detectChanges();
+  });
+
+  const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
+
+  const openRoom = async (): Promise<void> => {
+    store.open(TOPIC);
+    session.emitStatus('open');
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  const seatTexts = (): string[] =>
+    Array.from(el().querySelectorAll('.invite__seat'), (li) => li.textContent?.trim() ?? '');
+
+  it('renders seats in ledger order with self labelled', async () => {
+    await openRoom();
+
+    session.emitSeats([
+      { seat: 0, peerId: SELF_PEER_ID },
+      { seat: 1, peerId: 'aaaa1111bbbb2222' },
+    ]);
+    fixture.detectChanges();
+
+    expect(seatTexts()).toEqual(['You (seat 1)', 'Seat 2 · peer ••2222']);
+    // First entry is always the local seat ("You"), never a peer label.
+    expect(seatTexts()[0]).toContain('You (seat 1)');
+  });
+
+  it('shows "6 of 6 seats filled" once the ledger reaches capacity', async () => {
+    await openRoom();
+
+    session.emitSeats([
+      { seat: 0, peerId: SELF_PEER_ID },
+      ...[1, 2, 3, 4, 5].map((seat) => ({ seat, peerId: `peer-${seat}-wxyz` })),
+    ]);
+    fixture.detectChanges();
+
+    expect(el().querySelector('.invite__status')?.textContent).toContain('6 of 6 seats filled');
+    expect(el().querySelectorAll('.invite__seat').length).toBe(6);
+  });
+
+  it('keeps the refused-full banner while the status falls back to idle after auto-leave', async () => {
+    await openRoom();
+
+    // The local peer could not be seated: sticky refused-full + auto-leave.
+    session.emitAdmission('refused-full');
+    session.emitSeats([]);
+    session.emitStatus('idle');
+    fixture.detectChanges();
+
+    const banner = el().querySelector('.invite__refused');
+    expect(banner?.textContent?.trim()).toBe(
+      'This room is full — 6 players max. You left the room.',
+    );
+    expect(banner?.getAttribute('aria-live')).toBe('polite');
+    // Banner persists while the idle state would otherwise hide the room line.
+    expect(el().querySelector('.invite')).not.toBeNull();
+  });
+
+  it('shows no seat strip and no banner for a plain room open', async () => {
+    await openRoom();
+    expect(el().querySelector('.invite__seats')).toBeNull();
+    expect(el().querySelector('.invite__refused')).toBeNull();
   });
 });

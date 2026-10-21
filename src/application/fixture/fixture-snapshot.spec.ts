@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createFixtureSnapshot, FIXTURE_SCENARIOS, scenarioKeyOf } from './fixture-snapshot';
+import { createFixtureSnapshot, FIXTURE_SCENARIOS, scenarioKeyOf, type FixtureScenarioKey } from './fixture-snapshot';
 import { BOARD_SPACES } from '../../domain/board/board-data';
 import type { SpaceId } from '../../domain/board/space';
 
@@ -40,10 +40,40 @@ describe('createFixtureSnapshot', () => {
     expect(owned).toEqual(expect.arrayContaining(groups));
   });
 
-  it('has a log with distinct entry ids', () => {
+  it('has a log with distinct entry ids in every scenario', () => {
+    for (const { key } of FIXTURE_SCENARIOS) {
+      const log = createFixtureSnapshot(key).log;
+      expect(log.length, key).toBeGreaterThan(0);
+      expect(new Set(log.map((e) => e.id)).size, key).toBe(log.length);
+    }
+  });
+
+  it('US-F13.4 seed: chronological push order with ascending monotonic ids', () => {
     const log = createFixtureSnapshot('ambient').log;
-    expect(log.length).toBeGreaterThan(0);
-    expect(new Set(log.map((e) => e.id)).size).toBe(log.length);
+    expect(log.map((e) => e.id)).toEqual([
+      'f-log-1', 'f-log-2', 'f-log-3', 'f-log-4', 'f-log-5', 'f-log-6',
+      'f-log-7', 'f-log-8', 'f-log-9', 'f-log-10', 'f-log-11', 'f-log-12',
+      'f-log-13',
+    ]);
+    expect(log.map((e) => Number(e.id.replace('f-log-', '')))).toEqual(
+      [...log.keys()].map((n) => n + 1),
+    );
+  });
+
+  it('US-F13.4 seed: covers every UI-13 event family in the ambient log', () => {
+    const kinds = createFixtureSnapshot('ambient').log.map((e) => e.kind);
+    for (const kind of ['roll', 'rent', 'tax', 'salary', 'card', 'buy', 'auction', 'trade', 'jail', 'debt', 'connection'] as const) {
+      expect(kinds, kind).toContain(kind);
+    }
+  });
+
+  it('US-F13.4: routine rent entry shows payer + owner and is never blocking (UI-6, D9)', () => {
+    const rent = createFixtureSnapshot('ambient').log.find((e) => e.kind === 'rent');
+    expect(rent?.players).toEqual([2, 0]); // [payer, owner]
+    expect(rent?.blocking).toBeUndefined();
+    expect(rent?.text).toContain('£20 rent');
+    // The wording itself notes the automatic, non-blocking collection (D9).
+    expect(rent?.text).toContain('automatically');
   });
 
   it('is deterministic for the same scenario and seed variant', () => {
@@ -128,13 +158,33 @@ describe('createFixtureSnapshot', () => {
       }
     });
 
-    it('blocking log entries accompany blocking flows (A2/D13 markers)', () => {
+    it('blocking log entries accompany blocking flows only (A2/D13 markers)', () => {
       expect(
         createFixtureSnapshot('auction-my-slot').log.some((e) => e.blocking === true),
       ).toBe(true);
       expect(
         createFixtureSnapshot('resolving').log.every((e) => e.blocking !== true),
       ).toBe(true);
+      // US-F13.4: blocking tags mark exactly the open-auction and escalated-debt
+      // scenario entries; every other scenario (and the seed) stays unmarked.
+      const blockingScenarios: readonly FixtureScenarioKey[] = [
+        'auction-my-slot',
+        'auction-waiting',
+        'auction-passed',
+        'debt-creditor',
+        'debt-debtor',
+      ];
+      for (const { key } of FIXTURE_SCENARIOS) {
+        const blocked = blockingScenarios.includes(key);
+        for (const entry of createFixtureSnapshot(key).log) {
+          if (entry.blocking === true) expect(blocked, `${key}: ${entry.id}`).toBe(true);
+        }
+        // Even in blocking scenarios only the appended flow entry carries it.
+        expect(
+          createFixtureSnapshot(key).log.filter((e) => e.blocking === true).length,
+          key,
+        ).toBe(blocked ? 1 : 0);
+      }
     });
   });
 

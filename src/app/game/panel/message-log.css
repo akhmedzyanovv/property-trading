@@ -35,3 +35,16 @@
   text-transform: uppercase;
   color: var(--color-ink);
 }
+
+/* US-F13.4: room-lifecycle entries read quieter than gameplay events. */
+.log__entry--connection {
+  color: var(--color-ink-muted, #6b6b6b);
+  font-style: italic;
+}
+
+/* Debt is a blocking-situation kind like auction (D13): debt entries always
+   carry the accent bar; the "Next roll blocked" chip stays blocking-only. */
+.log__entry--debt {
+  border-inline-start: 3px solid var(--color-warning);
+  padding-inline-start: 0.4rem;
+}

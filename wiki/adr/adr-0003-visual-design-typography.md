@@ -73,7 +73,7 @@ Deferred with owner: dark mode (v1 out of scope — revisit post-v1).
 
 Restyles presentation only — no FR/NFR behaviour change: every F1–F13
 acceptance criterion and the state→controls mapping
-([[f13-game-screen]] US-F13.3) remain normative. Recorded against NFR-2
+([[us-f13.3-state-controls-mapping]]) remain normative. Recorded against NFR-2
 (presentation only, engine untouched), NFR-4, NFR-7 (paraphrased text
 unaffected), §5.1 UI-9–UI-14, [[decisions]] D4 (palette & IP posture
 unchanged) and D16 (flat board/board conventions). Authored with feature F14

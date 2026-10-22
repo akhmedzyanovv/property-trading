@@ -50,7 +50,7 @@ per-deployment one. Related: [[adr-0001-network-architecture]],
    - `log-entry.ts`: `text: string` is replaced by a discriminated `payload`
      per `LogKind` (e.g. `'rent'` → `{ payerId, ownerId, amount }`); the
      message-log and toasts format payloads from the catalog
-     ([[f13-game-screen]] US-F13.4 semantics unchanged).
+     ([[us-f13.4-notifications-messages]] semantics unchanged).
    - `controls-mapping.ts`: `ControlView.label` is dropped (labels map from
      the stable `ControlId` in the catalog); `reason` becomes a
      `ReasonCode` (e.g. `waiting-for-roll`, `auction-in-progress`,
@@ -106,7 +106,7 @@ coverage (`ng extract-i18n`) — extraction correctness rests on typing plus
 review, mitigated by the `MessageId`/`ReasonCode` structural rule; catalogs
 are a manual sync surface between en and ru (guarded by the v2 parity test);
 control labels leave the domain read models, so binding tests for
-[[f13-game-screen]] US-F13.3 must key off ids/availability — semantics
+[[us-f13.3-state-controls-mapping]] must key off ids/availability — semantics
 remain identical, test wording changes once (F15.1).
 
 Deferred with owner: none for v1 — the F15.1 story ships the whole
@@ -121,7 +121,7 @@ extraction/no-hard-coded-string and locale-ready static data are enforceable
 by types, not convention; NFR-2 preserved (engine stays framework-free and
 locale-agnostic, plain-Node testable); FR-B1 £ posture unchanged;
 NFR-7 paraphrase/IP posture applies to ru copies too (D19/D20). Affects the
-string channels of [[f13-game-screen]] US-F13.3/US-F13.4 (semantics
+string channels of [[us-f13.3-state-controls-mapping]]/[[us-f13.4-notifications-messages]] (semantics
 unchanged, channel restructured) and consumes the bilingual data authorized
-by [[f02-setup-first-turn]] US-F2.1. Recorded as feature F15 in
+by [[us-f02.1-board-domain-data]]. Recorded as feature F15 in
 [[features]] (F15.1 v1 prep in v1 waves; F15.2 ru UI = v2).

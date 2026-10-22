@@ -22,7 +22,7 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-19 | Forced-sale valuation for the insolvency check (FR-M1) confirmed: cash + mortgage value of each property, buildings sold to the Bank at half price first (Assumption A1 confirmed) | [[business-requirements]] FR-M1, §8 A1 |
 | 2026-10-19 | Game screen layout fixed: board centre + side panel (roster + persistent log) + bottom controls bar; flat original vector board; log+toasts; step-by-step token animation; disabled-with-reason controls; responsive mobile with pan/scroll (feature F13, §5.1 UI-9…UI-14) | [[business-requirements]] §5.1, [[f13-game-screen]] |
 | 2026-10-19 | Mortgage / lift are "any time" actions: added to the NFR-5 command-ownership whitelist next to build/sell/trade (amends UI-2; property-level guards unchanged) — user Q&A confirming ba proposal | [[business-requirements]] UI-2, FR-L1/L2 |
-| 2026-10-20 | Non-dice token moves animate step-by-step along the board path except a jailing move, which slides directly to the Jail corner (scopes UI-11/D16/6); bankrupt token removal per FR-M5 confirmed for the board renderer | [[business-requirements]] UI-11, FR-I2, FR-M5, [[f13-game-screen]] |
+| 2026-10-20 | Non-dice token moves animate step-by-step along the board path except a jailing move, which slides directly to the Jail corner (scopes UI-11/D16/6); bankrupt token removal per FR-M5 confirmed for the board renderer | [[business-requirements]] UI-11, FR-I2, FR-M5, [[us-f13.2-board-token-animation]] |
 | 2026-10-20 | Project structure: single Angular app; layers src/domain, src/application, src/infrastructure, Presentation = src/app; ports in Application, composition root in app.config.ts; ESLint boundary enforcement | [[adr-0002-project-structure]] |
 | 2026-10-21 | Visual design system "Paper / Warm Editorial": palette unchanged, max 3 font families (Fraunces 600–700 display / Inter 400–600 body / IBM Plex Mono 500 numerics) self-hosted via @fontsource — no CDN; exactly three shadow tokens; dark mode deferred | [[adr-0003-visual-design-typography]] |
 | 2026-10-21 | Board naming set (user-curated real-world homage: brand Sites, St. Petersburg termini, default utilities); engine terms Site/Station/Utility unchanged; real-world names acceptable as board flavour — NFR-7 still bars the board game's trademarked brand and quoted rule prose (D4) | [[business-requirements]] FR-B1, UI-10 |
@@ -30,10 +30,10 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-21 | i18n approach: runtime typed translation catalogs (no build-time $localize/locale builds); engine/read models emit structured message ids & payloads (NFR-2); static data carries inline en+ru (D20); £ formatting fixed en-GB; ru UI = v2 (F15.2) | [[adr-0004-i18n-strategy]] |
 | 2026-10-21 | Locale selection UX for v2: browser/device auto-detect on first launch + persistent manual in-app override (per-device; no v1 action) | [[adr-0004-i18n-strategy]], NFR-9 (D21) |
 | 2026-10-21 | ru card/prose text in v1 static data is user-authored — the user writes/approves the ru prose; en copies are the first-pass fallback (narrows D20) | [[business-requirements]] NFR-9, [[f02-setup-first-turn]] (D22) |
-| 2026-10-21 | Interim player display names: auto seat placeholders "Player 1…6" in F2.2 — no name entry/transport before F12.1's message surface | [[f02-setup-first-turn]] US-F2.2 (D23) |
-| 2026-10-21 | Game start: any seated player may press Start; start is a local derivation from the peer's own seat ledger — no pre-message-surface start protocol; cross-peer handshake/roster broadcast is F12.1 work | [[f02-setup-first-turn]] US-F2.2, [[adr-0001-network-architecture]] (D24) |
-| 2026-10-21 | Start gate: ≥2 seated players required; Start renders disabled-with-reason "Waiting for at least 2 players" at 1 seat | [[f02-setup-first-turn]] US-F2.2 (D25) |
-| 2026-10-21 | Roll-off stall posture: v1 accepts a stalled opening roll-off (an offline/JIP seat never rolls → first turn blocks) until the F12 connection wave; no re-prompt/seat-release recovery built now | [[f02-setup-first-turn]] US-F2.3, [[f12-connection-robustness]] F12.1, [[business-requirements]] NFR-4/M4 (D26) |
+| 2026-10-21 | Interim player display names: auto seat placeholders "Player 1…6" in F2.2 — no name entry/transport before F12.1's message surface | [[us-f02.2-start-game]] (D23) |
+| 2026-10-21 | Game start: any seated player may press Start; start is a local derivation from the peer's own seat ledger — no pre-message-surface start protocol; cross-peer handshake/roster broadcast is F12.1 work | [[us-f02.2-start-game]], [[adr-0001-network-architecture]] (D24) |
+| 2026-10-21 | Start gate: ≥2 seated players required; Start renders disabled-with-reason "Waiting for at least 2 players" at 1 seat | [[us-f02.2-start-game]] (D25) |
+| 2026-10-21 | Roll-off stall posture: v1 accepts a stalled opening roll-off (an offline/JIP seat never rolls → first turn blocks) until the F12 connection wave; no re-prompt/seat-release recovery built now | [[us-f02.3-first-player-roll-off]], [[us-f12.1-state-hash-self-heal]], [[business-requirements]] NFR-4/M4 (D26) |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -103,7 +103,7 @@ referenced from [[business-requirements]].
   never hold a colour group with uneven building counts at the moment rent is
   calculated — unevenness is not a persistable mid-sale state. The engine may
   assert evenness as an invariant; the insolvency wizard's sell steps
-  ([[f11-debt-bankruptcy-win]] US-F11.2) can rely on it. *Rationale:* matches
+  ([[us-f11.2-insolvency-wizard]]) can rely on it. *Rationale:* matches
   the engine-enforced even-build/even-sell rules (FR-J2/FR-K1); removes a
   whole class of transient states from the deterministic engine.
 - **D12 — Alternative Utility-rent flow deferred to v2 (user request
@@ -124,7 +124,7 @@ referenced from [[business-requirements]].
   *Rationale:* transfers and auctions during debt resolution cannot be raced
   or skipped; the turn-lock check (NFR-5) now has exactly two gate conditions:
   landing resolution and escalated-debt resolution. FR-D5, FR-F6, UI-5, UI-6
-  and UI-8 amended to this wording; [[f05-rent]] US-F5.5 and
+  and UI-8 amended to this wording; [[us-f05.5-auto-rent-collection]] and
   [[f11-debt-bankruptcy-win]] updated.
 - **D14 — Mortgaged Stations count toward the FR-F4 scale (OQ5 ✅
   2026-10-19).** User answer: "ownership still counts". A mortgaged Station
@@ -133,14 +133,14 @@ referenced from [[business-requirements]].
   (FR-F5). The scale reflects total ownership count regardless of mortgage
   status. *Rationale:* keeps the two rules independent (FR-F4 = how much;
   FR-F5 = whether) and avoids a third rent tier. FR-F4 amended;
-  [[f05-rent]] US-F5.2 updated.
+  [[us-f05.2-station-rent-scale]] updated.
 - **D15 — Forced-sale valuation confirmed (Assumption A1 ✅ 2026-10-19).**
   User confirmed the ba proposal exactly as written in
   [[business-requirements]] §8: a player is bankrupt when their debt exceeds
   cash plus the mortgage value of each owned property, and buildings must be
   sold to the Bank at half price before their owner can be declared insolvent.
   *Rationale:* matches the rule set's "debts exceed total assets" phrasing;
-  gives the insolvency wizard ([[f11-debt-bankruptcy-win]] US-F11.2) a
+  gives the insolvency wizard ([[us-f11.2-insolvency-wizard]]) a
   definite, replayable threshold (NFR-3). FR-M1 updated; the last story
   blocker is lifted.
 - **D16 — Game screen layout & presentation choices (F13, 2026-10-19).** All
@@ -166,7 +166,7 @@ referenced from [[business-requirements]].
   buildings must be sold first; lift costs +10%) are available at any
   moment, including during other players' turns and from Jail (FR-I5). The
   UI-2 whitelisted family now includes mortgage/lift. Traces:
-  [[f13-game-screen]] US-F13.3, [[f10-mortgages]], [[business-requirements]]
+  [[us-f13.3-state-controls-mapping]], [[f10-mortgages]], [[business-requirements]]
   UI-2.
 - **D18 — Non-dice token movement pacing (2026-10-20).** Architect-raised
   gap in US-F13.2: UI-11/D16(6) said "a moved token animates step-by-step"
@@ -182,7 +182,7 @@ referenced from [[business-requirements]].
   "sent to Jail" with no GO salary (FR-G4/FR-I2). *Same Q&A confirmed:* FR-M5
   means the bankrupt player's token is **removed** from every peer's board
   (never a greyed remnant) — restates FR-M5/US-F11.6 for the renderer, no
-  FR-M5 amendment. Traces: [[f13-game-screen]] US-F13.2, [[f06-cards]].
+  FR-M5 amendment. Traces: [[us-f13.2-board-token-animation]], [[f06-cards]].
 - **D19 — Board property naming set (user decision 2026-10-21).** The board's
   buyable properties carry a user-curated name set — a personal homage to
   brands and places from the user's life. Board structure and all
@@ -237,7 +237,7 @@ referenced from [[business-requirements]].
   translations. This narrows D20: until the user's ru copy lands, US-F2.1's
   data files carry the **en value in both locale slots** as first-pass
   fallback (forward-compatible with the D20 shape). Traces:
-  [[f02-setup-first-turn]] US-F2.1 (data authorship), F15.2 (ru quality
+  [[us-f02.1-board-domain-data]] (data authorship), F15.2 (ru quality
   pass), NFR-9/D20.
 - **D23 — Interim player display names (user decision 2026-10-21).** Until the
   F12.1 mesh message surface exists, players display as **auto-assigned seat
@@ -245,8 +245,8 @@ referenced from [[business-requirements]].
   lobby/roster and at game start. F2.2 builds **no name-entry UI**: a name a
   player types could not reach the other peers before messages exist
   (peer-name transport; see US-F1.2's join-order precedent). Name entry plus
-  cross-peer name carriage is F12.1 work. Traces: [[f02-setup-first-turn]]
-  US-F2.2, [[f01-create-share-room]] US-F1.2.
+  cross-peer name carriage is F12.1 work. Traces: [[us-f02.2-start-game]],
+  [[us-f01.2-join-room]].
 - **D24 — Start permission & interim start posture (user decision
   2026-10-21).** **Any seated player** may press "Start game" — no
   room-owner-only gate is introduced (the creator is already framed as a
@@ -256,14 +256,14 @@ referenced from [[business-requirements]].
   local join-order posture to the start signal). **No pre-message-surface
   start protocol** — no handshake, roster or start broadcast — is invented in
   F2.2; the cross-peer start agreement is F12.1 work. Traces:
-  [[f02-setup-first-turn]] US-F2.2, [[adr-0001-network-architecture]],
-  [[f01-create-share-room]] US-F1.2.
+  [[us-f02.2-start-game]], [[adr-0001-network-architecture]],
+  [[us-f01.2-join-room]].
 - **D25 — Start gate: minimum 2 seated players (user decision 2026-10-21).**
   FR-A1's 2–6 lower bound (FR-C1) is enforced as a start gate: with fewer
   than 2 seated players the Start control renders **disabled-with-reason**
   "Waiting for at least 2 players" (the D16(4) disabled-with-reason
   convention). No solo (1-player) game start exists in v1. Traces:
-  [[f02-setup-first-turn]] US-F2.2, [[business-requirements]] FR-A1/FR-C1.
+  [[us-f02.2-start-game]], [[business-requirements]] FR-A1/FR-C1.
 - **D26 — Roll-off stall posture (user decision 2026-10-21).**
   Architect-raised gap during US-F2.3 planning: the opening roll-off blocks
   the first turn until every seated seat rolls, and until the
@@ -274,7 +274,7 @@ referenced from [[business-requirements]].
   interim limitation** until the F12 wave; **no recovery is built now** —
   consistent with the already-accepted posture that a game ends when all tabs
   close ([[business-requirements]] NFR-4, M4). Traces:
-  [[f02-setup-first-turn]] US-F2.3, [[f12-connection-robustness]] F12.1.
+  [[us-f02.3-first-player-roll-off]], [[us-f12.1-state-hash-self-heal]].
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

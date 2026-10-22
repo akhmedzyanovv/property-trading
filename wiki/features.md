@@ -1,12 +1,16 @@
 # Features — v1 "Property Trading"
 
-Feature index for v1. Stories live on the per-feature pages below, authored from
-[[business-requirements]] (FR/UI/NFR), [[decisions]] D1–D25,
-[[adr-0001-network-architecture]] and [[adr-0004-i18n-strategy]].
+Feature index for v1. Each feature page below is an overview with a story
+table; **one file per story** lives in `wiki/features/stories/`
+(`us-fNN.M-<slug>.md`), authored from [[business-requirements]] (FR/UI/NFR),
+[[decisions]] D1–D26, [[adr-0001-network-architecture]] and
+[[adr-0004-i18n-strategy]]. Every story file carries its own acceptance
+criteria and testing use cases (`TC-FN.M.K`).
 
 **Status legend:** feature is `Ready` when all its stories are `Ready`;
 `Draft` when any story is `Blocked on OQ-…` (see [[business-requirements]] §10)
-or on an unconfirmed assumption.
+or on an unconfirmed assumption. Story `Status` / `Manual check` values are
+recorded per story file and summarised in each feature page's story table.
 
 **Ordering convention:** **F0 precedes all other features.** It is the
 enabling/infrastructure feature (app init & project scaffold) and maps to no
@@ -134,8 +138,8 @@ presents). FR-L1/L2 additionally trace into F13 US-F13.5 (D17 whitelisting).
 
 **Hard predecessor** = a story cannot be implemented end-to-end without it;
 only hard dependencies are recorded. Each story lists its predecessors via a
-`Depends on:` line on its own feature page (directly below its `Trace:`
-line); successors are derived from the table here — never duplicated in
+`Depends on:` line in its own story file (directly below its `Traces:` line);
+successors are derived from the table here — never duplicated in
 stories. Multi-entry notation:
 `US-F10.3 ⇄ US-F9.3` = co-delivered pair, no order between the two;
 `‡` = hard for end-to-end, fixture-testable earlier. Feature IDs are **not**
@@ -242,7 +246,7 @@ are recorded in [[decisions]] (D8–D11 and D13–D14 for the OQs, D15 for A1 �
 - **OQ6 ✅ resolved 2026-10-19** ("yes — block", confirming the ba proposal;
   D13) → escalated debt settlement/bankruptcy blocks the next roll until
   resolved; routine collection stays non-blocking (D9). Cleared F5 US-F5.5
-  and [[f11-debt-bankruptcy-win]] US-F11.1; FR-D5/FR-F6/UI-5/UI-6/UI-8
+  and [[us-f11.1-structured-debt-settlement]]; FR-D5/FR-F6/UI-5/UI-6/UI-8
   amended.
 - **Assumption A1 ✅ confirmed 2026-10-19** (valuation rule confirmed as
   proposed; D15) → forced-sale value = cash + mortgage values after buildings
@@ -264,7 +268,7 @@ are recorded in [[decisions]] (D8–D11 and D13–D14 for the OQs, D15 for A1 �
   architect**, not to the user: the concrete Clean Architecture slice layout
   (layer directory names/paths) is not codified by adr-0001 or D1–D17 and
   should be recorded as `adr-0002-project-structure` once chosen
-  ([[f00-app-init]] US-F0.2). F0 `Ready`; F0 → Done is the gate for starting
+  ([[us-f00.2-clean-architecture-scaffold]]). F0 `Ready`; F0 → Done is the gate for starting
   any F1–F13 implementation.
 - **F14 session (2026-10-21):** no new open questions — the design session
   confirmed via user Q&A: visual direction "Paper / Warm Editorial" (from 4

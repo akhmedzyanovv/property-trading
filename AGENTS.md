@@ -6,12 +6,19 @@ Guidance for all agents working in this repository.
 
 - Default entry point is the **orchestrator** agent. Non-trivial work follows the
   pipeline: ba (requirements → architect-ready user stories in
-  `wiki/features/`) → architect (owns technical decisions; requirement gaps it
-  finds go back to ba via the orchestrator) → developer (implementation) →
-  reviewer (validation).
+  `wiki/features/stories/`) → architect (owns technical decisions; requirement
+  gaps it finds go back to ba via the orchestrator) → developer (implementation)
+  → reviewer (validation) → ba (mark `Done`, refresh testing use cases) →
+  orchestrator (hand the manual test list to the user).
 - **ba** owns `wiki/` and `docs/` — only the BA (or the user) writes documentation there. This includes the feature index
-  `wiki/features.md` and per-feature user-story pages under `wiki/features/`; a story is developer/architect input only
-  once its status is `Ready` (see `.opencode/agents/ba.md` for the story format).
+  `wiki/features.md`, the per-feature overview pages `wiki/features/fNN-<slug>.md`, and the per-story files
+  `wiki/features/stories/us-fNN.M-<slug>.md`. Each story file is self-contained, carries its acceptance criteria **and**
+  its testing use cases (`TC-FN.M.K`), and is developer/architect input only once its status is `Ready` (see
+  `.opencode/agents/ba.md` for the format).
+- **Definition of Done:** a story is `Done` only when its acceptance criteria are implemented and reviewed, its testing
+  use cases are refreshed with any implementation deltas, and the final TC list has been handed to the user. Until the
+  user runs it, the story keeps `Manual check: pending`; the BA records `passed`/`failed` and reopens the story on a
+  failure.
 - **architect** enforces the Clean Architecture dependency rule; developers must not
   break it: dependencies point inward (Domain ← Application ← Infrastructure/Presentation).
 

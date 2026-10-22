@@ -9,7 +9,11 @@ Suggested structure (adjust as the project grows):
 
 - `glossary.md` — domain terms and definitions
 - `decisions.md` — requirement decisions and their rationale
-- one page per domain area / feature
+- one page per domain area / feature (`features/fNN-<slug>.md`) — purpose,
+  traces, cross-story context and a story table
+- one file per user story (`features/stories/us-fNN.M-<slug>.md`) — the
+  self-contained story: header lines, user story, context, acceptance
+  criteria, testing use cases (`TC-FN.M.K`) and resolutions
 
 Rules: concise pages, `[[wikilinks]]` over duplication (e.g. `[[glossary]]`,
 `[[decisions]]`), every fact traceable to a user answer or source.

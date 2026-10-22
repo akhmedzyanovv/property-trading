@@ -8,53 +8,21 @@ Traces: [[business-requirements]] FR-E1, FR-E2, UI-1 · [[decisions]] D2 ·
 
 Related: [[glossary]] (Auction, Bank), [[f03-turn-movement]] (landing
 resolution), [[f11-debt-bankruptcy-win]] (same auction UI reused for
-bankruptcy), [[f08-building-selling]] (same UI reused for stock shortage).
+bankruptcy), [[f08-building-selling]] (same UI reused for stock shortage),
+[[f13-game-screen]] (overlay presentation).
 
-## US-F4.1 — Buy offer at printed price
-Trace: FR-E1, [[decisions]] D2
-Depends on: US-F2.1 ([[f02-setup-first-turn]]) · US-F3.1 ([[f03-turn-movement]]) — deed data + landing
-Status: Ready
+**Cross-story context:** every landing on an unowned property ends in an
+acquisition — buy at the printed price or be auctioned (D2). The auction is one
+shared component (UI-1) with three triggers: decline here, bankruptcy
+proceeds ([[f11-debt-bankruptcy-win]] FR-M2) and building-stock shortage
+([[f08-building-selling]] FR-J6); F4 builds it first and the other two reuse it
+verbatim. An open auction holds the next roll (assumption A2, FR-D5).
 
-**As a** player landing on an unowned Site, Station or Utility
-**I want** to be offered to buy it at its printed Title Deed price
-**so that** I acquire it directly if I want it.
+## Stories
 
-**Acceptance criteria:**
-- [ ] The offer appears only for the landing player and shows the current
-  cash balance against the printed price.
-- [ ] Accepting debits the price to the Bank and transfers the Title Deed to
-  the player, visible on all peers.
-- [ ] Declining triggers the mandatory auction (see US-F4.2) — no
-  "skip auction" path exists (D2).
+One file per story under `wiki/features/stories/`.
 
-## US-F4.2 — Immediate auction on decline (shared auction UI)
-Trace: FR-E2, UI-1, [[decisions]] D2, [[business-requirements]] A2, [[adr-0001-network-architecture]]
-Depends on: US-F4.1 ([[f04-buying-auctions]]) — decline triggers the auction
-Status: Ready
-
-**As a** player (any one in the game)
-**I want** a declined property to be auctioned immediately, with no minimum and
-the decliner allowed to bid, **so that** the full auction rule of the physical
-game is honoured (D2).
-
-**Rules in force:** the same auction UI is reused verbatim for the other two
-auction triggers — received-after-bankruptcy property (FR-M2, [[f11-debt-bankruptcy-win]]) and building-stock shortage
-(FR-J6, [[f08-building-selling]]). Auction timing per assumption A2: runs
-immediately and is not interruptible by "any time" actions (building/trading
-pause until it resolves). A player eliminated during the same turn cannot win
-subsequent auctions. Execution is automatic when one standing bidder remains
-(payment → deed transfer).
-
-**Acceptance criteria:**
-- [ ] The auction overlay opens promptly after decline showing current highest
-  bid + bidder, updated for all peers.
-- [ ] Players act strictly in turn order: bid any higher amount or pass; no
-  opening minimum is enforced.
-- [ ] The declining player may participate in the auction (D2).
-- [ ] When only one standing bidder remains, sale executes automatically:
-  payment goes to the Bank, deed transfers to the winner; no manual
-  confirmation race.
-- [ ] While an auction is open, "any time" actions (building/selling/trading)
-  are suspended for all players (A2).
-- [ ] Each bid/offer is a logged command — replay reproduces the same outcome
-  on every peer ([[adr-0001-network-architecture]]).
+| Story | Behaviour | Status | Manual check |
+|---|---|---|---|
+| [[us-f04.1-buy-offer\|US-F4.1]] | Landing player is offered the property at its printed price; accept debits the Bank; decline has no skip path | Ready | n/a |
+| [[us-f04.2-auction-on-decline\|US-F4.2]] | Immediate no-minimum auction (shared UI-1), turn-order bids, decliner may bid, auto-close on one standing bidder | Ready | n/a |

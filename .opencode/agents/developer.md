@@ -34,6 +34,8 @@ Implement the plan produced by the Architect. Work through the plan's steps **in
    - What was implemented (step by step).
    - Files added/changed.
    - How it was verified (commands run, results).
+   - **Use cases added/changed while implementing:** each with a one-line manual smoke step — raw material for the BA. Do not edit wiki/docs yourself.
+   - **Testability hooks:** confirm the plan's seed/reset/fixtures exist and how to trigger them.
    - Any deviations from the plan and why, or issues that need the Architect's or Reviewer's attention.
 
 You have full write access — but only for what the plan requires.

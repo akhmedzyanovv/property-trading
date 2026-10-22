@@ -152,7 +152,7 @@ a valid implementation order — use the waves below. No renumbering.
 | F1.4 | F1.1, F1.2 | retry on initial join (F1.1) and mid-game reconnect (F1.2) |
 | F2.1 | F0.2 ✅ | layer homes for static data; Done 2026-10-21 |
 | F2.2 | F2.1, F1.2 | deed/data model; seat order = join order; Done 2026-10-21 |
-| F2.3 | F2.2 | rolls in a started game |
+| F2.3 | F2.2 | rolls in a started game; Done 2026-10-22 |
 | F2.4 | F2.2 | seeds live in the initial state |
 | F3.1 | F2.3, F2.2 | turn order + started game |
 | F3.2 | F3.1 | doubles extend the roll |

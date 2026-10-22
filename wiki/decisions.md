@@ -33,6 +33,7 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-21 | Interim player display names: auto seat placeholders "Player 1…6" in F2.2 — no name entry/transport before F12.1's message surface | [[f02-setup-first-turn]] US-F2.2 (D23) |
 | 2026-10-21 | Game start: any seated player may press Start; start is a local derivation from the peer's own seat ledger — no pre-message-surface start protocol; cross-peer handshake/roster broadcast is F12.1 work | [[f02-setup-first-turn]] US-F2.2, [[adr-0001-network-architecture]] (D24) |
 | 2026-10-21 | Start gate: ≥2 seated players required; Start renders disabled-with-reason "Waiting for at least 2 players" at 1 seat | [[f02-setup-first-turn]] US-F2.2 (D25) |
+| 2026-10-21 | Roll-off stall posture: v1 accepts a stalled opening roll-off (an offline/JIP seat never rolls → first turn blocks) until the F12 connection wave; no re-prompt/seat-release recovery built now | [[f02-setup-first-turn]] US-F2.3, [[f12-connection-robustness]] F12.1, [[business-requirements]] NFR-4/M4 (D26) |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -263,6 +264,17 @@ referenced from [[business-requirements]].
   "Waiting for at least 2 players" (the D16(4) disabled-with-reason
   convention). No solo (1-player) game start exists in v1. Traces:
   [[f02-setup-first-turn]] US-F2.2, [[business-requirements]] FR-A1/FR-C1.
+- **D26 — Roll-off stall posture (user decision 2026-10-21).**
+  Architect-raised gap during US-F2.3 planning: the opening roll-off blocks
+  the first turn until every seated seat rolls, and until the
+  [[f12-connection-robustness]] wave (offline/JIP message surface / handshake
+  arriving at F12.1) a peer standing on a seat can stall the roll-off
+  indefinitely — no re-prompt, seat release or dethreading. User answer
+  (structured Q&A, 2026-10-21): v1 **accepts a stalled roll-off as a known
+  interim limitation** until the F12 wave; **no recovery is built now** —
+  consistent with the already-accepted posture that a game ends when all tabs
+  close ([[business-requirements]] NFR-4, M4). Traces:
+  [[f02-setup-first-turn]] US-F2.3, [[f12-connection-robustness]] F12.1.
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

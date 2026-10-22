@@ -131,19 +131,34 @@ required to start; at 1 seat the Start control shows disabled-with-reason
   is F12.1 work). *(Verified by inspection.)*
 
 ## US-F2.3 — First player determined by highest roll
-Trace: FR-C2, NFR-3, [[adr-0001-network-architecture]]
+Trace: FR-C2, NFR-3, [[decisions]] D26, [[adr-0001-network-architecture]]
 Depends on: US-F2.2 ([[f02-setup-first-turn]]) — rolls in a started game
-Status: Ready
+Status: Done (reviewed 2026-10-22; verdict ACCEPT, all 3 AC pass — the
+cross-peer replay AC verified at engine level per D24)
+
+*Known interim limitation (reviewer note, 2026-10-22):* a roll-off press is
+local per D24 — until [[f12-connection-robustness]] F12.1 transports roll
+commands, other peers' tabs cannot see each other's rolls; cross-peer replay
+equality is verified at engine level (replaying recorded `roll` commands
+derives the identical first player), not by a live two-tab demo. (F2.3
+analogue of the [[f02-setup-first-turn]] US-F2.2 limitation note.)
+
+*Resolution (stall posture, user-confirmed 2026-10-21 — [[decisions]] D26):*
+an offline/JIP peer seated when the roll-off begins can stall the first turn
+indefinitely, with no re-prompt, seat release or dethreading — v1 accepts this
+as a known interim limitation until the [[f12-connection-robustness]] wave
+(F12.1 message surface/handshake); no recovery is built now (same accepted
+posture as NFR-4/M4, "game ends when all tabs close").
 
 **As a** player waiting for the game to start
 **I want** the first player decided by the highest combined dice roll, with
 ties re-rolled **so that** the opening seat is agreed and random.
 
 **Acceptance criteria:**
-- [ ] All players roll 2d6; the player with the highest total becomes first.
-- [ ] Only players tied for the top total re-roll on a tie; untied players do
+- [x] All players roll 2d6; the player with the highest total becomes first.
+- [x] Only players tied for the top total re-roll on a tie; untied players do
   not re-roll.
-- [ ] The deciding rolls are recorded as commands carrying their own dice
+- [x] The deciding rolls are recorded as commands carrying their own dice
   results (NFR-3), so every peer replays the same selection.
 
 ## US-F2.4 — Seeded card decks in the initial state

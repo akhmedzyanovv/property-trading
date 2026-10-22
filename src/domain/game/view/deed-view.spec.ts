@@ -16,6 +16,7 @@ const snapshot: GameSnapshot = {
   mortgaged: {},
   buildingStock: { houses: 32, hotels: 12 },
   lastMovement: null,
+  rollOff: null, // the deed grid view stands inside a decided game
 };
 
 describe('groupedDeeds', () => {

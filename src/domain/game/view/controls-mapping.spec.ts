@@ -41,6 +41,7 @@ function snapshot(over: Partial<GameSnapshot> = {}): GameSnapshot {
     mortgaged: {},
     buildingStock: { houses: 32, hotels: 12 },
     lastMovement: null,
+    rollOff: null, // turn = awaiting-roll seed stands past the opening roll-off
     ...over,
   };
 }
@@ -238,7 +239,9 @@ describe('US-F13.3 controls mapping', () => {
     expect(loser.controls.find((c) => c.id === 'winner-screen')?.disabled).toBe(true);
   });
 
-  it('no turn yet, started game: nothing actionable — opening roll-off status (US-F2.2/F2.3)', () => {
+  it('no turn and no roll-off (defensive): non-actionable — opening roll-off status (US-F2.2/F2.3)', () => {
+    // Engine snapshots in this shape cannot occur after US-F2.3 (an active
+    // roll-off carries its own controls); the mapping still renders honestly.
     const view = derive(snapshot({ turn: null }));
     expect(view.controls).toEqual([]);
     expect(view.status).toBe('Waiting for the opening roll-off');
@@ -248,6 +251,64 @@ describe('US-F13.3 controls mapping', () => {
     const view = derive(snapshot({ turn: null, players: [] }));
     expect(view.controls).toEqual([]);
     expect(view.status).toBe('Waiting for the game to begin');
+  });
+
+  // --- US-F2.3 row 0: the opening roll-off -----------------------------------
+
+  const rollOffRound1: GameSnapshot['rollOff'] = {
+    round: 1,
+    eligible: [0, 2, 3],
+    rolls: {},
+  };
+
+  /** Snapshot with an active roll-off and no turn (the F2.3 shape). */
+  function rollOffSnapshot(
+    rollOff: NonNullable<GameSnapshot['rollOff']>,
+    over: Partial<GameSnapshot> = {},
+  ): GameSnapshot {
+    return snapshot({ turn: null, rollOff, ...over });
+  }
+
+  it('roll-off round 1, not yet rolled: exactly one enabled "Roll for first turn" + status (AC-1)', () => {
+    const view = derive(rollOffSnapshot(rollOffRound1));
+    expect(view.controls.map((c) => c.id)).toEqual(['roll']);
+    expect(view.controls[0].disabled).toBe(false);
+    expect(view.controls[0].label).toBe('Roll for first turn');
+    expect(view.status).toBe(
+      'Opening roll-off — roll two dice; the highest total takes the first turn.',
+    );
+  });
+
+  it('roll-off round 1, I already rolled: Roll disabled with my pair + who is owed (D16(4))', () => {
+    const view = derive(
+      rollOffSnapshot({ ...rollOffRound1, rolls: { 0: [2, 5] } }),
+    );
+    expect(view.controls.map((c) => c.id)).toEqual(['roll']);
+    expect(view.controls[0].label).toBe('Roll');
+    expect(view.controls[0].disabled).toBe(true);
+    expect(view.controls[0].reason).toBe('You rolled 2 + 5 — waiting for Chiara and Dario to roll');
+  });
+
+  it('roll-off is the only row with controls: no any-time family before the first turn', () => {
+    const view = derive(rollOffSnapshot(rollOffRound1));
+    expect(view.controls.map((c) => c.id)).toEqual(['roll']);
+  });
+
+  it('roll-off tie round: tied seat rolls again, untied seat disabled with the rule (AC-2)', () => {
+    const tieRound: GameSnapshot['rollOff'] = { round: 2, eligible: [0, 2], rolls: {} };
+    // Me (seat 0) is tied for the top total:
+    const mine = derive(rollOffSnapshot(tieRound));
+    expect(mine.controls[0]).toMatchObject({ id: 'roll', disabled: false, label: 'Roll for tie-break' });
+    expect(mine.status).toContain('Tie-break round 2');
+    // Seat 3 did not tie — the seat stays visible but is out of the re-roll.
+    const untied = derive(rollOffSnapshot(tieRound), 3);
+    expect(untied.controls).toHaveLength(1);
+    expect(untied.controls[0]).toMatchObject({
+      id: 'roll',
+      disabled: true,
+      label: 'Roll for tie-break',
+      reason: 'Only the tied players roll again',
+    });
   });
 
   it('every disabled control carries a visible reason; every enabled one claim none (UI-14)', () => {
@@ -267,6 +328,10 @@ describe('US-F13.3 controls mapping', () => {
       snapshot({ flow: { kind: 'trade-offer', from: 2, to: 0 } }),
       snapshot({ turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false } }),
       snapshot({ turn: null, outcome: { winner: 0 } }),
+      // US-F2.3 roll-off rows: unrolled seat, rolled seat, tie-round untied seat.
+      snapshot({ turn: null, rollOff: { round: 1, eligible: [0, 2, 3], rolls: {} } }),
+      snapshot({ turn: null, rollOff: { round: 1, eligible: [0, 2, 3], rolls: { 0: [2, 5], 2: [1, 3] } } }),
+      snapshot({ turn: null, rollOff: { round: 3, eligible: [2], rolls: { 2: [6, 6] } } }),
     ];
     for (const state of states) {
       for (const control of derive(state).controls) {

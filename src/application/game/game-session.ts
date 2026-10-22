@@ -1,16 +1,19 @@
 import type { ControlId } from '../../domain/game/view/controls-mapping';
 import type { PlayerId } from '../../domain/game/player';
 import type { GameSnapshot } from '../../domain/game/game-snapshot';
+import type { GameCommand, RollCommand } from '../../domain/game/commands';
+import { applyCommand } from '../../domain/game/apply-command';
 import { createInitialGameState, LOBBY_STATE } from '../../domain/game/start/initial-state';
 import type { StartRosterEntry } from '../../domain/game/start/roster';
 import type { GameStateSource, Unsubscribe } from '../game-state-source';
 import type { CommandSink } from '../command-sink';
+import type { DiceSource } from './dice-source';
 
 type SnapshotListener = (snapshot: GameSnapshot) => void;
 
 /**
- * Use case: the local engine store for one game (US-F2.2). Holds the engine
- * snapshot in a private signal-free field (RoomSession pattern: no
+ * Use case: the local engine store for one game (US-F2.2/F2.3). Holds the
+ * engine snapshot in a private signal-free field (RoomSession pattern: no
  * Angular/RxJS) and pushes it to listeners:
  * - Before `start()`, `snapshot()` is LOBBY_STATE (the pre-game list view).
  * - `start(roster, viewerId)` derives the deterministic initial state
@@ -18,14 +21,24 @@ type SnapshotListener = (snapshot: GameSnapshot) => void;
  *   synchronously to every listener. The roster is frozen into the state at
  *   start — D23 placeholder names stay what every peer sees until F12.1
  *   transports real names; any seated player may trigger start locally (D24).
- * - `submit()` is an honest stub: command intake/sequencing lands with
- *   US-F2.3/F3.1 — until then every submission throws instead of silently
- *   pretending to work (NFR-5 posture).
+ * - `submit('roll')` (US-F2.3) reads two faces from the injected DiceSource,
+ *   builds a RollCommand carrying its own dice (NFR-3/ADR-0001), applies it
+ *   through the pure engine dispatcher, records it in `commands()` and pushes.
+ *   The command list is the NFR-3 ledger: replaying it on any peer with
+ *   `applyCommand` derives the identical state and first player. Rejected
+ *   commands throw — nothing is silently dropped, and nothing is recorded for
+ *   a command that did not apply. Other control ids stay honest throws until
+ *   their stories land (F3.1/F4/…).
  */
 export class GameSession implements GameStateSource, CommandSink {
   private current: GameSnapshot = LOBBY_STATE;
   private readonly listeners = new Set<SnapshotListener>();
+  private readonly applied: GameCommand[] = [];
   private started = false;
+  /** The acting seat for local submissions; assigned at start (D24). */
+  private viewerId: PlayerId | null = null;
+
+  constructor(private readonly diceSource: DiceSource) {}
 
   snapshot(): GameSnapshot {
     return this.current;
@@ -34,6 +47,11 @@ export class GameSession implements GameStateSource, CommandSink {
   subscribe(listener: SnapshotListener): Unsubscribe {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /** The NFR-3 command ledger: the applied rolls in submission order (AC-3). */
+  commands(): readonly GameCommand[] {
+    return this.applied;
   }
 
   /**
@@ -51,13 +69,41 @@ export class GameSession implements GameStateSource, CommandSink {
     }
     this.current = initial;
     this.started = true;
+    this.viewerId = viewerId;
     for (const listener of this.listeners) listener(this.current);
   }
 
-  /** Honest stub until US-F2.3/F3.1 land the command sequencer (NFR-5). */
+  /**
+   * US-F2.3: 'roll' participates the viewer seat in the opening roll-off.
+   * Dice come from the port; the engine validates ownership/eligibility and
+   * pushes the derived snapshot synchronously.
+   *
+   * @throws Error before start, for any control other than 'roll', when no
+   * roll-off is active (that roll is US-F3.1 turn game play), and for every
+   * engine guard (bad dice impossible via the port, ineligible/duplicate
+   * roller per applyRollOffRoll).
+   */
   submit(controlId: ControlId): void {
-    throw new Error(
-      `command "${controlId}" cannot be submitted yet — command intake lands with US-F2.3/F3.1`,
-    );
+    if (!this.started) {
+      throw new Error(`command "${controlId}" cannot be submitted before the game starts`);
+    }
+    if (controlId !== 'roll') {
+      throw new Error(`command "${controlId}" is not implemented yet — it lands with its own story (F3.1/F4/…)`);
+    }
+    const dice = this.diceSource.rollPair();
+    const me = this.viewerId; // assigned at start(); null-guarded for strict honesty
+    if (me === null) {
+      throw new Error('no viewer seat is set — command submission needs a started game');
+    }
+    const command: RollCommand = {
+      kind: 'roll',
+      playerId: me, // the acting seat is this peer's own (D24 local derivation)
+      dice,
+    };
+    // The dispatcher validates and, when accepted, derives the new snapshot.
+    const next = applyCommand(this.current, command);
+    this.applied.push(command); // recorded only after acceptance
+    this.current = next;
+    for (const listener of this.listeners) listener(this.current);
   }
 }

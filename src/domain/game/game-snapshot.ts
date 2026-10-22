@@ -71,6 +71,20 @@ export interface Outcome {
 }
 
 /**
+ * US-F2.3 opening roll-off state: who still owes a deciding 2d6 roll this
+ * round and what has been recorded so far (NFR-3 — dice travel on the
+ * command, so this only mirrors what commands already carried).
+ */
+export interface RollOffState {
+  /** 1-based; round 1 = every seat rolls, later = the top-tied seats only. */
+  readonly round: number;
+  /** Seats allowed to roll this round (all seats in round 1, top ties after). */
+  readonly eligible: readonly PlayerId[];
+  /** Recorded (die, die) pairs per seat that already rolled this round. */
+  readonly rolls: Readonly<Partial<Record<PlayerId, readonly [number, number]>>>;
+}
+
+/**
  * FR-B3 building stock the system Bank holds during play (houses/hotels left);
  * US-F2.2 starts it at the full static stock (D5/D7: finite, engine-owned).
  */
@@ -101,4 +115,9 @@ export interface GameSnapshot {
   readonly mortgaged: Readonly<Partial<Record<SpaceId, true>>>;
   /** Last engine-authored movement, replayed identically on every peer (UI-11/D18). */
   readonly lastMovement: MovementEvent | null;
+  /**
+   * US-F2.3 opening roll-off while the first turn is undecided; `null` in the
+   * lobby and once a unique highest roller has taken the first turn.
+   */
+  readonly rollOff: RollOffState | null;
 }

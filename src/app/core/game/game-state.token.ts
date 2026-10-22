@@ -2,6 +2,7 @@ import { InjectionToken } from '@angular/core';
 import type { Signal } from '@angular/core';
 import { GameStateSource } from '../../../application/game-state-source';
 import { CommandSink } from '../../../application/command-sink';
+import type { DiceSource } from '../../../application/game/dice-source';
 import type { PlayerId } from '../../../domain/game/player';
 
 /**
@@ -26,3 +27,10 @@ export const COMMAND_SINK = new InjectionToken<CommandSink>('COMMAND_SINK');
  * provider must fail loudly rather than silently render another seat's view.
  */
 export const MY_PLAYER_ID = new InjectionToken<Signal<PlayerId | null>>('MY_PLAYER_ID');
+
+/**
+ * US-F2.3: die randomness as a port (NFR-3/ADR-0001 — commands carry their own
+ * randomness). The Infrastructure CryptoDiceSource supplies the Web Crypto
+ * faces; wired in the composition root only, adr-0002.
+ */
+export const DICE_SOURCE = new InjectionToken<DiceSource>('DICE_SOURCE');

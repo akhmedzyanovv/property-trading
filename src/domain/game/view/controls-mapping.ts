@@ -304,8 +304,45 @@ export function deriveControls(state: GameSnapshot, me: PlayerId): ControlsView 
     return awaitingRollControls(state, me, turn);
   }
 
-  // No turn yet: a started game awaits F2.3's opening roll-off; an empty
-  // roster is the pre-start lobby (US-F2.2).
+  // US-F2.3 row 0: the opening roll-off is live — before any turn exists.
+  // No any-time family here: nothing can be traded or built before the first
+  // turn begins.
+  const rollOff = state.rollOff;
+  if (rollOff !== null) {
+    const status =
+      rollOff.round === 1
+        ? 'Opening roll-off — roll two dice; the highest total takes the first turn.'
+        : `Tie-break round ${rollOff.round} — only the tied players roll again; the highest total takes the first turn.`;
+    const mine = rollOff.rolls[me];
+    if (mine !== undefined) {
+      // D16(4): already rolled — the control stays visible but disabled, with
+      // the reason naming exactly who is still owed a roll.
+      const waiting = rollOff.eligible
+        .filter((seat) => rollOff.rolls[seat] === undefined)
+        .map((seat) => nameOf(state, seat));
+      return {
+        controls: [
+          control('roll', 'Roll', `You rolled ${mine[0]} + ${mine[1]} — waiting for ${waiting.join(' and ')} to roll`),
+        ],
+        status,
+      };
+    }
+    if (rollOff.eligible.includes(me)) {
+      return {
+        controls: [control('roll', rollOff.round === 1 ? 'Roll for first turn' : 'Roll for tie-break')],
+        status,
+      };
+    }
+    // Tie round: untied seats sit out (AC-2) — visible-disabled with the rule.
+    return {
+      controls: [control('roll', 'Roll for tie-break', 'Only the tied players roll again')],
+      status,
+    };
+  }
+
+  // Engine-unreachable defensive render: a started snapshot always carries an
+  // active rollOff while the turn is undecided (US-F2.3), so this only covers
+  // hand-built snapshots; an empty roster is the pre-start lobby (US-F2.2).
   return {
     controls: [],
     status: state.players.length > 0

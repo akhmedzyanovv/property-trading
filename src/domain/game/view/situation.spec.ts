@@ -46,6 +46,7 @@ function snapshot(over: Partial<GameSnapshot> = {}): GameSnapshot {
     mortgaged: {},
     buildingStock: { houses: 32, hotels: 12 },
     lastMovement: null,
+    rollOff: null, // the situation seeds stand inside a decided first turn
     ...over,
   };
 }

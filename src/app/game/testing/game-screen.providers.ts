@@ -261,6 +261,52 @@ export function startedSnapshot(): GameSnapshot {
   return createInitialGameState(defaultRoster(2));
 }
 
+/**
+ * US-F2.3 helper: a started snapshot in mid-roll-off. Variants:
+ * - 'round-1-fresh' — the derived initial state (everyone rolls).
+ * - 'round-1-rolled' — the viewer (seat 0) already rolled her 3 + 4 pair.
+ * - 'tie-break' — round 2 after seats 0/1 tied at 4; both re-roll.
+ */
+export function rollOffSnapshot(
+  variant: 'round-1-fresh' | 'round-1-rolled' | 'tie-break',
+): GameSnapshot {
+  switch (variant) {
+    case 'round-1-fresh':
+      return startedSnapshot();
+    case 'round-1-rolled': {
+      const base = startedSnapshot();
+      const rollOff = base.rollOff as NonNullable<GameSnapshot['rollOff']>;
+      return {
+        ...base,
+        rollOff: { ...rollOff, rolls: { 0: [3, 4] } },
+        log: [
+          ...base.log,
+          {
+            id: 'rloff-r1-p0',
+            kind: 'roll' as const,
+            text: 'Player 1 rolled 3 + 4 = 7 (opening roll-off)',
+            players: [0],
+          },
+        ],
+      };
+    }
+    case 'tie-break': {
+      // Seats 0 and 1 tied at 4 in round 1 — only they re-roll.
+      const base = startedSnapshot();
+      return {
+        ...base,
+        rollOff: { round: 2, eligible: [0, 1], rolls: {} },
+        log: [
+          ...base.log,
+          { id: 'rloff-r1-p0', kind: 'roll' as const, text: 'Player 1 rolled 1 + 3 = 4 (opening roll-off)', players: [0] },
+          { id: 'rloff-r1-p1', kind: 'roll' as const, text: 'Player 2 rolled 2 + 2 = 4 (opening roll-off)', players: [1] },
+          { id: 'rloff-tie-r1', kind: 'roll' as const, text: 'Player 1 and Player 2 tied at the top with a 4 — they roll again.', players: [0, 1] },
+        ],
+      };
+    }
+  }
+}
+
 const ALL_KINDS: readonly SituationKind[] = [
   'auction',
   'buy-offer',

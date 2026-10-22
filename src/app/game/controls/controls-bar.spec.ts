@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Provider } from '@angular/core';
 import { SituationOverlayService } from '../../core/game/overlay/situation-overlay.service';
 import { ControlsBar } from './controls-bar';
-import { gameScreenProviders, SpyCommandSink } from '../testing/game-screen.providers';
+import { gameScreenProviders, rollOffSnapshot, SpyCommandSink } from '../testing/game-screen.providers';
 import { createFixtureSnapshot, type FixtureScenarioKey } from '../../../application/fixture/fixture-snapshot';
 import type { GameSnapshot } from '../../../domain/game/game-snapshot';
 
@@ -79,6 +79,32 @@ describe('ControlsBar (US-F13.3)', () => {
       (el) => el.textContent?.trim() ?? '',
     );
   }
+
+  it('row 0 (US-F2.3): roll-off active — exactly one enabled Roll button wired to the sink', () => {
+    source.publish(rollOffSnapshot('round-1-fresh'));
+    fixture.detectChanges();
+    expect(status()).toContain('Opening roll-off');
+    expect(labels()).toEqual(['Roll for first turn']); // no any-time family yet
+    button('Roll for first turn').click();
+    expect(sink.submitted).toEqual(['roll']);
+  });
+
+  it('row 0 (US-F2.3): I already rolled — Roll stays visible-disabled with my pair and the debt', () => {
+    source.publish(rollOffSnapshot('round-1-rolled'));
+    fixture.detectChanges();
+    expect(buttonIf('Roll')).toBeTruthy();
+    expect(button('Roll').disabled).toBe(true);
+    expect(reason('Roll')).toBe('You rolled 3 + 4 — waiting for Player 2 to roll');
+  });
+
+  it('row 0 (US-F2.3): tie-break — tied seat re-rolls; others see the tie-break status', () => {
+    source.publish(rollOffSnapshot('tie-break'));
+    fixture.detectChanges();
+    expect(status()).toContain('Tie-break round 2');
+    expect(labels()).toEqual(['Roll for tie-break']);
+    button('Roll for tie-break').click();
+    expect(sink.submitted).toEqual(['roll']);
+  });
 
   it("row 12: ambient — other player's roll, waiting status, no Roll, any-time present", () => {
     scenario('ambient');

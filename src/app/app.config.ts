@@ -10,7 +10,7 @@ import { GameSession } from '../application/game/game-session';
 import type { GameStart } from '../application/game/game-start';
 import { GAME_START } from './core/game/game-start.token';
 import { defaultRoster } from '../domain/game/start/roster';
-import { COMMAND_SINK, GAME_STATE_SOURCE, MY_PLAYER_ID } from './core/game/game-state.token';
+import { COMMAND_SINK, DICE_SOURCE, GAME_STATE_SOURCE, MY_PLAYER_ID } from './core/game/game-state.token';
 import { RoomSessionStore } from './core/room/room-session-store';
 import { AuctionStub } from './game/overlays/situation-stubs/auction-stub';
 import { BuyOfferStub } from './game/overlays/situation-stubs/buy-offer-stub';
@@ -22,6 +22,7 @@ import { SITUATION_OVERLAYS } from './core/game/overlay/situation-overlay.token'
 import { RoomSession } from '../application/room/room-session';
 import { TrysteroRoomTransport } from '../infrastructure/room/trystero-room.transport';
 import { BrowserRandomSource } from '../infrastructure/room/browser-random.source';
+import { CryptoDiceSource } from '../infrastructure/game/crypto-dice.source';
 import { BrowserInviteSharer } from '../infrastructure/room/browser-invite-sharer';
 import { INVITE_HANDOFF, ROOM_SESSION } from './core/room/room.token';
 
@@ -38,13 +39,16 @@ export const appConfig: ApplicationConfig = {
     // `topic` input.
     provideRouter(routes, withComponentInputBinding()),
     // US-F2.2: the engine store — the lobby snapshot before start, the
-    // derived deterministic state after `GAME_START.start()` (D24).
+    // derived deterministic state after `GAME_START.start()` (D24). The
+    // DiceSource port supplies the US-F2.3 roll-off faces.
     {
       provide: GAME_STATE_SOURCE,
-      useFactory: () => new GameSession(),
+      useFactory: () => new GameSession(inject(DICE_SOURCE)),
     },
-    // US-F13.3: command submission. Command intake/sequencing itself lands
-    // with US-F2.3/F3.1 (GameSession.submit throws an honest stub error).
+    // US-F2.3: the Web Crypto dice adapter (composition-root-only wiring).
+    { provide: DICE_SOURCE, useClass: CryptoDiceSource },
+    // US-F13.3/US-F2.3: command submission — 'roll' participates in the
+    // opening roll-off; later commands land with their own stories (F3.1/F4/…).
     { provide: COMMAND_SINK, useExisting: GAME_STATE_SOURCE },
     {
       // US-F2.2 (D24): start is a LOCAL derivation from this peer's own seat

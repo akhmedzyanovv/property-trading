@@ -1,7 +1,8 @@
 import { BUILDING_STOCK, START_CASH } from '../../board/board-data';
 import { MIN_PLAYERS, MAX_PLAYERS } from '../../room/seats';
 import type { LogEntry } from '../log-entry';
-import type { GameSnapshot } from '../game-snapshot';
+import type { GameSnapshot, RollOffState } from '../game-snapshot';
+import type { PlayerId } from '../player';
 import type { StartRosterEntry } from './roster';
 
 /**
@@ -39,6 +40,7 @@ export const LOBBY_STATE: GameSnapshot = {
   mortgaged: {},
   buildingStock: { ...BUILDING_STOCK },
   lastMovement: null,
+  rollOff: null, // the roll-off is a started-game state (US-F2.3)
 };
 
 /**
@@ -66,6 +68,12 @@ export function createInitialGameState(roster: readonly StartRosterEntry[]): Gam
   }));
   const positions: Partial<Record<number, 0>> = {};
   for (const player of players) positions[player.id] = 0; // every token on GO
+  // US-F2.3: round 1 of the opening roll-off — every seat is a roller.
+  const rollOff: RollOffState = {
+    round: 1,
+    eligible: players.map((p): PlayerId => p.id),
+    rolls: {},
+  };
   return {
     players,
     ownership: {}, // FR-A2: every Title Deed still with the Bank
@@ -78,6 +86,7 @@ export function createInitialGameState(roster: readonly StartRosterEntry[]): Gam
     mortgaged: {},
     buildingStock: { ...BUILDING_STOCK },
     lastMovement: null,
+    rollOff,
   };
 }
 

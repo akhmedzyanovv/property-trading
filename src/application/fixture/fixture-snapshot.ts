@@ -386,6 +386,9 @@ export function createFixtureSnapshot(scenario: FixtureScenarioKey = 'ambient', 
     // US-F2.2: the demo seed stands mid-game — the Bank stock reflects the
     // builds standing on the board (BUILDINGS_SEED uses 10 houses + 1 hotel).
     buildingStock: { ...BUILDING_STOCK_SEED },
+    // US-F2.3: the demo seed stands inside a decided first turn/situation flow
+    // — the opening roll-off is long gone.
+    rollOff: null,
   };
 }
 

@@ -30,6 +30,7 @@ const turnAwaiting = (player: number, doublesRollAgain = false) => ({
   player,
   phase: 'awaiting-roll' as const,
   doublesRollAgain,
+  doublesCount: doublesRollAgain ? 1 : 0, // F3.2: a granted extra roll implies one consecutive doubles roll
 });
 
 /** Minimal valid snapshot with the knobs that matter to the derivation. */
@@ -106,7 +107,7 @@ const CASES: readonly { readonly name: string; readonly state: GameSnapshot; rea
   // 'resolving' (row 5, UI-6/D9): auto-resolves, no dialog.
   {
     name: 'resolving — event auto-resolves',
-    state: snapshot({ turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false } }),
+    state: snapshot({ turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 } }),
     expected: null,
   },
   // 'jailed-turn' (rows 6/7, UI-7): my jailed turn re-offers the jail dialog.
@@ -131,7 +132,7 @@ const CASES: readonly { readonly name: string; readonly state: GameSnapshot; rea
   {
     name: 'jailed-fine — auto-resolving fine',
     state: snapshot({
-      turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false },
+      turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 },
       players: [{ ...ALICE, inJail: true }],
     }),
     expected: null,
@@ -169,7 +170,7 @@ const CASES: readonly { readonly name: string; readonly state: GameSnapshot; rea
   // 'turn-ended' (row 11, D16/5): automatic, no action.
   {
     name: 'turn-ended — dice passed on',
-    state: snapshot({ turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false } }),
+    state: snapshot({ turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false, doublesCount: 0 } }),
     expected: null,
   },
   // 'game-over' (row 13, FR-M4): the winner screen owns this state.

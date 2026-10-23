@@ -32,7 +32,7 @@ function snapshot(over: Partial<GameSnapshot> = {}): GameSnapshot {
   return {
     players: [ALICE, CHIARA, DARIO],
     ownership: {},
-    turn: { player: 0, phase: 'awaiting-roll', doublesRollAgain: false },
+    turn: { player: 0, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 },
     flow: null,
     outcome: null,
     log: [],
@@ -74,7 +74,7 @@ describe('US-F13.3 controls mapping', () => {
   });
 
   it('row 4 — doubles: rolls again with the Roll-again label (FR-D2)', () => {
-    const roll = controlOf(snapshot({ turn: { player: 0, phase: 'awaiting-roll', doublesRollAgain: true } }), 'roll');
+    const roll = controlOf(snapshot({ turn: { player: 0, phase: 'awaiting-roll', doublesRollAgain: true, doublesCount: 1 } }), 'roll');
     expect(roll?.label).toBe('Roll again');
     expect(roll?.disabled).toBe(false);
   });
@@ -158,7 +158,7 @@ describe('US-F13.3 controls mapping', () => {
   });
 
   it('row 5 — auto-resolving: no action controls; routine events show a status (D9)', () => {
-    const state = snapshot({ turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false } });
+    const state = snapshot({ turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 } });
     expect(controlOf(state, 'roll')).toBeUndefined();
     expect(controlOf(state, 'bid')).toBeUndefined();
     expect(derive(state).status).toBeTruthy();
@@ -186,7 +186,7 @@ describe('US-F13.3 controls mapping', () => {
   it('row 8 — third failed turn: no action; auto-fine status (FR-I4)', () => {
     const state = snapshot({
       players: [{ ...ALICE, inJail: true }, CHIARA, DARIO],
-      turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false },
+      turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 },
     });
     expect(controlOf(state, 'roll')).toBeUndefined();
     expect(controlOf(state, 'pay-jail')).toBeUndefined();
@@ -222,13 +222,13 @@ describe('US-F13.3 controls mapping', () => {
   });
 
   it('row 11 — turn ended automatically: no Roll, no End-turn button (FR-D5, D16/5)', () => {
-    const state = snapshot({ turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false } });
+    const state = snapshot({ turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false, doublesCount: 0 } });
     expect(controlOf(state, 'roll')).toBeUndefined();
     expect(derive(state).status).toContain('Turn ended');
   });
 
   it('row 12 — ambient others’ turn: waiting indicator + any-time active', () => {
-    const state = snapshot({ turn: { player: 2, phase: 'awaiting-roll', doublesRollAgain: false } });
+    const state = snapshot({ turn: { player: 2, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 } });
     expect(controlOf(state, 'roll')).toBeUndefined();
     expect(controlOf(state, 'trade')?.disabled).toBe(false);
     expect(derive(state).status).toContain('Waiting for');
@@ -317,19 +317,19 @@ describe('US-F13.3 controls mapping', () => {
   it('every disabled control carries a visible reason; every enabled one claim none (UI-14)', () => {
     const states: GameSnapshot[] = [
       snapshot(),
-      snapshot({ turn: { player: 0, phase: 'awaiting-roll', doublesRollAgain: true } }),
+      snapshot({ turn: { player: 0, phase: 'awaiting-roll', doublesRollAgain: true, doublesCount: 1 } }),
       snapshot({ flow: { kind: 'buy-decision', player: 0, space: 1 } }),
       snapshot({ flow: { kind: 'auction', slot: 0, passed: [], currentBid: 0, cause: 'decline' } }),
       snapshot({ flow: { kind: 'auction', slot: 2, passed: [0], currentBid: 10, cause: 'decline' } }),
-      snapshot({ turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false } }),
+      snapshot({ turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 } }),
       snapshot({ players: [{ ...ALICE, inJail: true, goojfCards: 1 }, CHIARA, DARIO] }),
       snapshot({
         players: [{ ...ALICE, inJail: true }, CHIARA, DARIO],
-        turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false },
+        turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 },
       }),
       snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2 } }),
       snapshot({ flow: { kind: 'trade-offer', from: 2, to: 0 } }),
-      snapshot({ turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false } }),
+      snapshot({ turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false, doublesCount: 0 } }),
       snapshot({ turn: null, outcome: { winner: 0 } }),
       // US-F2.3 roll-off rows: unrolled seat, rolled seat, tie-round untied seat.
       snapshot({ turn: null, rollOff: { round: 1, eligible: [0, 2, 3], rolls: {} } }),

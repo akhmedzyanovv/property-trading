@@ -115,7 +115,12 @@ export function applyRollOffRoll(state: GameSnapshot, command: RollCommand): Gam
   const winnerName = nameOf(state, winner);
   return {
     ...state,
-    turn: { player: winner, phase: 'awaiting-roll', doublesRollAgain: false },
+    turn: {
+      player: winner,
+      phase: 'awaiting-roll',
+      doublesRollAgain: false, // doubles in the roll-off confer nothing (F2.3/FR-D2 scope)
+      doublesCount: 0,
+    },
     rollOff: null, // decided: the strong turn starts (movement follows in F3.x)
     log: [
       ...state.log,

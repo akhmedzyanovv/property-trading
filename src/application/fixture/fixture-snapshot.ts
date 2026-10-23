@@ -221,6 +221,9 @@ function scenarioState(key: FixtureScenarioKey): {
     player,
     phase: 'awaiting-roll' as const,
     doublesRollAgain,
+    // F3.2: a granted extra roll implies exactly one consecutive doubles roll
+    // so far; every plain turn seed stays at 0.
+    doublesCount: doublesRollAgain ? 1 : 0,
   });
   /** The unowned Golem Brewhouse the demo buy/auction flows revolve around. */
   const unownedSpaceOne = { ownershipPatch: { 1: undefined } };
@@ -284,7 +287,7 @@ function scenarioState(key: FixtureScenarioKey): {
     case 'resolving':
       return {
         players,
-        turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false },
+        turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 },
         flow: null,
         outcome: null,
         log: [...BASE_LOG, { id: 'f-log-14', kind: 'card', players: [0], text: 'Alice draws a Community Chest card.' }],
@@ -310,7 +313,7 @@ function scenarioState(key: FixtureScenarioKey): {
     case 'jailed-fine':
       return {
         players: players.map((p) => (p.id === 0 ? { ...p, inJail: true } : p)),
-        turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false },
+        turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 },
         flow: null,
         outcome: null,
         log: [...BASE_LOG, { id: 'f-log-14', kind: 'jail', players: [0], text: 'Alice charged the £50 jail fine.' }],
@@ -349,7 +352,7 @@ function scenarioState(key: FixtureScenarioKey): {
     case 'turn-ended':
       return {
         players,
-        turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false },
+        turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false, doublesCount: 0 },
         flow: null,
         outcome: null,
         log: [...BASE_LOG, { id: 'f-log-14', kind: 'roll', players: [0], text: 'Alice ends her turn.' }],

@@ -4,6 +4,7 @@ import type { GameSnapshot } from '../game-snapshot';
 import type { PlayerId } from '../player';
 import type { RollCommand } from '../commands';
 import { dieFace } from '../roll-dice';
+import { concludeLanding } from './conclude-landing';
 
 /**
  * US-F3.1 — the turn roll reducer (FR-D1/FR-B3): the active player rolls 2d6
@@ -12,10 +13,11 @@ import { dieFace } from '../roll-dice';
  * command sequence derives the identical state, with no RNG/Date/timers
  * anywhere in the derive path.
  *
- * User-confirmed interim resolutions (2026-10-23):
- * - Doubles confer nothing until F3.2 → the turn always rotates to the next
- *   seat in order, `doublesRollAgain: false`. That rotation tail is the one
- *   point F3.2 (extra roll) and F3.5 (barrier timing) will rewrite.
+ * User-confirmed resolutions (2026-10-23):
+ * - Doubles grant another roll (US-F3.2/FR-D2): a doubles roll concludes via
+ *   `concludeLanding`'s doubles branch — the same seat stays `awaiting-roll`
+ *   with `doublesRollAgain: true`; the extra roll is only granted after the
+ *   landing space resolves (FR-D5, D9/D13 — see the plug-point doc there).
  * - GO crossing grants no salary and logs nothing about it (F3.4 scope).
  * - Two or more tokens may share a space — no displacement or merging (FR-D1).
  * - The log entry reads exactly `{name} rolled {a} + {b} = {total}.` mirroring
@@ -36,10 +38,12 @@ function nameOf(state: GameSnapshot, id: PlayerId): string {
 /**
  * Applies one turn-roll `command` to `state` immutably: moves the acting
  * player's token clockwise by the die sum, records the movement event and one
- * roll log entry, and rotates the turn to the next seat in order
- * (`awaiting-roll`) — no landing outcomes exist in F3.1 (buy/rent/auction,
- * barrier, salary are F4/F5/F3.4/F3.5 scope). `rollOff` stays `null`; every
- * other interface field spreads unchanged.
+ * roll log entry, then concludes the landing via `concludeLanding` — a doubles
+ * roll keeps the same player active (`awaiting-roll`, `doublesRollAgain`,
+ * `doublesCount` +1; US-F3.2/FR-D2), any other roll rotates to the next seat
+ * in order. No landing outcomes exist yet (buy/rent/auction/barrier/salary are
+ * F4/F5/F6/F3.4/F3.5 scope), so every landing auto-resolves trivially today.
+ * `rollOff` stays `null`; every other interface field spreads unchanged.
  *
  * @throws Error unless `state` is a started game awaiting the active seat's
  * roll, the command belongs to that seat with fresh integer 1–6 faces, and the
@@ -105,11 +109,15 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
     players: [playerId],
   };
 
-  return {
+  // Append movement + log first, then the landing tail (US-F3.2): no landing
+  // outcomes exist yet, so the landing auto-resolves trivially today —
+  // `concludeLanding` owns the doubles/rotation decision and is the
+  // F3.5/F4/F6/F11 plug point.
+  const stateAfterAppend: GameSnapshot = {
     ...state,
     positions: { ...state.positions, [playerId]: dest },
     lastMovement: movement,
     log: [...state.log, rollLog],
-    turn: { player: (turn.player + 1) % state.players.length, phase: 'awaiting-roll', doublesRollAgain: false },
   };
+  return concludeLanding(stateAfterAppend, dieA === dieB);
 }

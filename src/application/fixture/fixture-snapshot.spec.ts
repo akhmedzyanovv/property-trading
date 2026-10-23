@@ -94,11 +94,13 @@ describe('createFixtureSnapshot', () => {
         player: 2,
         phase: 'awaiting-roll',
         doublesRollAgain: false,
+        doublesCount: 0,
       });
       expect(createFixtureSnapshot('my-roll').turn).toEqual({
         player: 0,
         phase: 'awaiting-roll',
         doublesRollAgain: false,
+        doublesCount: 0,
       });
       expect(createFixtureSnapshot('doubles-again').turn?.doublesRollAgain).toBe(true);
     });

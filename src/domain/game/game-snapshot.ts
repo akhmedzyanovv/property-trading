@@ -39,6 +39,8 @@ export interface TurnInfo {
   readonly phase: TurnPhase;
   /** True when this player rolled doubles and rolls again (FR-D2). */
   readonly doublesRollAgain: boolean;
+  /** Consecutive-doubles counter (US-F3.2/F3.3 headroom): +1 on a doubles roll that grants the extra roll, reset to 0 whenever the turn rotates. */
+  readonly doublesCount: number;
 }
 
 /**

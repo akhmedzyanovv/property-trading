@@ -58,6 +58,7 @@ describe('US-F2.3 roll-off — AC-1 (highest total takes the first turn)', () =>
       player: count - 1,
       phase: 'awaiting-roll',
       doublesRollAgain: false, // doubles in the roll-off confer nothing (F2.3)
+      doublesCount: 0,
     });
   });
 
@@ -146,6 +147,7 @@ describe('US-F2.3 roll-off — AC-2 (only top ties re-roll)', () => {
       player: 0,
       phase: 'awaiting-roll',
       doublesRollAgain: false,
+      doublesCount: 0,
     });
   });
 });
@@ -213,7 +215,7 @@ describe('US-F2.3 roll-off — guards (honest throws)', () => {
     expect(decided.rollOff).toBeNull();
     expect(decided.turn?.player).toBe(1); // seat 1 rolled the unique top (7)
     const turned = applyCommand(decided, roll(1, 3, 2));
-    expect(turned.turn).toEqual({ player: 0, phase: 'awaiting-roll', doublesRollAgain: false });
+    expect(turned.turn).toEqual({ player: 0, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 });
     expect(turned.positions[1]).toBe(5); // moved 0 → 5 by the sum
     expect(turned.log.at(-1)).toMatchObject({ id: 'roll-5-p1', kind: 'roll' });
   });

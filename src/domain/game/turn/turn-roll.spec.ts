@@ -8,13 +8,14 @@ import type { GameSnapshot } from '../game-snapshot';
 import type { SpaceId } from '../../board/space';
 
 /**
- * US-F3.1 — turn-roll engine tests (plain Node, NFR-2). ACs:
+ * US-F3.1/F3.2 — turn-roll engine tests (plain Node, NFR-2). ACs:
  * - AC-1: a roll command carries both die results; replay derives the state
  *   without RNG (NFR-3/ADR-0001) — dice on the command, deterministic ids.
  * - AC-2: the active token advances clockwise by the 2d6 sum, wrapping past GO.
  * - AC-3: tokens share a space with no restriction — no displacement, no merge.
- * Plus the confirmed interim posture (doubles confer nothing, no GO salary),
- * honest guards and purity (frozen inputs untouched — D24 local derivation).
+ * Plus US-F3.2 (doubles grant another roll; other seats stay locked out),
+ * the F3.4 boundary (no GO salary), honest guards and purity (frozen inputs
+ * untouched — D24 local derivation).
  */
 
 /** A 2d6 turn-roll command for seat `id` with fixed faces (deterministic). */
@@ -72,7 +73,7 @@ describe('US-F3.1 turn roll — AC-1 (command carries dice; replay is RNG-free)'
     const script: readonly GameCommand[] = [
       ...rollOffFor(3),
       roll(0, 5, 2),
-      roll(1, 6, 6),
+      roll(1, 5, 4),
       roll(2, 1, 4),
     ];
     const first = replay(script);
@@ -82,14 +83,32 @@ describe('US-F3.1 turn roll — AC-1 (command carries dice; replay is RNG-free)'
     // Log ids are the auditable spine of the determinism claim.
     expect(second.log.map((entry) => entry.id)).toEqual(first.log.map((entry) => entry.id));
   });
+
+  it('a doubles script replays identically: deep-equals the independent derivation incl. ids (F3.2, NFR-3)', () => {
+    const script: readonly GameCommand[] = [
+      ...rollOffFor(3),
+      roll(0, 3, 3), // doubles — seat 0 keeps the turn and rolls again
+      roll(0, 2, 4),
+    ];
+    const first = replay(script);
+    const second = script.reduce(applyCommand, createInitialGameState(defaultRoster(3), TOPIC_A));
+    expect(second).toEqual(first);
+    expect(second.log.map((entry) => entry.id)).toEqual(first.log.map((entry) => entry.id));
+    // Deterministic ids keep deriving from the pre-append log length even when
+    // the same seat rolls twice in one turn-in-turn: the second roll appends a
+    // longer log, so its ids differ from the first's.
+    expect(second.log.at(-1)?.id).toBe('roll-7-p0'); // 6 setup + 2 rolls, seat 0 both times
+    expect(second.lastMovement?.id).toBe('mvt-roll-7-p0');
+    expect(new Set(second.log.map((entry) => entry.id)).size).toBe(second.log.length);
+  });
 });
 
 describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () => {
-  it('moves by the total: from GO, sums 2 and then 12 in successive turns (TC-2)', () => {
-    const script: readonly GameCommand[] = [...rollOffFor(3), roll(0, 1, 1)];
+  it('moves by the total: from GO, sums 3 and then 12 in successive turns (TC-2)', () => {
+    const script: readonly GameCommand[] = [...rollOffFor(3), roll(0, 1, 2)];
     const afterSeat0 = replay(script);
-    expect(afterSeat0.positions[0]).toBe(2 as SpaceId); // seat 0 moved 2 …
-    expect(afterSeat0.lastMovement).toMatchObject({ playerId: 0, path: [0, 1, 2], dice: [1, 1] });
+    expect(afterSeat0.positions[0]).toBe(3 as SpaceId); // seat 0 moved 3 …
+    expect(afterSeat0.lastMovement).toMatchObject({ playerId: 0, path: [0, 1, 2, 3], dice: [1, 2] });
     // …then seat 1 moves 12; path starts at `from`, ends at the destination,
     // length = total + 1, ascending board order.
     const final = replay([...script, roll(1, 6, 6)]);
@@ -102,26 +121,56 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
   });
 
   it('wraps past GO with no skipped or repeated space, and grants/logs no salary (TC-6, F3.4 boundary)', () => {
-    // Seat 0 takes every third turn: 12 + 12 + 12 lands it on space 36.
+    // Seat 0 takes every third turn: 11 + 11 + 11 lands it on space 33.
     const prep = replay([
       ...rollOffFor(3),
-      roll(0, 6, 6), // → 12
-      roll(1, 1, 1),
-      roll(2, 1, 1),
-      roll(0, 6, 6), // → 24
-      roll(1, 1, 1),
-      roll(2, 1, 1),
-      roll(0, 6, 6), // → 36
-      roll(1, 1, 1),
-      roll(2, 1, 1),
+      roll(0, 6, 5), // → 11 (non-doubles: the seat order walks on)
+      roll(1, 1, 2),
+      roll(2, 2, 3),
+      roll(0, 6, 5), // → 22
+      roll(1, 1, 2),
+      roll(2, 2, 3),
+      roll(0, 6, 5), // → 33
+      roll(1, 1, 2),
+      roll(2, 2, 3),
     ]);
-    expect(prep.positions[0]).toBe(36 as SpaceId);
-    const final = applyCommand(prep, roll(0, 3, 5)); // 36 + 8 → 4 past GO
-    expect(final.positions[0]).toBe(4 as SpaceId);
-    // No space skipped or repeated: 36…39, then 0…4.
-    expect(final.lastMovement?.path).toEqual([36, 37, 38, 39, 0, 1, 2, 3, 4]);
+    expect(prep.positions[0]).toBe(33 as SpaceId);
+    const final = applyCommand(prep, roll(0, 3, 5)); // 33 + 8 → 1 past GO
+    expect(final.positions[0]).toBe(1 as SpaceId);
+    // No space skipped or repeated: 33…39, then 0…1.
+    expect(final.lastMovement?.path).toEqual([33, 34, 35, 36, 37, 38, 39, 0, 1]);
     expect(final.lastMovement?.path.length).toBe(9); // total + 1
     // GO crossing grants nothing and logs nothing about it (F3.4 scope).
+    expect(final.log.some((entry) => entry.kind === 'salary')).toBe(false);
+    expect(final.players[0].cash).toBe(1500);
+  });
+
+  it('a doubles wrap past GO still moves by the sum and grants the extra roll — no salary (F3.2/F3.4 boundary)', () => {
+    // Walk seat 0 to 33 (3 × non-doubles 11), then a doubles 12 wraps past GO.
+    const prep = replay([
+      ...rollOffFor(3),
+      roll(0, 6, 5), // → 11
+      roll(1, 1, 2),
+      roll(2, 2, 3),
+      roll(0, 6, 5), // → 22
+      roll(1, 1, 2),
+      roll(2, 2, 3),
+      roll(0, 6, 5), // → 33
+      roll(1, 1, 2),
+      roll(2, 2, 3),
+    ]);
+    expect(prep.positions[0]).toBe(33 as SpaceId);
+    const final = applyCommand(prep, roll(0, 6, 6)); // 33 + 12 → 45 → 5, and doubles
+    expect(final.positions[0]).toBe(5 as SpaceId);
+    expect(final.lastMovement?.path).toEqual([33, 34, 35, 36, 37, 38, 39, 0, 1, 2, 3, 4, 5]);
+    // The doubles grant travels with the wrap: same seat awaits the extra roll.
+    expect(final.turn).toEqual({
+      player: 0,
+      phase: 'awaiting-roll',
+      doublesRollAgain: true,
+      doublesCount: 1,
+    });
+    // F3.4 boundary: crossing GO grants and logs no salary.
     expect(final.log.some((entry) => entry.kind === 'salary')).toBe(false);
     expect(final.players[0].cash).toBe(1500);
   });
@@ -155,21 +204,69 @@ describe('US-F3.1 turn roll — AC-3 (tokens share a space, no displacement/merg
   });
 });
 
-describe('US-F3.1 turn roll — interim resolutions (doubles confer nothing; rotation)', () => {
-  it('doubles [3,3] move 6, rotate normally, set doublesRollAgain: false (F3.2 boundary)', () => {
+describe('US-F3.2 turn roll — doubles grant another roll (FR-D2)', () => {
+  it('doubles [3,3] move 6 and leave the same player awaiting the extra roll (TC-F3.2.1 automated half)', () => {
     const final = replay([...rollOffFor(3), roll(0, 3, 3)]);
-    expect(final.turn).toEqual({ player: 1, phase: 'awaiting-roll', doublesRollAgain: false });
+    expect(final.turn).toEqual({
+      player: 0, // the same seat — the turn does NOT rotate on doubles
+      phase: 'awaiting-roll',
+      doublesRollAgain: true,
+      doublesCount: 1,
+    });
     expect(final.positions[0]).toBe(6 as SpaceId);
-    // Exactly one turn-roll log entry for the doubles roll — no extra roll.
+    // One roll log entry per roll — no separate doubles notification entry.
     expect(final.log.filter((entry) => entry.id === 'roll-6-p0')).toHaveLength(1);
   });
 
+  it('AC-2 sequence: doubles → doubles keeps seat 1 et al. inactive throughout', () => {
+    const final = replay([...rollOffFor(3), roll(0, 3, 3), roll(0, 2, 2)]);
+    expect(final.turn).toEqual({
+      player: 0,
+      phase: 'awaiting-roll',
+      doublesRollAgain: true,
+      doublesCount: 2, // consecutive doubles accumulate across the turn-in-turn
+    });
+    // Two turn-roll entries, both by seat 0 (the roll-off rolls carry 'rloff' ids).
+    expect(final.log.filter((entry) => entry.id.startsWith('roll-'))).toHaveLength(2);
+    expect(final.positions[0]).toBe(10 as SpaceId); // 3+3, then 2+2 → 6 + 4
+  });
+
+  it('a roll from another seat is rejected while doubles hold the turn (NFR-5/AC-2 guard)', () => {
+    const state = replay([...rollOffFor(3), roll(0, 3, 3)]);
+    expect(state.turn?.doublesRollAgain).toBe(true);
+    expect(() => applyCommand(state, roll(1, 1, 1))).toThrow(/Player 1's turn, not Player 2's/);
+    expect(() => applyTurnRoll(state, roll(2, 1, 1))).toThrow(/Player 1's turn, not Player 3's/);
+  });
+
+  it('the extra roll keeps one log entry per roll with the F3.1 wording intact', () => {
+    const final = replay([...rollOffFor(3), roll(0, 3, 3)]);
+    expect(final.log.at(-1)).toEqual({
+      id: 'roll-6-p0',
+      kind: 'roll',
+      text: 'Player 1 rolled 3 + 3 = 6.',
+      players: [0],
+    });
+    expect(final.log.filter((entry) => entry.kind === 'roll')).toHaveLength(4); // 3 roll-off + 1 turn roll
+  });
+});
+
+describe('US-F3.1 turn roll — rotation (non-doubles rounds end the turn)', () => {
   it('rotates round-robin: last seat wraps back to seat 0', () => {
     const after = replay(
-      [...rollOffFor(2), roll(0, 4, 4), roll(1, 2, 3)],
+      [...rollOffFor(2), roll(0, 4, 3), roll(1, 2, 3)],
       2,
     );
-    expect(after.turn).toEqual({ player: 0, phase: 'awaiting-roll', doublesRollAgain: false });
+    expect(after.turn).toEqual({ player: 0, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 });
+  });
+
+  it('a non-doubles roll after doubles rotates normally and resets the counter', () => {
+    const after = replay([...rollOffFor(3), roll(0, 3, 3), roll(0, 2, 5)]);
+    expect(after.turn).toEqual({
+      player: 1,
+      phase: 'awaiting-roll',
+      doublesRollAgain: false,
+      doublesCount: 0,
+    });
   });
 });
 
@@ -202,7 +299,7 @@ describe('US-F3.1 turn roll — guards (honest throws)', () => {
     const ended = replay([...rollOffFor(3)]);
     const fakePhase: GameSnapshot = {
       ...ended,
-      turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false },
+      turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false, doublesCount: 0 },
     };
     expect(() => applyCommand(fakePhase, roll(0, 1, 1))).toThrow(/arrives only while awaiting-roll/);
   });

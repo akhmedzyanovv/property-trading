@@ -5,8 +5,10 @@ import { defaultRoster } from '../../domain/game/start/roster';
 import { createInitialGameState } from '../../domain/game/start/initial-state';
 import type { GameSnapshot } from '../../domain/game/game-snapshot';
 import { applyCommand } from '../../domain/game/apply-command';
+import { deriveControls } from '../../domain/game/view/controls-mapping';
 import { START_CASH, BUILDING_STOCK, TITLE_DEEDS } from '../../domain/board/board-data';
 import { MAX_PLAYERS } from '../../domain/room/seats';
+import type { RollCommand } from '../../domain/game/commands';
 import type { SpaceId } from '../../domain/board/space';
 
 /**
@@ -291,3 +293,100 @@ function withoutSeeds(state: GameSnapshot): GameSnapshot {
     log: state.log.map((entry) => (entry.id === 'setup-2' ? { ...entry, text: '' } : entry)),
   };
 }
+
+/** A deterministic 2d6 roll command for seat `id` with fixed faces. */
+function roll(id: number, faceA: number, faceB: number): RollCommand {
+  return { kind: 'roll', playerId: id, dice: [faceA, faceB] };
+}
+
+/**
+ * Seeds a started session with an engine-derived read model. D24 interim: a
+ * session cannot submit another seat's roll-off roll locally — once F12.1
+ * transports roll commands, these commands arrive over the wire; here the
+ * handoff is a pure `applyCommand` replay rehydrated into the session's
+ * started/viewer/current internals so the doubles submit below can run for
+ * real against the port dice.
+ */
+function rehydrate(session: GameSession, snapshot: GameSnapshot, viewerId: number): void {
+  const internals = session as unknown as {
+    current: GameSnapshot;
+    started: boolean;
+    viewerId: number | null;
+  };
+  internals.current = snapshot;
+  internals.started = true;
+  internals.viewerId = viewerId;
+}
+
+describe('GameSession doubles (US-F3.2/FR-D2 — controls row 4 end-to-end)', () => {
+  let dice: FixedDiceSource;
+  let session: GameSession;
+
+  beforeEach(() => {
+    dice = new FixedDiceSource();
+    session = new GameSession(dice);
+  });
+
+  /** A decided round-1 roll-off where seat 0's 5 beats seat 1's 2 → seat 0's turn. */
+  function decidedTurnSeat0(): GameSnapshot {
+    return [roll(0, 3, 2), roll(1, 1, 1)].reduce(
+      applyCommand,
+      createInitialGameState(defaultRoster(2), TOPIC),
+    ); // this script always derives a decided awaiting-roll turn
+  }
+
+  it('after a doubles submit the viewer’s Roll control reads "Roll again" and a further submit applies the second roll (row 4 live)', () => {
+    rehydrate(session, decidedTurnSeat0(), 0);
+    dice.scripted.push([3, 3]); // doubles — the viewer rolls again
+    session.submit('roll');
+    const afterDoubles = session.snapshot();
+    expect(afterDoubles.turn).toEqual({
+      player: 0,
+      phase: 'awaiting-roll',
+      doublesRollAgain: true,
+      doublesCount: 1,
+    });
+    // Row 4: the Roll control is present, enabled and relabelled "Roll again".
+    const view = deriveControls(afterDoubles, 0);
+    const rollControl = view.controls.find((c) => c.id === 'roll');
+    expect(rollControl?.label).toBe('Roll again');
+    expect(rollControl?.disabled).toBe(false);
+    // Row 12 half: the other seat derives a waiting status instead of controls.
+    const other = deriveControls(afterDoubles, 1);
+    expect(other.controls.find((c) => c.id === 'roll')).toBeUndefined();
+    expect(other.status).toContain("Waiting for Player 1's roll");
+    // The ledger recorded the local doubles roll as its own command.
+    expect(session.commands()).toEqual([{ kind: 'roll', playerId: 0, dice: [3, 3] }]);
+
+    // A further local roll applies the SECOND roll (NFR-3: dice on the command).
+    dice.scripted.push([1, 2]);
+    session.submit('roll');
+    const afterSecond = session.snapshot();
+    expect(afterSecond.turn).toEqual({
+      player: 1,
+      phase: 'awaiting-roll',
+      doublesRollAgain: false,
+      doublesCount: 0,
+    });
+    expect(afterSecond.positions[0]).toBe(9 as SpaceId); // 6 on the doubles, then +3 — 3+3 then 1+2
+    expect(session.commands()).toHaveLength(2);
+    expect(session.commands()[1]).toEqual({ kind: 'roll', playerId: 0, dice: [1, 2] });
+  });
+
+  it('while doubles hold the turn, a non-active viewer’s submit throws and changes nothing (NFR-5 application half)', () => {
+    // Same decided state, but the viewer is the losing seat (1): the turn seat
+    // (0) rolled doubles and holds the extra-roll window.
+    const doublesHeld = [roll(0, 3, 2), roll(1, 1, 1), roll(0, 3, 3)].reduce(
+      applyCommand,
+      createInitialGameState(defaultRoster(2), TOPIC),
+    );
+    expect(doublesHeld.turn?.doublesRollAgain).toBe(true);
+    rehydrate(session, doublesHeld, 1);
+    dice.scripted.push([2, 4]);
+    const before = session.snapshot();
+    expect(() => session.submit('roll')).toThrow(/Player 1's turn, not Player 2's/);
+    // The rejection records nothing and mutates nothing.
+    expect(session.snapshot()).toEqual(before);
+    expect(session.commands()).toHaveLength(0);
+  });
+});

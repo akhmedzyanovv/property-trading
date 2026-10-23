@@ -253,12 +253,16 @@ export class SpyGameStart implements GameStart {
   }
 }
 
+/** Pinned valid topic mirroring the derivation pinned in deck-seed.spec.ts. */
+const TOPIC = '0123456789abcdef';
+
 /**
  * US-F2.2 helper: a fully valid started snapshot (default 2-seat roster, the
  * deterministic initial arrangement) for specs that need the started branch.
+ * US-F2.4: the room topic derives the recorded deck seeds in it.
  */
 export function startedSnapshot(): GameSnapshot {
-  return createInitialGameState(defaultRoster(2));
+  return createInitialGameState(defaultRoster(2), TOPIC);
 }
 
 /**

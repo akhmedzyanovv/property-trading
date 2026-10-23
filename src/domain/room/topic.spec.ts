@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { createTopicFromBytes, parseTopic, TOPIC_ALPHABET, TOPIC_LENGTH } from './topic';
+import {
+  InvalidTopicError,
+  createTopicFromBytes,
+  parseTopic,
+  topicValue,
+  TOPIC_ALPHABET,
+  TOPIC_LENGTH,
+} from './topic';
 
 const bytes = (...values: number[]): Uint8Array => new Uint8Array(values);
 
@@ -56,3 +63,49 @@ describe('parseTopic', () => {
     expect(parseTopic(' 0123456789abcde ')).toBeNull(); // whitespace
   });
 });
+
+describe('topicValue (US-F2.4 — the ADR-0005 deck-seed input)', () => {
+  it('is the exact inverse of createTopicFromBytes: round-trip over 80 bits', () => {
+    const byteVectors: readonly (readonly number[])[] = [
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // all-zero: the smallest 80-bit value
+      [0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef, 0x12, 0x34],
+      [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff], // max
+      [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01], // high bit boundaries
+      [0xde, 0xad, 0xbe, 0xef, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06],
+    ];
+    for (const vector of byteVectors) {
+      const topic = createTopicFromBytes(new Uint8Array(vector));
+      // Recompose the same 80-bit value byte-wise and require equality.
+      let expected = 0n;
+      for (const byte of vector) expected = (expected << 8n) | BigInt(byte);
+      expect(topicValue(topic), topic).toBe(expected);
+      expect(
+        createTopicFromBytesBytes(topicValue(topic)),
+        topic, // decode → encode stays lossless
+      ).toBe(topic);
+    }
+  });
+
+  it('rejects a digit outside the topic alphabet', () => {
+    expect(() => topicValue('0123456789abcdei')).toThrow(InvalidTopicError); // i excluded
+    expect(() => topicValue('0123456789ABCDEF')).toThrow(InvalidTopicError); // not lowercase
+  });
+
+  it.each(['', '0123456789abcde', '0123456789abcdefg', '0123456789abcdefgh-'])(
+    'rejects length ≠ 16: %p',
+    (bad) => {
+      expect(() => topicValue(bad)).toThrow(InvalidTopicError);
+    },
+  );
+});
+
+/** Re-encodes an 80-bit value through the createTopicFromBytes digit loop. */
+function createTopicFromBytesBytes(value: bigint): string {
+  let rest = value;
+  let digits = '';
+  for (let i = 0; i < TOPIC_LENGTH; i += 1) {
+    digits = TOPIC_ALPHABET[Number(rest % 32n)] + digits;
+    rest /= 32n;
+  }
+  return digits;
+}

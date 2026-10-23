@@ -20,7 +20,7 @@ import type { GameSnapshot } from './game-snapshot';
 let started: GameSnapshot;
 
 beforeEach(() => {
-  started = createInitialGameState(defaultRoster(3));
+  started = createInitialGameState(defaultRoster(3), '0123456789abcdef');
 });
 
 const GO_IDS = BOARD_SPACES.map((s) => s.id);

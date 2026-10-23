@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { buildShareText, type Invite } from '../../../domain/room/invite';
-import { parseTopic } from '../../../domain/room/topic';
+import { parseTopic, type Topic } from '../../../domain/room/topic';
 import { SELF_PEER_ID, type Admission } from '../../../application/room/room-session';
 import type { RoomStatus } from '../../../application/room/room-transport';
 import type { Seat } from '../../../domain/room/seats';
@@ -35,6 +35,13 @@ export class RoomSessionStore {
 
   /** Sticky admission verdict; `refused-full` drives the full-room banner. */
   readonly admission = signal<Admission>('admitted');
+
+  /**
+   * US-F2.4 (ADR-0005): the validated room topic of the currently open room —
+   * the input the game start folds into the deck seeds. Null while no room is
+   * open (and never set for a malformed URL topic).
+   */
+  readonly topic = signal<Topic | null>(null);
 
   /**
    * US-F2.2: the local peer's own seat from the ledger, or null while the
@@ -79,6 +86,7 @@ export class RoomSessionStore {
     this.status.set('idle');
     this.seats.set([]);
     this.admission.set('admitted');
+    this.topic.set(null);
     this.resetCopied();
     return this.session.create();
   }
@@ -95,12 +103,16 @@ export class RoomSessionStore {
     // room cannot leak into the new join.
     this.seats.set([]);
     this.admission.set('admitted');
+    this.topic.set(null); // renewed below only once the topic validates
     const topic = parseTopic(rawTopic);
     if (topic === null) {
       this.status.set('error');
       this.inviteUrl.set(null);
       return;
     }
+    // US-F2.4/ADR-0005: the topic is recorded the moment the URL validates —
+    // game start folds it into the deck seeds (see app.config GAME_START).
+    this.topic.set(topic);
     this.session.open(topic);
     this.inviteUrl.set(this.handoff.urlOf(topic));
   }
@@ -109,6 +121,7 @@ export class RoomSessionStore {
   leave(): void {
     this.session.leave();
     this.status.set('idle');
+    this.topic.set(null); // the room topic dies with the room
   }
 
   /** Hands the invite to the browser Share sheet with the fixed copy. */

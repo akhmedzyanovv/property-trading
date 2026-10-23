@@ -55,16 +55,26 @@ export const appConfig: ApplicationConfig = {
       // ledger — any seated player may press Start; the peer builds the D23
       // placeholder roster from its own ledger order and derives identically
       // (no cross-peer start protocol exists in F2.2; F12.1 owns that).
+      // US-F2.4 (ADR-0005): the start derivation also folds the validated
+      // room topic into the recorded deck seeds — without it nothing can
+      // start, so the closure refuses honestly when the room holds none.
       provide: GAME_START,
       useFactory: (): GameStart => {
         const session = inject(GAME_STATE_SOURCE) as GameSession;
         const room = inject(RoomSessionStore);
         return {
           start: () => {
+            const topic = room.topic(); // US-F2.4: the deck-seed source
+            if (topic === null) {
+              throw new Error(
+                'the game cannot start without the room topic (US-F2.4/ADR-0005)',
+              );
+            }
             const seats = room.seats();
             session.start(
               defaultRoster(seats.length),
               room.mySeat() ?? -1, // -1 intentionally fails the seat guard
+              topic,
             );
           },
         } satisfies GameStart;

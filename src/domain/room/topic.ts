@@ -2,6 +2,8 @@
  * US-F1.1 / adr-0001: the room topic is the URL-borne room identity —
  * URL = topic = room, with no registry. Topics are generated here from
  * injected random bytes and validated anywhere one enters from a URL.
+ * Per ADR-0005 (US-F2.4) the topic is also the deck-seed source: its
+ * 80-bit value folds deterministically into the two deck seeds.
  */
 
 /** A validated room topic: 16 characters from the room alphabet. */
@@ -32,6 +34,27 @@ export class InvalidTopicError extends Error {
 /** Validates a raw string (e.g. a URL segment) as a Topic; null if malformed. */
 export function parseTopic(value: string): Topic | null {
   return TOPIC_PATTERN.test(value) ? value : null;
+}
+
+/**
+ * Decodes a Topic back to its 80-bit value — the exact inverse of
+ * {@link createTopicFromBytes}: the base-32 digits map one-to-one onto the
+ * 10 random bytes, big-endian first byte leftmost (ADR-0005 deck-seed input).
+ * Pure and validated like every other topic entry point (NFR-2).
+ *
+ * @throws InvalidTopicError when `topic` is not `{@link TOPIC_LENGTH}` long
+ *   over {@link TOPIC_ALPHABET} (mirrors the parseTopic posture — a topic
+ *   that cannot be trusted refuses loudly rather than mutating games).
+ */
+export function topicValue(topic: Topic): bigint {
+  if (topic.length !== TOPIC_LENGTH) throw new InvalidTopicError(topic);
+  let value = 0n;
+  for (const char of topic) {
+    const digit = TOPIC_ALPHABET.indexOf(char);
+    if (digit === -1) throw new InvalidTopicError(topic);
+    value = (value * 32n) + BigInt(digit);
+  }
+  return value;
 }
 
 /**

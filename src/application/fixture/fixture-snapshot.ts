@@ -2,6 +2,7 @@ import type {
   ActiveFlow,
   BuildingLevel,
   BuildingStock,
+  DeckSeeds,
   GameSnapshot,
   MovementEvent,
 } from '../../domain/game/game-snapshot';
@@ -146,6 +147,16 @@ const LAST_MOVEMENT_SEED: MovementEvent = {
   playerId: 5,
   path: [36, 37, 38, 39, 0],
   dice: [5, 4],
+};
+
+/**
+ * US-F2.4 stand-in seeds for the demo snapshot (REPLACED-BY the engine read
+ * model): the demo seed stands mid-game, where the initial state's recorded
+ * deck seeds still hold — arbitrary fixed values, not a real room derivation.
+ */
+const FIXTURE_DECK_SEEDS: DeckSeeds = {
+  chance: 0x0123456789abcdefn,
+  chest: 0xfedcba9876543210n,
 };
 
 /**
@@ -373,6 +384,8 @@ export function createFixtureSnapshot(scenario: FixtureScenarioKey = 'ambient', 
     if (owner === undefined) delete ownership[Number(space) as SpaceId];
   }
   return {
+    // US-F2.4 stand-in seeds (REPLACED-BY the engine read model).
+    deckSeeds: { ...FIXTURE_DECK_SEEDS },
     players,
     ownership,
     turn: state.turn,

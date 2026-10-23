@@ -21,9 +21,12 @@ function roll(id: number, faceA: number, faceB: number): RollCommand {
   return { kind: 'roll', playerId: id, dice: [faceA, faceB] };
 }
 
+/** Pinned valid topic (US-F2.4 derivation input; see initial-state.spec.ts). */
+const TOPIC_A = '0123456789abcdef';
+
 /** Derives the fresh started state for `count` seats (round-1 roll-off). */
 function started(count: number): GameSnapshot {
-  return createInitialGameState(defaultRoster(count));
+  return createInitialGameState(defaultRoster(count), TOPIC_A);
 }
 
 /** Applies commands left-to-right; assumes all are valid for the sequence. */
@@ -231,7 +234,9 @@ describe('US-F2.3 roll-off — purity (NFR-2)', () => {
   });
 
   it('derives identical states from equal rosters (D24 local derivation)', () => {
-    expect(replay(SCRIPT)).toEqual(SCRIPT.reduce(applyCommand, createInitialGameState(defaultRoster(3))));
+    expect(replay(SCRIPT)).toEqual(
+      SCRIPT.reduce(applyCommand, createInitialGameState(defaultRoster(3), TOPIC_A)),
+    );
   });
 });
 

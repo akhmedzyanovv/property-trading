@@ -93,8 +93,22 @@ export interface BuildingStock {
   readonly hotels: number;
 }
 
+/**
+ * US-F2.4 (ADR-0005 item 2): the recorded 64-bit deck shuffle seeds, one for
+ * Chance and one for Community Chest — derived once from the room topic at
+ * game start and fixed for the whole game; deck order is a pure projection of
+ * each seed (never stored) and dice never derive from these values
+ * (ADR-0001).
+ */
+export interface DeckSeeds {
+  readonly chance: bigint;
+  readonly chest: bigint;
+}
+
 /** Read-only engine state pushed to the presentation layer (NFR-2). */
 export interface GameSnapshot {
+  /** US-F2.4 — 64-bit deck shuffle seeds, one per deck (ADR-0005). */
+  readonly deckSeeds: DeckSeeds | null;
   readonly players: readonly PlayerState[];
   /** Space id → owning player id for currently owned properties. */
   readonly ownership: Readonly<Partial<Record<SpaceId, PlayerId>>>;

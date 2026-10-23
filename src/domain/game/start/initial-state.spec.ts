@@ -7,6 +7,8 @@ import {
 import { defaultRoster } from './roster';
 import { BUILDING_STOCK, START_CASH } from '../../board/board-data';
 import { MIN_PLAYERS, MAX_PLAYERS, type Seat } from '../../room/seats';
+import { InvalidTopicError } from '../../room/topic';
+import { deriveDeckSeeds } from '../deck-seed';
 import type { StartRosterEntry } from './roster';
 import type { GameSnapshot } from '../game-snapshot';
 
@@ -14,6 +16,8 @@ import type { GameSnapshot } from '../game-snapshot';
  * US-F2.2 — deterministic initial arrangement (plain Node, NFR-2). ACs:
  * tokens on GO with £1,500; Bank holds all deeds + full 32/12 stock; turn
  * order = seat order; no turn/flow/outcome; setup log; purity.
+ * US-F2.4: the room topic folds into the recorded deckSeeds (AC-1) before
+ * the first turn, with its own setup log entry (D27).
  */
 
 /** Builds a roster mirroring a real seat ledger (seat numbers 0…n-1). */
@@ -36,8 +40,12 @@ function rawRoster(count: number): readonly StartRosterEntry[] {
   }));
 }
 
-function derive(count = 2): GameSnapshot {
-  return createInitialGameState(rosterFromSeats(count));
+/** Pinned valid topics (US-F2.4 derivation input). */
+const TOPIC_A = '0123456789abcdef';
+const TOPIC_B = 'abcdefghjkmnpqrs';
+
+function derive(count = 2, topic = TOPIC_A): GameSnapshot {
+  return createInitialGameState(rosterFromSeats(count), topic);
 }
 
 describe('createInitialGameState (US-F2.2)', () => {
@@ -94,28 +102,70 @@ describe('createInitialGameState (US-F2.2)', () => {
     expect(state.mortgaged).toEqual({});
   });
 
-  it('authors exactly one setup log entry tagging the fixed arrangement', () => {
+  it('authors two setup log entries: fixed arrangement, then deck seeds (US-F2.4)', () => {
     const state = derive(2);
-    expect(state.log).toHaveLength(1);
-    expect(state.log[0].kind).toBe('setup');
+    expect(state.log).toHaveLength(2);
     expect(state.log[0].id).toBe('setup-1');
     expect(state.log[0].text).toContain('£1,500');
     expect(state.log[0].blocking).toBeUndefined();
+    // US-F2.4/D27: the second entry records both seeds in the exact wording.
+    expect(state.log[1].id).toBe('setup-2');
+    expect(state.log[1].kind).toBe('setup');
+    expect(state.log[1].text).toMatch(
+      /^Deck seeds recorded: chance 0x[0-9a-f]{16}, chest 0x[0-9a-f]{16}$/,
+    );
+    expect(state.log[1].blocking).toBeUndefined();
+    expect(state.log.map((entry) => entry.id)).toEqual(['setup-1', 'setup-2']);
+  });
+});
+
+describe('createInitialGameState deck seeds (US-F2.4 / ADR-0005, AC-1)', () => {
+  it('records the topic-derived seeds before the first turn (turn still null)', () => {
+    const state = derive(2);
+    expect(state.turn).toBeNull();
+    expect(state.deckSeeds).toEqual(deriveDeckSeeds(TOPIC_A));
   });
 
+  it('derives identically from the same roster + topic — seeds included', () => {
+    expect(derive(3)).toEqual(derive(3));
+  });
+
+  it('different topics derive different deck seeds', () => {
+    const a = derive(3, TOPIC_A).deckSeeds;
+    const b = derive(3, TOPIC_B).deckSeeds;
+    expect(a).not.toEqual(b);
+  });
+
+  it('a malformed topic is rejected honestly (setup cannot start on a bad room)', () => {
+    expect(() => createInitialGameState(rosterFromSeats(2), '0123456789abcde')).toThrow(
+      InvalidTopicError,
+    );
+    expect(() => createInitialGameState(rosterFromSeats(2), '0123456789abcdei')).toThrow(
+      InvalidTopicError,
+    );
+  });
+
+  it('the lobby placeholder holds no seeds — they are fixed only at start', () => {
+    expect(LOBBY_STATE.deckSeeds).toBeNull();
+  });
+});
+
+describe('createInitialGameState guards + purity (US-F2.2)', () => {
   it.each([MIN_PLAYERS - 1, 0, 1])('rejects a start with %i players (FR-A1/C1, D25)', (count) => {
     expect(() => derive(count as number)).toThrow(/2–6 players/);
   });
 
   it.each([MAX_PLAYERS + 1, 8])('rejects a start with %i players (FR-A1)', (count) => {
-    expect(() => createInitialGameState(rawRoster(count as number))).toThrow(/2–6 players/);
+    expect(() => createInitialGameState(rawRoster(count as number), TOPIC_A)).toThrow(
+      /2–6 players/,
+    );
   });
 
   it('is pure: never mutates the roster input and returns fresh state', () => {
     const roster: StartRosterEntry[] = rosterFromSeats(3).map((e) => ({ ...e }));
     const frozen = [...roster];
-    const first = createInitialGameState(roster);
-    const second = createInitialGameState(roster);
+    const first = createInitialGameState(roster, TOPIC_A);
+    const second = createInitialGameState(roster, TOPIC_A);
     expect(roster).toEqual(frozen);
     expect(roster).toHaveLength(3);
     expect(first).not.toBe(second);
@@ -123,7 +173,6 @@ describe('createInitialGameState (US-F2.2)', () => {
     expect(first.players[0]).toEqual(second.players[0]);
   });
 });
-
 describe('isGameStarted (US-F2.2 seam)', () => {
   it('is false for the lobby placeholder (no players)', () => {
     expect(isGameStarted(LOBBY_STATE)).toBe(false);

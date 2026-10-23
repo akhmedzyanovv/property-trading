@@ -16,6 +16,10 @@ const snapshot: GameSnapshot = {
   mortgaged: {},
   buildingStock: { houses: 32, hotels: 12 },
   lastMovement: null,
+  // US-F2.4: started states carry the recorded seeds (fixed at start); the
+  // deed grid view never reads them — pinned to the derivation of topic
+  // "0123456789abcdef" (deck-seed.spec.ts).
+  deckSeeds: { chance: 0x5e82bb285714ece0n, chest: 0x110abc9f50f8ff0cn },
   rollOff: null, // the deed grid view stands inside a decided game
 };
 

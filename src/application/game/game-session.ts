@@ -5,6 +5,7 @@ import type { GameCommand, RollCommand } from '../../domain/game/commands';
 import { applyCommand } from '../../domain/game/apply-command';
 import { createInitialGameState, LOBBY_STATE } from '../../domain/game/start/initial-state';
 import type { StartRosterEntry } from '../../domain/game/start/roster';
+import type { Topic } from '../../domain/room/topic';
 import type { GameStateSource, Unsubscribe } from '../game-state-source';
 import type { CommandSink } from '../command-sink';
 import type { DiceSource } from './dice-source';
@@ -16,11 +17,14 @@ type SnapshotListener = (snapshot: GameSnapshot) => void;
  * engine snapshot in a private signal-free field (RoomSession pattern: no
  * Angular/RxJS) and pushes it to listeners:
  * - Before `start()`, `snapshot()` is LOBBY_STATE (the pre-game list view).
- * - `start(roster, viewerId)` derives the deterministic initial state
+ * - `start(roster, viewerId, topic)` derives the deterministic initial state
  *   (createInitialGameState: tokens/cash/seat-order/Bank) and pushes it
  *   synchronously to every listener. The roster is frozen into the state at
  *   start — D23 placeholder names stay what every peer sees until F12.1
  *   transports real names; any seated player may trigger start locally (D24).
+ *   US-F2.4 (ADR-0005): start also records the topic-derived `deckSeeds`
+ *   before the first turn — the deck order itself projects purely from the
+ *   seeds and is never stored.
  * - `submit('roll')` (US-F2.3) reads two faces from the injected DiceSource,
  *   builds a RollCommand carrying its own dice (NFR-3/ADR-0001), applies it
  *   through the pure engine dispatcher, records it in `commands()` and pushes.
@@ -56,14 +60,17 @@ export class GameSession implements GameStateSource, CommandSink {
 
   /**
    * Starts the game with `roster` (ordered by seat / room join order) for the
-   * viewer seat `viewerId`. Validates once, derives synchronously, pushes.
+   * viewer seat `viewerId`, folding the room `topic` into the recorded deck
+   * seeds (US-F2.4/ADR-0005). Validates once, derives synchronously, pushes.
    *
    * @throws Error already started, the roster is outside FR-A1's 2–6 range,
-   * or `viewerId` is not a roster seat (0 ≤ viewerId < players.length).
+   * the topic is malformed (InvalidTopicError via the seed derivation — a
+   * game cannot start on a room it cannot derive), or `viewerId` is not a
+   * roster seat (0 ≤ viewerId < players.length).
    */
-  start(roster: readonly StartRosterEntry[], viewerId: PlayerId): void {
+  start(roster: readonly StartRosterEntry[], viewerId: PlayerId, topic: Topic): void {
     if (this.started) throw new Error('the game has already started');
-    const initial = createInitialGameState(roster);
+    const initial = createInitialGameState(roster, topic);
     if (!Number.isInteger(viewerId) || viewerId < 0 || viewerId >= initial.players.length) {
       throw new Error(`viewer id ${viewerId} is not a started-game seat`);
     }

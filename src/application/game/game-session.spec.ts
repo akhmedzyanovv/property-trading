@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameSession } from './game-session';
 import type { DiceSource } from './dice-source';
 import { defaultRoster } from '../../domain/game/start/roster';
 import { createInitialGameState } from '../../domain/game/start/initial-state';
+import type { GameSnapshot } from '../../domain/game/game-snapshot';
 import { applyCommand } from '../../domain/game/apply-command';
 import { START_CASH, BUILDING_STOCK, TITLE_DEEDS } from '../../domain/board/board-data';
 import { MAX_PLAYERS } from '../../domain/room/seats';
@@ -14,6 +15,9 @@ import type { SpaceId } from '../../domain/board/space';
  * synchronously to every listener; double-start and bad viewer rejected;
  * `submit('roll')` rolls from the injected DiceSource through the pure engine
  * dispatcher and records the command (NFR-3); other controls throw honestly.
+ * US-F2.4 (ADR-0005): start folds the room topic into the recorded deckSeeds
+ * before the first turn — cross-peer identity, RNG-free replay, per-command
+ * dice.
  *
  * A session's own ledger can realistically hold one roll per seat (only the
  * viewer seat submits locally, D24); multi-seat command-script replay is
@@ -29,6 +33,9 @@ class FixedDiceSource implements DiceSource {
     return pair;
   }
 }
+
+/** Pinned valid topic every start folds into the deck seeds (US-F2.4). */
+const TOPIC = '0123456789abcdef';
 
 describe('GameSession (US-F2.2)', () => {
   let dice: FixedDiceSource;
@@ -51,7 +58,7 @@ describe('GameSession (US-F2.2)', () => {
     session.subscribe((snapshot) => {
       duringPush.push(`players=${snapshot.players.length}, cash=${snapshot.players[0]?.cash}`);
     });
-    session.start(defaultRoster(3), 1);
+    session.start(defaultRoster(3), 1, TOPIC);
     // The listener observed the derived started state inside start().
     expect(duringPush).toEqual([`players=3, cash=${START_CASH}`]);
     // And the post-start snapshot() is that same derived state.
@@ -67,40 +74,40 @@ describe('GameSession (US-F2.2)', () => {
     session.subscribe(() => {
       starts += 1;
     });
-    session.start(defaultRoster(2), 0);
+    session.start(defaultRoster(2), 0, TOPIC);
     expect(starts).toBe(1);
-    expect(() => session.start(defaultRoster(2), 1)).toThrow(/already started/);
+    expect(() => session.start(defaultRoster(2), 1, TOPIC)).toThrow(/already started/);
     expect(starts).toBe(1); // the failed start pushed nothing
   });
 
   it.each([-1, 2, 3, 0.5])('throws for a viewer id %p outside the roster', (viewerId) => {
-    expect(() => session.start(defaultRoster(2), viewerId)).toThrow(/not a started-game seat/);
+    expect(() => session.start(defaultRoster(2), viewerId, TOPIC)).toThrow(/not a started-game seat/);
   });
 
   it('validates the viewer against the derived roster size, not the lobby size', () => {
     // A 6-seat start accepts viewer 5; a 2-seat start rejects it.
-    session.start(defaultRoster(6), 5);
+    session.start(defaultRoster(6), 5, TOPIC);
     expect(session.snapshot().players).toHaveLength(6);
-    expect(() => new GameSession(dice).start(defaultRoster(2), 5)).toThrow(/not a started-game seat/);
+    expect(() => new GameSession(dice).start(defaultRoster(2), 5, TOPIC)).toThrow(/not a started-game seat/);
   });
 
   it('accepts every seat id inside the derived roster', () => {
-    session.start(defaultRoster(3), 2);
+    session.start(defaultRoster(3), 2, TOPIC);
     expect(session.snapshot().players).toHaveLength(3);
   });
 
   it('throws on a second start — the game starts once', () => {
-    session.start(defaultRoster(2), 0);
-    expect(() => session.start(defaultRoster(2), 0)).toThrow(/already started/);
+    session.start(defaultRoster(2), 0, TOPIC);
+    expect(() => session.start(defaultRoster(2), 0, TOPIC)).toThrow(/already started/);
   });
 
   it('propagates the FR-A1 roster guard from the domain derivation', () => {
-    expect(() => session.start(defaultRoster(1), 0)).toThrow(/2–6 players/);
+    expect(() => session.start(defaultRoster(1), 0, TOPIC)).toThrow(/2–6 players/);
     const oversized = Array.from({ length: MAX_PLAYERS + 1 }, () => ({
       name: 'Player',
       mark: { colour: 'red', glyph: 'A' },
     }));
-    expect(() => session.start(oversized, 0)).toThrow(/2–6 players/);
+    expect(() => session.start(oversized, 0, TOPIC)).toThrow(/2–6 players/);
   });
 
   it('does not start (and pushes nothing) when a validation fails first', () => {
@@ -108,10 +115,15 @@ describe('GameSession (US-F2.2)', () => {
     session.subscribe(() => {
       pushes += 1;
     });
-    expect(() => session.start(defaultRoster(1), 0)).toThrow();
+    expect(() => session.start(defaultRoster(1), 0, TOPIC)).toThrow();
+    // US-F2.4: a malformed topic is rejected honestly via the seed derivation
+    // too — a game cannot start on a room it cannot derive seeds for.
+    expect(() => session.start(defaultRoster(2), 0, '0123456789abcdei')).toThrow(
+      /not a valid room topic/,
+    );
     expect(pushes).toBe(0);
     // A valid start is still available afterwards.
-    session.start(defaultRoster(2), 0);
+    session.start(defaultRoster(2), 0, TOPIC);
     expect(pushes).toBe(1);
   });
 
@@ -119,7 +131,7 @@ describe('GameSession (US-F2.2)', () => {
     const seen: number[] = [];
     const unsub = session.subscribe((snapshot) => seen.push(snapshot.players.length));
     unsub();
-    session.start(defaultRoster(2), 0);
+    session.start(defaultRoster(2), 0, TOPIC);
     expect(seen).toEqual([]);
   });
 });
@@ -138,14 +150,14 @@ describe('GameSession submit (US-F2.3)', () => {
   });
 
   it('throws for controls other than roll (their stories have not landed)', () => {
-    session.start(defaultRoster(3), 0);
+    session.start(defaultRoster(3), 0, TOPIC);
     expect(() => session.submit('buy')).toThrow(/not implemented yet/);
     expect(() => session.submit('trade')).toThrow(/not implemented yet/);
   });
 
   it('applies the viewer seat roll with the port dice; records the command; pushes (AC-3)', () => {
     dice.scripted.push([2, 5]);
-    session.start(defaultRoster(3), 1);
+    session.start(defaultRoster(3), 1, TOPIC);
     const pushes: (readonly string[])[] = [];
     session.subscribe((snapshot) => pushes.push(snapshot.log.map((entry) => entry.id)));
     const before = session.snapshot();
@@ -164,7 +176,7 @@ describe('GameSession submit (US-F2.3)', () => {
 
   it('a rejected submission throws and records nothing / mutates nothing', () => {
     dice.scripted.push([3, 3], [1, 2]);
-    session.start(defaultRoster(3), 0);
+    session.start(defaultRoster(3), 0, TOPIC);
     session.submit('roll'); // seat 0 rolled…
     const afterFirst = session.snapshot();
     // …so a second command from the same seat is rejected by the engine.
@@ -176,12 +188,12 @@ describe('GameSession submit (US-F2.3)', () => {
 
   it('replaying commands() through the pure engine reproduces the session state (AC-3)', () => {
     dice.scripted.push([1, 3]);
-    session.start(defaultRoster(3), 2); // the viewer is seat 2
+    session.start(defaultRoster(3), 2, TOPIC); // the viewer is seat 2
     session.submit('roll'); // [1, 3]
     // Replay from the deterministic start over the recorded ledger (NFR-3)…
     const replay = session
       .commands()
-      .reduce(applyCommand, createInitialGameState(defaultRoster(3)));
+      .reduce(applyCommand, createInitialGameState(defaultRoster(3), TOPIC));
     // …derives the exact snapshot the session pushed — every peer replays
     // the same selection.
     expect(replay).toEqual(session.snapshot());
@@ -190,3 +202,91 @@ describe('GameSession submit (US-F2.3)', () => {
     );
   });
 });
+
+describe('GameSession deck seeds (US-F2.4 / ADR-0005)', () => {
+  /** Message-differentiating valid topic; also pinned in deck-seed.spec.ts. */
+  const TOPIC_B = 'abcdefghjkmnpqrs';
+
+  let diceA: FixedDiceSource;
+  let sessionA: GameSession;
+  let diceB: FixedDiceSource;
+  let sessionB: GameSession;
+
+  beforeEach(() => {
+    diceA = new FixedDiceSource();
+    sessionA = new GameSession(diceA);
+    diceB = new FixedDiceSource();
+    sessionB = new GameSession(diceB);
+  });
+
+  it('two fresh sessions on the same roster + topic derive identical snapshots including deckSeeds (AC-3 engine half)', () => {
+    // Separate dice sources: ONLY the roster and topic match across peers.
+    sessionA.start(defaultRoster(3), 0, TOPIC);
+    sessionB.start(defaultRoster(3), 0, TOPIC);
+    expect(sessionB.snapshot()).toEqual(sessionA.snapshot());
+    // The seeds ride in that equality — every peer holds the same 128 bits.
+    expect(sessionB.snapshot().deckSeeds).toEqual(sessionA.snapshot().deckSeeds);
+    expect(sessionA.snapshot().deckSeeds).not.toBeNull();
+  });
+
+  it('different topics record different seeds but divert nothing else (AC-1/AC-2 determinism)', () => {
+    sessionA.start(defaultRoster(3), 0, TOPIC);
+    sessionB.start(defaultRoster(3), 0, TOPIC_B);
+    const seedsA = sessionA.snapshot().deckSeeds;
+    const seedsB = sessionB.snapshot().deckSeeds;
+    expect(seedsA).not.toBeNull();
+    expect(seedsA).not.toEqual(seedsB);
+    // Everything except the seeds (and the log line that renders them) is
+    // identical between the two rooms — dice diversion is NOT under test here
+    // (that is the adjacent rollPair-spy test's AC-4 job).
+    expect(withoutSeeds(sessionA.snapshot())).toEqual(withoutSeeds(sessionB.snapshot()));
+  });
+
+  it('replays the ledger with no runtime RNG and no dice consult (AC-2/NFR-3)', () => {
+    diceA.scripted.push([2, 5]);
+    sessionA.start(defaultRoster(3), 2, TOPIC); // the viewer is seat 2
+    sessionA.submit('roll'); // [2, 5]
+    // Session B derives its own identical initial state without ever touching
+    // its DiceSource (the derivation consults only roster + topic), so its
+    // dice source is made hostile: any seed-fed roll would explode here.
+    const hostileB = new GameSession({
+      rollPair: () => {
+        throw new Error('replay/derivation must never consult a dice source');
+      },
+    });
+    hostileB.start(defaultRoster(3), 2, TOPIC);
+    // Same-ledger replay on B's derivation reaches A's snapshot. The reduce
+    // is pure: it consults neither a DiceSource nor a GameSession.
+    const replay = sessionA.commands().reduce(applyCommand, hostileB.snapshot());
+    expect(replay).toEqual(sessionA.snapshot());
+  });
+
+  it('the same scripted pair rolls off identically under different topics; dice come only from the port (AC-4)', () => {
+    diceA.scripted.push([3, 4]);
+    diceB.scripted.push([3, 4]);
+    // Spy: every submit must consume exactly one rollPair() — the acting
+    // player's own dice (ADR-0001), never a deck-seed-derived face.
+    const rollA = vi.spyOn(diceA, 'rollPair');
+    const rollB = vi.spyOn(diceB, 'rollPair');
+    sessionA.start(defaultRoster(3), 0, TOPIC);
+    sessionB.start(defaultRoster(3), 0, TOPIC_B);
+    sessionA.submit('roll');
+    sessionB.submit('roll');
+    // Identical dice consumption and outcome across the two seeded rooms…
+    expect(rollA).toHaveBeenCalledTimes(1);
+    expect(rollB).toHaveBeenCalledTimes(1);
+    expect(sessionA.snapshot().rollOff).toEqual(sessionB.snapshot().rollOff);
+    expect(sessionA.commands()).toEqual(sessionB.commands());
+    // …even though the deck seeds — and nothing else — differ between them.
+    expect(sessionA.snapshot().deckSeeds).not.toEqual(sessionB.snapshot().deckSeeds);
+  });
+});
+
+/** Normalizes seed-dependent state: equal seeds + equal setup-2 log text. */
+function withoutSeeds(state: GameSnapshot): GameSnapshot {
+  return {
+    ...state,
+    deckSeeds: { chance: 0n, chest: 0n },
+    log: state.log.map((entry) => (entry.id === 'setup-2' ? { ...entry, text: '' } : entry)),
+  };
+}

@@ -210,6 +210,13 @@ your own assets — the UI and the sequencer agree.
 - *Forward note (2026-10-21):* the string channel changes under US-F15.1 but
   the states, controls and availability above stay normative
   ([[adr-0004-i18n-strategy]]).
+- *AC-2 example wording (clarified 2026-10-23, user-confirmed during
+  [[us-f03.1-roll-and-move]] TC review):* AC-2's "Waiting for Anna's roll" is
+  the row-12 **waiting-indicator status** text, not a disabled Roll control —
+  in row 12 the non-active player gets **no Roll control** (as shipped, see
+  the controls-bar row-12 contract). Disabled-with-reason applies to a
+  control applicable to but blocked for *its own owner* (e.g. a roll-off
+  seat's already-rolled Roll, D16(4)), never to another player's roll.
 - *Clarification (2026-10-21, delivery scope — mapped against deterministic
   fixture scenarios; the real networked engine F1–F12 has not landed):*
   - Sequencer-rejection (AC-1) and any-time command ownership (AC-9) are

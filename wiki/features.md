@@ -160,7 +160,7 @@ a valid implementation order — use the waves below. No renumbering.
 | F2.3 | F2.2 | rolls in a started game; Done 2026-10-22 |
 | F2.4 | F2.2 | seeds live in the initial state; Done 2026-10-23 |
 | F3.1 | F2.3, F2.2 | turn order + started game |
-| F3.2 | F3.1 | doubles extend the roll |
+| F3.2 | F3.1 | doubles extend the roll; Done 2026-10-23 |
 | F3.3 | F3.2 | doubles counter |
 | F3.4 | F3.1 | crossing GO is a movement outcome |
 | F3.5 | F3.2/F3.4 | sequencer turn-barrier gate; its blockers come from successors (F4.1, F6.1, F11.1) — no hard forward dep |
@@ -215,7 +215,7 @@ a valid implementation order — use the waves below. No renumbering.
 | Wave | Theme | Stories | Status |
 |---|---|---|---|
 | 0 | Done already | [[f00-app-init]] (all) · [[f13-game-screen]] US-F13.1–F13.4 | ✅ Done |
-| 1 | Core loop + mesh backbone | [[f01-create-share-room]] F1.1, F1.2 · [[f02-setup-first-turn]] F2.1–F2.4 (done 2026-10-23) · [[f03-turn-movement]] F3.1 (done 2026-10-23), F3.2–F3.4 · [[f12-connection-robustness]] F12.1, F12.2 | Ready |
+| 1 | Core loop + mesh backbone | [[f01-create-share-room]] F1.1, F1.2 · [[f02-setup-first-turn]] F2.1–F2.4 (done 2026-10-23) · [[f03-turn-movement]] F3.1 (done 2026-10-23), F3.2 (done 2026-10-23), F3.3–F3.4 · [[f12-connection-robustness]] F12.1, F12.2 | Ready |
 | 2 | Landing economy | [[f15-localization]] F15.1 · [[f04-buying-auctions]] F4.1–F4.2 · [[f05-rent]] F5.1–F5.3 · [[f06-cards]] F6.1, F6.2, F6.4, F6.5 · [[f07-taxes-free-parking-jail]] F7.2, F7.3 · [[f08-building-selling]] F8.1, F8.2, F8.4, F8.6 · [[f03-turn-movement]] F3.5 · [[f01-create-share-room]] F1.3, F1.4 · [[f14-design-typography]] F14.1 | Ready |
 | 3 | Asset transactions | [[f10-mortgages]] F10.1, F10.2 · [[f09-trading]] F9.1 · [[f05-rent]] F5.4 · [[f11-debt-bankruptcy-win]] F11.1 · then [[f14-design-typography]] F14.2, F14.3 | Ready |
 | 4 | Completing dependent flows | [[f05-rent]] F5.5 · [[f06-cards]] F6.3 · [[f07-taxes-free-parking-jail]] F7.1, F7.4, F7.5 · [[f09-trading]] F9.2, F9.3 ⇄ F10.3 pair · [[f08-building-selling]] F8.3 · [[f10-mortgages]] F10.4 · [[f11-debt-bankruptcy-win]] F11.2 | Ready |
@@ -336,3 +336,11 @@ are recorded in [[decisions]] (D8–D11 and D13–D14 for the OQs, D15 for A1 �
   unrunnable, so the verdict covers the flow as shipped (the engine/UI
   suites were reviewer-verified green the same day). No open questions
   added.
+- **F3.2 manual-check close-out (2026-10-23, ba classification):** the user
+  ran the runnable single-tab halves of TC-F3.2.1 (doubles → token moves +
+  "Roll again" label + no doubles log line; Roll again → same player rolls
+  again, no rotation) and reported no defect → US-F3.2 `Manual check:
+  passed`. The D24/deferred-coverage note stands on the record: steps 2–3/5
+  and the two-tab live halves formally await F4.1/F5/F12.1; those halves
+  were covered by reviewer-verified automated tests (green 2026-10-23).
+  No open questions added.

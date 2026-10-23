@@ -39,9 +39,13 @@ engine state. **Log wording** follows the
 `{name} rolled {a} + {b} = {total}.` entry (both dice plus the total; the
 destination stays board-visible; the F13 fixture text `rolled {n} and moved
 to {space}` is static fixture data, not engine output — user-confirmed
-2026-10-23). **Interim doubles:** until [[us-f03.2-doubles-extra-roll]] lands,
-doubles grant nothing — the token moves by the sum and the turn rotates
-normally (no extra roll, no doubles counter; user-confirmed 2026-10-23).
+2026-10-23). **Interim doubles (superseded 2026-10-23 — implemented by
+[[us-f03.2-doubles-extra-roll]], reviewed 2026-10-23):** ~~until
+[[us-f03.2-doubles-extra-roll]] lands, doubles grant nothing — the token
+moves by the sum and the turn rotates normally (no extra roll, no doubles
+counter; user-confirmed 2026-10-23).~~ Doubles now grant the same player an
+extra roll once the landing resolves (FR-D2; D9/D13 split in the
+`conclude-landing` tail — see [[us-f03.2-doubles-extra-roll]]).
 
 **Acceptance criteria:**
 - [x] A roll command contains the two die results; replay derives state
@@ -108,10 +112,12 @@ flow once F12.1 lands; no suite rerun is needed for it (reviewer ran
   [[us-f02.3-first-player-roll-off]] engine precedent; destination is not
   named (board-visible instead). US-F15 ([[f15-localization]]) rechannels
   rendered log texts later either way.
-- *Interim doubles (user-confirmed 2026-10-23):* until
+- *Interim doubles:* **superseded — implemented by
+  [[us-f03.2-doubles-extra-roll]] (reviewed 2026-10-23).** ~~*Interim
+  doubles (user-confirmed 2026-10-23):* until
   [[us-f03.2-doubles-extra-roll]] lands, doubles confer nothing — movement
   happens and the turn rotates normally (no extra roll, no doubles counter);
-  FR-D2 stays F3.2 scope.
+  FR-D2 stays F3.2 scope.~~
 - *Interim coverage (D24, user-confirmed 2026-10-23):* see the limitation
   note above — cross-peer half of AC-1 proven at engine level; the two-tab
   steps become fully runnable once F12.1 transports roll commands.

@@ -220,4 +220,25 @@ describe('BoardSurface', () => {
   it('still lists deeds for every purchasable space (sanity, FR-B2)', () => {
     expect(Object.keys(TITLE_DEEDS)).toHaveLength(28);
   });
+
+  describe('dice read-out (US-F3.1, TC step 2)', () => {
+    it('shows both faces and their total for a published movement', () => {
+      const fixture = TestBed.createComponent(BoardSurface);
+      fixture.componentRef.setInput('centreDice', [3, 5] as const);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('[data-test="die-1"]')?.textContent?.trim()).toBe('3');
+      expect(el.querySelector('[data-test="die-2"]')?.textContent?.trim()).toBe('5');
+      const total = el.querySelector<HTMLElement>('[data-test="dice-total"]');
+      expect(total).toBeTruthy();
+      expect(total?.textContent?.trim()).toBe('8');
+    });
+
+    it('hides the read-out (and the total) when no movement dice exist', () => {
+      const el: HTMLElement = render().nativeElement;
+      expect(el.querySelector('[data-test="dice-total"]')).toBeNull();
+      expect(el.querySelector('[data-test="die-1"]')).toBeNull();
+      expect(el.querySelector('.centre-well__hint')?.textContent).toContain('Property Trading');
+    });
+  });
 });

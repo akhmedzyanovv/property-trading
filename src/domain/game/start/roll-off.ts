@@ -3,6 +3,7 @@ import type { PlayerId } from '../player';
 import type { GameSnapshot, RollOffState } from '../game-snapshot';
 import type { LogEntry } from '../log-entry';
 import type { RollCommand } from '../commands';
+import { dieFace } from '../roll-dice';
 
 /**
  * US-F2.3 — the opening roll-off reducer (FR-C2): every seated player rolls 2d6;
@@ -12,19 +13,13 @@ import type { RollCommand } from '../commands';
  * `doublesRollAgain: false` (movement/turn game play is F3.x scope).
  *
  * Pure and deterministic (NFR-2/NFR-3): the dice arrive on the command, state is
- * never mutated and no RNG/Date/timers are touched. Relative to F12 (D26): a
- * stalled roll-off is an accepted v1 limitation — no recovery, re-prompt or seat
- * release is built; a nothing-happens re-roll is simply state-impossible (the
- * eligibility guards throw honestly).
+ * never mutated and no RNG/Date/timers are touched. Die-face validation is the
+ * shared roll-dice validator (used by every roll command family — F2.3 and
+ * F3.1 alike). Relative to F12 (D26): a stalled roll-off is an accepted v1
+ * limitation — no recovery, re-prompt or seat release is built; a
+ * nothing-happens re-roll is simply state-impossible (the eligibility guards
+ * throw honestly).
  */
-
-/** Validates both die faces; throws honestly on anything outside 1–6. */
-function die(value: number, face: 'first' | 'second'): number {
-  if (!Number.isInteger(value) || value < 1 || value > 6) {
-    throw new Error(`invalid ${face} die face ${value}: a die shows an integer 1–6`);
-  }
-  return value;
-}
 
 /** Name of a seat for honest guard messages (fallback mirrors the view helper). */
 function nameOf(state: GameSnapshot, id: PlayerId): string {
@@ -50,13 +45,13 @@ export function applyRollOffRoll(state: GameSnapshot, command: RollCommand): Gam
   }
   if (!rollOff) {
     throw new Error(
-      'no roll-off is active — a roll was neither the opening roll-off nor a tie re-roll (the commanded roll lands with US-F3.1)',
+      'no roll-off is active — this reducer only accepts opening/tie roll-off rolls (an F3.1 turn roll is routed to the turn-roll reducer instead)',
     );
   }
   if (rollOff.round < 1 || rollOff.eligible.length < MIN_PLAYERS || rollOff.eligible.length > MAX_PLAYERS) {
     throw new Error(`corrupt roll-off round ${rollOff.round}: ${rollOff.eligible.length} eligible seats`);
   }
-  const [dieA, dieB] = [die(command.dice[0], 'first'), die(command.dice[1], 'second')];
+  const [dieA, dieB] = [dieFace(command.dice[0], 'first'), dieFace(command.dice[1], 'second')];
   const playerId = command.playerId;
   if (!rollOff.eligible.includes(playerId)) {
     throw new Error(

@@ -208,10 +208,14 @@ describe('US-F2.3 roll-off — guards (honest throws)', () => {
     expect(() => applyCommand(once, roll(1, 3, 3))).toThrow(/already rolled this round/);
   });
 
-  it('rejects a roll once the roll-off is decided — that roll is US-F3.1 work', () => {
+  it('a roll after the roll-off is decided is the F3.1 turn roll (dispatch routes to it)', () => {
     const decided = replay([roll(0, 1, 2), roll(1, 3, 4)], 2);
     expect(decided.rollOff).toBeNull();
-    expect(() => applyCommand(decided, roll(0, 1, 1))).toThrow(/US-F3\.1/);
+    expect(decided.turn?.player).toBe(1); // seat 1 rolled the unique top (7)
+    const turned = applyCommand(decided, roll(1, 3, 2));
+    expect(turned.turn).toEqual({ player: 0, phase: 'awaiting-roll', doublesRollAgain: false });
+    expect(turned.positions[1]).toBe(5); // moved 0 → 5 by the sum
+    expect(turned.log.at(-1)).toMatchObject({ id: 'roll-5-p1', kind: 'roll' });
   });
 
   it('rejects unknown command kinds', () => {

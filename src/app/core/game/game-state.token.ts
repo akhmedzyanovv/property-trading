@@ -13,9 +13,9 @@ export const GAME_STATE_SOURCE = new InjectionToken<GameStateSource>('GAME_STATE
 
 /**
  * Application port: command submission from the controls bar (US-F13.3,
- * UI-14/NFR-5). The GameSession store holds engine snapshots; command intake
- * itself lands with US-F2.3/F3.1 (its submit stub throws until then);
- * wired in the composition root only, adr-0002.
+ * UI-14/NFR-5). The GameSession store holds engine snapshots and takes
+ * 'roll' commands (US-F2.3 roll-off, US-F3.1 turn rolls); wired in the
+ * composition root only, adr-0002.
  */
 export const COMMAND_SINK = new InjectionToken<CommandSink>('COMMAND_SINK');
 

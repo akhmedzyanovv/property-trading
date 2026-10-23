@@ -76,6 +76,7 @@
       @if (centreDice(); as dice) {
         <span class="die" data-test="die-1">{{ dice[0] }}</span>
         <span class="die" data-test="die-2">{{ dice[1] }}</span>
+        <span class="dice__total" data-test="dice-total">{{ diceTotal() }}</span>
       } @else {
         <span class="centre-well__hint">Property Trading</span>
       }

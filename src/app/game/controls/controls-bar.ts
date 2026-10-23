@@ -11,7 +11,8 @@ import { ControlId } from '../../../domain/game/view/controls-mapping';
  * reject is ever pressed, unavailable-but-applicable controls render disabled
  * with their reason, state-impossible ones are absent. Press behaviour:
  * overlay-flow controls open their situation dialog, others submit through
- * the CommandSink port (the engine store's submit stub refuses until F2.3/F3.1).
+ * the CommandSink port ('roll' lands with the engine store — F2.3/F3.1;
+ * other control ids still refuse honestly until their stories land).
  */
 @Component({
   selector: 'app-controls-bar',

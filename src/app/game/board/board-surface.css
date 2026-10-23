@@ -197,3 +197,10 @@
   letter-spacing: 0.08em;
   color: var(--color-faint);
 }
+
+/* The 2d6 total beside the two faces (TC step 2). */
+.dice__total {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--color-ink);
+}

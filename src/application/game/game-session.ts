@@ -25,14 +25,15 @@ type SnapshotListener = (snapshot: GameSnapshot) => void;
  *   US-F2.4 (ADR-0005): start also records the topic-derived `deckSeeds`
  *   before the first turn — the deck order itself projects purely from the
  *   seeds and is never stored.
- * - `submit('roll')` (US-F2.3) reads two faces from the injected DiceSource,
- *   builds a RollCommand carrying its own dice (NFR-3/ADR-0001), applies it
- *   through the pure engine dispatcher, records it in `commands()` and pushes.
- *   The command list is the NFR-3 ledger: replaying it on any peer with
- *   `applyCommand` derives the identical state and first player. Rejected
- *   commands throw — nothing is silently dropped, and nothing is recorded for
- *   a command that did not apply. Other control ids stay honest throws until
- *   their stories land (F3.1/F4/…).
+ * - `submit('roll')` (US-F2.3 roll-off, US-F3.1 turn rolls) reads two faces
+ *   from the injected DiceSource, builds a RollCommand carrying its own dice
+ *   (NFR-3/ADR-0001), applies it through the pure engine dispatcher, records
+ *   it in `commands()` and pushes. The command list is the NFR-3 ledger:
+ *   replaying it on any peer with `applyCommand` derives the identical state —
+ *   roll-off decisions and turn movement alike. Rejected commands throw —
+ *   nothing is silently dropped, and nothing is recorded for a command that
+ *   did not apply. Other control ids stay honest throws until their stories
+ *   land (F4/…).
  */
 export class GameSession implements GameStateSource, CommandSink {
   private current: GameSnapshot = LOBBY_STATE;
@@ -81,21 +82,23 @@ export class GameSession implements GameStateSource, CommandSink {
   }
 
   /**
-   * US-F2.3: 'roll' participates the viewer seat in the opening roll-off.
-   * Dice come from the port; the engine validates ownership/eligibility and
+   * US-F2.3/US-F3.1: 'roll' is the viewer seat's dice — the opening roll-off
+   * roll while the roll-off is open, the F3.1 turn roll once it is decided
+   * (the domain dispatcher picks the reducer from the snapshot). Dice come
+   * from the port; the engine validates turn ownership and eligibility and
    * pushes the derived snapshot synchronously.
    *
-   * @throws Error before start, for any control other than 'roll', when no
-   * roll-off is active (that roll is US-F3.1 turn game play), and for every
-   * engine guard (bad dice impossible via the port, ineligible/duplicate
-   * roller per applyRollOffRoll).
+   * @throws Error before start, for any control other than 'roll', and for
+   * every engine guard (bad dice impossible via the port; roll-off:
+   * ineligible/duplicate roller per applyRollOffRoll; turn roll: wrong seat,
+   * wrong phase, jailed/bankrupt actor per applyTurnRoll).
    */
   submit(controlId: ControlId): void {
     if (!this.started) {
       throw new Error(`command "${controlId}" cannot be submitted before the game starts`);
     }
     if (controlId !== 'roll') {
-      throw new Error(`command "${controlId}" is not implemented yet — it lands with its own story (F3.1/F4/…)`);
+      throw new Error(`command "${controlId}" is not implemented yet — it lands with its own story (F4/…)`);
     }
     const dice = this.diceSource.rollPair();
     const me = this.viewerId; // assigned at start(); null-guarded for strict honesty

@@ -47,8 +47,9 @@ export const appConfig: ApplicationConfig = {
     },
     // US-F2.3: the Web Crypto dice adapter (composition-root-only wiring).
     { provide: DICE_SOURCE, useClass: CryptoDiceSource },
-    // US-F13.3/US-F2.3: command submission — 'roll' participates in the
-    // opening roll-off; later commands land with their own stories (F3.1/F4/…).
+    // US-F13.3/US-F2.3/F3.1: command submission — 'roll' serves the opening
+    // roll-off and the F3.1 turn rolls; later commands land with their own
+    // stories (F4/…).
     { provide: COMMAND_SINK, useExisting: GAME_STATE_SOURCE },
     {
       // US-F2.2 (D24): start is a LOCAL derivation from this peer's own seat

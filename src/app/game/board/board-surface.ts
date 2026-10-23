@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { BOARD_SPACES } from '../../../domain/board/board-data';
 import { SpaceId, type BoardSpace } from '../../../domain/board/space';
 import type { BuildingLevel } from '../../../domain/game/game-snapshot';
@@ -35,6 +35,12 @@ export class BoardSurface {
 
   /** Dice read-out for the centre well (UI-11); null → calm placeholder. */
   readonly centreDice = input<readonly [number, number] | null>(null);
+
+  /** The 2d6 total next to the faces (TC step 2); null when no dice are shown. */
+  readonly diceTotal = computed(() => {
+    const dice = this.centreDice();
+    return dice ? dice[0] + dice[1] : null;
+  });
 
   readonly spaceTapped = output<SpaceId>();
 

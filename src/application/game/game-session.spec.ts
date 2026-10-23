@@ -19,9 +19,10 @@ import type { SpaceId } from '../../domain/board/space';
  * before the first turn — cross-peer identity, RNG-free replay, per-command
  * dice.
  *
- * A session's own ledger can realistically hold one roll per seat (only the
- * viewer seat submits locally, D24); multi-seat command-script replay is
- * proven engine-side in start/roll-off.spec.ts.
+ * A session's own ledger can realistically hold one roll-off roll per seat
+ * plus the viewer's turn rolls (D24: only the viewer seat submits locally);
+ * multi-seat command-script replay is proven engine-side in
+ * start/roll-off.spec.ts and turn/turn-roll.spec.ts.
  */
 
 /** Scripted dice: pairs are consumed FIFO, so each test controls every face. */

@@ -15,7 +15,7 @@ export interface RollCommand {
 
 /**
  * The full engine command family. Dispatch is state-based (`applyCommand`
- * inspects the snapshot, not the kind): the same 'roll' family reused by the
- * F3.1 turn rolls stays valid as the game grows.
+ * inspects the snapshot, not the kind): the same 'roll' family already serves
+ * the F2.3 roll-off and the F3.1 turn rolls, and stays valid as the game grows.
  */
 export type GameCommand = RollCommand;

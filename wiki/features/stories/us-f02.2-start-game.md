@@ -2,13 +2,40 @@
 
 **Feature:** [[f02-setup-first-turn]] · **Traces:** FR-A1, FR-A2, FR-C1, FR-C4, [[decisions]] D1, D23–D25, [[adr-0001-network-architecture]]
 **Depends on:** [[us-f02.1-board-domain-data]] · [[us-f01.2-join-room]] — deed/data model; seat order = join order
-**Status:** Done (reviewed 2026-10-21; verdict ACCEPT, all 6 AC pass — the start-local-derivation AC verified by inspection) · **Manual check:** pending
+**Status:** Done (reviewed 2026-10-21; verdict ACCEPT, all 6 AC pass — the
+start-local-derivation AC verified by inspection) · **Manual check:**
+failed 2026-10-23 (TC-F2.2.1 step 1 — duplicate "Player 1" seat labels
+across tabs; D23/AC-3 — the cross-tab seat-number agreement is re-scoped
+to [[us-f12.1-state-hash-self-heal]]; story stays Done, no reopen)
 
 *Known interim limitation (reviewer note, 2026-10-21):* a Start press is
 local per D24 — other peers' tabs remain in the waiting lobby until
 [[us-f12.1-state-hash-self-heal]]'s message surface delivers the
 cross-peer start handshake; a manual two-tab demo shows divergent screens
 until then.
+
+*Defect opened & re-scoped (2026-10-23):* the first manual two-tab check
+failed TC-F2.2.1 step 1 — tab B's roster listed both members labelled
+"Player 1" (join-order placeholders violated; D23/AC-3). Classification
+(ba): **not re-opened against F2.2's local-derivation design** —
+cross-peer seat-number agreement is not derivable from the information a
+peer holds today: `onPeerJoin` events are connection-establishment events
+whose order is per-device, and the transport exposes neither a self peer
+id nor any join-order fact (`room-session.ts`, `SELF_PEER_ID`
+"REPLACED-BY F12.1"; US-F1.2's resolution already parks cross-peer
+agreement on join order with F12.1). So AC-3's cross-tab reading and
+TC-F2.2.1 step 1 are **re-scoped to [[us-f12.1-state-hash-self-heal]]**,
+whose message surface (already assigned D23's cross-peer name carriage)
+must carry the seat/order agreement; a non-message "fix" would either
+invent a pre-message-surface protocol (excluded by D24's posture) or
+abandon FR-C4's join-order rule. *Interim behaviour until then:* each tab
+numbers seats in its own discovery order and may self-number first, so
+placeholder labels can disagree across tabs — and two tabs' derived
+initial states then differ in the seat↔player mapping (a real D24
+divergence this story's hash-based successor will flag, reinforcing the
+F12.1 dependency). The step-8 observation — Start on tab A not opening
+tab B's board — behaved as the documented interim (D24) and is not a
+defect; nothing reopened for it.
 
 **As a** player in a joined room
 **I want** the game to start with a fixed, deterministic arrangement
@@ -41,7 +68,11 @@ required to start; at 1 seat the Start control shows disabled-with-reason
   player holds the Banker role.
 - [x] Turn order is clockwise and equals the order players joined the room,
   shown in a visible player list; the roster shows the auto seat
-  placeholders "Player 1"…"Player N" (FR-C4, D23).
+  placeholders "Player 1"…"Player N" (FR-C4, D23). *(2026-10-23: the
+  cross-tab reading — every tab numbering all members identically — is
+  re-scoped to [[us-f12.1-state-hash-self-heal]] with the message surface;
+  the single-tab roster rendering keeps this AC. See the re-scope note
+  above.)*
 - [x] v1 ships the standard game only; no variant selection UI exists.
 - [x] Any seated player can press Start; with fewer than 2 seated players
   the Start control renders disabled with the reason "Waiting for at least
@@ -79,7 +110,11 @@ after it.
 **Expected:** starting is deterministic and identical per peer, every player
 begins on GO with £1,500, order equals join order, and no human Banker exists.
 **Proves:** AC-1, AC-2, AC-3, AC-4, AC-5, AC-6; FR-A1, FR-A2, FR-C4, D23–D25.
-**Status:** pending
+**Status:** failed 2026-10-23 — step 1 failed (duplicate "Player 1" seat
+labels on tab B; cross-tab seat-number agreement re-scoped to
+[[us-f12.1-state-hash-self-heal]]); step 8 behaved as the documented
+interim (D24, pass-by-posture); steps 2–7 not observed in this run and
+stay pending
 
 ### TC-F2.2.2 — A single seated player cannot start; the reason is shown
 **Kind:** manual · **Needs:** `npm start`; one tab (plus a second tab for the

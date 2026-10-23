@@ -34,6 +34,8 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-21 | Game start: any seated player may press Start; start is a local derivation from the peer's own seat ledger — no pre-message-surface start protocol; cross-peer handshake/roster broadcast is F12.1 work | [[us-f02.2-start-game]], [[adr-0001-network-architecture]] (D24) |
 | 2026-10-21 | Start gate: ≥2 seated players required; Start renders disabled-with-reason "Waiting for at least 2 players" at 1 seat | [[us-f02.2-start-game]] (D25) |
 | 2026-10-21 | Roll-off stall posture: v1 accepts a stalled opening roll-off (an offline/JIP seat never rolls → first turn blocks) until the F12 connection wave; no re-prompt/seat-release recovery built now | [[us-f02.3-first-player-roll-off]], [[us-f12.1-state-hash-self-heal]], [[business-requirements]] NFR-4/M4 (D26) |
+| 2026-10-22 | Deck seed visibility & restart: raw hex seed values stay player-visible in the plain-text `setup` log line (structured ids at F15) — confirmed by user Q&A; same-room restart deck-identity consequence accepted for the record, no v1 action (a future restart flow seeds fresh seeds via the then-existing message surface) | [[us-f02.4-seeded-decks]], [[adr-0005-deck-seed-provenance]] (D27) |
+| 2026-10-22 | Deck shuffle seed provenance: seeds derive deterministically from the room topic (splitmix64 expansion of the 80-bit topic value; two independent 64-bit seeds for Chance / Community Chest), recorded in the initial state; deck order is a pure Fisher–Yates projection, never stored; no runtime RNG in replay; dice stay per-command | [[adr-0005-deck-seed-provenance]] |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -275,6 +277,24 @@ referenced from [[business-requirements]].
   consistent with the already-accepted posture that a game ends when all tabs
   close ([[business-requirements]] NFR-4, M4). Traces:
   [[us-f02.3-first-player-roll-off]], [[us-f12.1-state-hash-self-heal]].
+- **D27 — Deck seed visibility & restart posture (user decision
+  2026-10-22).** Resolutions of the two requirement questions the architect
+  raised during US-F2.4 design (seed provenance itself is the architect's
+  decision, recorded as [[adr-0005-deck-seed-provenance]]): (1) the `setup`
+  log entry in the initial state keeps the **raw hex seed values
+  player-visible** in plain text — `Deck seeds recorded: chance <hex>,
+  chest <hex>` — per the existing SETUP_LOG precedent; it is the only
+  transport-free way for a manual tester to compare seeds across two tabs
+  (TC-F2.4.1 step 1), and the migration to structured catalog-rendered log
+  ids stays F15/US-F15.1 work (D20, [[adr-0004-i18n-strategy]]). (2) The
+  **same-room restart consequence is accepted for the record with no v1
+  action**: because seeds derive purely from the topic, a hypothetical future
+  "restart a game in the same room" flow would replay the identical deck
+  order; v1 has no restart
+  (game ends when all tabs close, NFR-4/M4), and a future restart feature
+  must generate/exchange fresh seeds through the then-existing message
+  surface. Traces:
+  [[us-f02.4-seeded-decks]], [[business-requirements]] FR-C3, NFR-3.
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

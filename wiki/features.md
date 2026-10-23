@@ -3,14 +3,15 @@
 Feature index for v1. Each feature page below is an overview with a story
 table; **one file per story** lives in `wiki/features/stories/`
 (`us-fNN.M-<slug>.md`), authored from [[business-requirements]] (FR/UI/NFR),
-[[decisions]] D1–D26, [[adr-0001-network-architecture]] and
+[[decisions]] D1–D27, [[adr-0001-network-architecture]] and
 [[adr-0004-i18n-strategy]]. Every story file carries its own acceptance
 criteria and testing use cases (`TC-FN.M.K`).
 
 **Status legend:** feature is `Ready` when all its stories are `Ready`;
-`Draft` when any story is `Blocked on OQ-…` (see [[business-requirements]] §10)
-or on an unconfirmed assumption. Story `Status` / `Manual check` values are
-recorded per story file and summarised in each feature page's story table.
+`Done` when all its stories are `Done`; `Draft` when any story is `Blocked on
+OQ-…` (see [[business-requirements]] §10) or on an unconfirmed assumption.
+Story `Status` / `Manual check` values are recorded per story file and
+summarised in each feature page's story table.
 
 **Ordering convention:** **F0 precedes all other features.** It is the
 enabling/infrastructure feature (app init & project scaffold) and maps to no
@@ -23,7 +24,7 @@ any point after F0 (see "Story dependencies" below).
 |---|---|---|---|---|---|
 | F0 | App initialization & project scaffold | Enabling feature: Angular workspace, Clean Architecture layer homes, verified build/test commands — no FR/UI/NFR traces | [[adr-0001-network-architecture]], NFR-2, NFR-7, D4 | Ready | [[f00-app-init]] |
 | F1 | Create & share room | Create room, share link, join live game, resume, connection-retry, IP posture | FR-A3, FR-C1, NFR-1, NFR-4, NFR-6, NFR-7 | Ready | [[f01-create-share-room]] |
-| F2 | Game setup & first turn | Room → game transition: board/data, £1,500, seat order, first player, seeded decks, system Bank | FR-A1, FR-A2, FR-B1–B3, FR-C1–C4, NFR-3, D5, D19, D20, D23–D25 | Ready | [[f02-setup-first-turn]] |
+| F2 | Game setup & first turn | Room → game transition: board/data, £1,500, seat order, first player, seeded decks, system Bank | FR-A1, FR-A2, FR-B1–B3, FR-C1–C4, NFR-3, D5, D19, D20, D23–D25 | Done | [[f02-setup-first-turn]] |
 | F3 | Turn & movement | Roll/move loop, doubles, third-doubles jailing, GO salary, turn-end barrier | FR-D1–D5, NFR-3, NFR-5, D6 | Ready | [[f03-turn-movement]] |
 | F4 | Buying & auctions | Buy offer at deed price; mandatory immediate auction on decline | FR-E1, FR-E2, UI-1 | Ready | [[f04-buying-auctions]] |
 | F5 | Rent | Site/utilities/stations rent computation and automatic non-blocking collection | FR-F1–F6, UI-6, D8, D9 | Ready | [[f05-rent]] |
@@ -63,7 +64,7 @@ NFR-9 ([[adr-0004-i18n-strategy]]); its F15.2 ru-UI bullet is v2 scope
 | FR-C1 | F1 US-F1.2, F2 US-F2.2 |
 | FR-C2 | F2 US-F2.3 |
 | FR-C3 | F2 US-F2.4 |
-| FR-C4 | F2 US-F2.2 |
+| FR-C4 | F2 US-F2.2 · F12 US-F12.1 (cross-peer seat-number agreement, 2026-10-23 re-scope) |
 | FR-D1–D5 | F3 US-F3.1–F3.5 |
 | FR-E1, E2 | F4 US-F4.1, US-F4.2 |
 | FR-F1, F2 | F5 US-F5.1 |
@@ -157,7 +158,7 @@ a valid implementation order — use the waves below. No renumbering.
 | F2.1 | F0.2 ✅ | layer homes for static data; Done 2026-10-21 |
 | F2.2 | F2.1, F1.2 | deed/data model; seat order = join order; Done 2026-10-21 |
 | F2.3 | F2.2 | rolls in a started game; Done 2026-10-22 |
-| F2.4 | F2.2 | seeds live in the initial state |
+| F2.4 | F2.2 | seeds live in the initial state; Done 2026-10-23 |
 | F3.1 | F2.3, F2.2 | turn order + started game |
 | F3.2 | F3.1 | doubles extend the roll |
 | F3.3 | F3.2 | doubles counter |
@@ -200,7 +201,7 @@ a valid implementation order — use the waves below. No renumbering.
 | F11.4 | F11.2, F10.3, F8.4 | lift/keep-mortgaged choices; stock accounting |
 | F11.5 | F11.3/F11.4, F1.1 | last-standing; close room |
 | F11.6 | F11.2/F11.3, F12.2 | elimination; sequencer rotation |
-| F12.1 | F1.1/F1.2, F2.4 | mesh traffic + deterministic log |
+| F12.1 | F1.1/F1.2, F2.4 | mesh traffic + deterministic log; cross-peer seat-number agreement (2026-10-23 re-scope) |
 | F12.2 | F12.1, F1.2 | seq numbering on a full-log mesh |
 | F13.1–F13.4 | — | Done 2026-10-20/21 |
 | F13.5 | F10.1, F10.2, F8.2 | mortgage actions + whitelist pattern |
@@ -214,7 +215,7 @@ a valid implementation order — use the waves below. No renumbering.
 | Wave | Theme | Stories | Status |
 |---|---|---|---|
 | 0 | Done already | [[f00-app-init]] (all) · [[f13-game-screen]] US-F13.1–F13.4 | ✅ Done |
-| 1 | Core loop + mesh backbone | [[f01-create-share-room]] F1.1, F1.2 · [[f02-setup-first-turn]] F2.1–F2.4 · [[f03-turn-movement]] F3.1–F3.4 · [[f12-connection-robustness]] F12.1, F12.2 | Ready |
+| 1 | Core loop + mesh backbone | [[f01-create-share-room]] F1.1, F1.2 · [[f02-setup-first-turn]] F2.1–F2.4 (done 2026-10-23) · [[f03-turn-movement]] F3.1–F3.4 · [[f12-connection-robustness]] F12.1, F12.2 | Ready |
 | 2 | Landing economy | [[f15-localization]] F15.1 · [[f04-buying-auctions]] F4.1–F4.2 · [[f05-rent]] F5.1–F5.3 · [[f06-cards]] F6.1, F6.2, F6.4, F6.5 · [[f07-taxes-free-parking-jail]] F7.2, F7.3 · [[f08-building-selling]] F8.1, F8.2, F8.4, F8.6 · [[f03-turn-movement]] F3.5 · [[f01-create-share-room]] F1.3, F1.4 · [[f14-design-typography]] F14.1 | Ready |
 | 3 | Asset transactions | [[f10-mortgages]] F10.1, F10.2 · [[f09-trading]] F9.1 · [[f05-rent]] F5.4 · [[f11-debt-bankruptcy-win]] F11.1 · then [[f14-design-typography]] F14.2, F14.3 | Ready |
 | 4 | Completing dependent flows | [[f05-rent]] F5.5 · [[f06-cards]] F6.3 · [[f07-taxes-free-parking-jail]] F7.1, F7.4, F7.5 · [[f09-trading]] F9.2, F9.3 ⇄ F10.3 pair · [[f08-building-selling]] F8.3 · [[f10-mortgages]] F10.4 · [[f11-debt-bankruptcy-win]] F11.2 | Ready |
@@ -301,3 +302,29 @@ are recorded in [[decisions]] (D8–D11 and D13–D14 for the OQs, D15 for A1 �
   players**, disabled-with-reason "Waiting for at least 2 players" at 1 seat
   (D25). US-F2.2 stays `Ready`, nothing blocks design. No open questions
   remain.
+- **F2.4 seed-provenance session (2026-10-22):** during US-F2.4 design the
+  architect picked seed provenance — splitmix64 expansion of the room topic
+  into two 64-bit seeds, recorded as [[adr-0005-deck-seed-provenance]] — and
+  raised two requirement questions via the ba; both answered by user Q&A and
+  recorded as [[decisions]] **D27** — raw hex seed values stay **player
+  visible** in the plain-text `setup` log line (structured ids at F15/
+  US-F15.1), and the **same-room restart** deck-identity consequence is
+  accepted for the record with no v1 action (no restart flow exists in v1;
+  NFR-4/M4). TC-F2.4.1's full journey is deferred until US-F6.1 is Done
+  (draw flow) and the F1.3/F12 resume path exist; AC-1/2/4 stay covered by
+  automated tests per the story's coverage note. US-F2.4 stays `Ready`, no
+  other story status changed. No open questions remain.
+- **F2.2 manual-check session (2026-10-23, ba classification):** the first
+  manual two-tab check failed TC-F2.2.1 step 1 — tab B's roster listed both
+  members as "Player 1" (D23 placeholders / AC-3). Verdict: cross-peer
+  seat-number agreement is **not derivable locally** — join events are
+  per-device connection-establishment events and the transport exposes no
+  self peer id (`room-session.ts` "REPLACED-BY F12.1") — so cross-tab seat
+  numbering is **re-scoped to [[us-f12.1-state-hash-self-heal]]** (its
+  message surface, alongside D23's name carriage); US-F2.2 stays `Done`
+  with `Manual check: failed`, no reopen. The "Start in tab A doesn't open
+  tab B's board" observation is the documented D24 interim, not a defect.
+  US-F2.4's then-pending TC-F2.4.1 step 1 was unaffected by this: it compares
+  deck-seed hex values, which derive from the room topic and are independent
+  of seat labels (step 1 passed later the same day — see the story's
+  close-out). No open questions added.

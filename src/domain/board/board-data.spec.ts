@@ -4,6 +4,7 @@ import {
   BUILDING_STOCK,
   DICE_SPEC,
   GO_SALARY,
+  JAIL_SPACE_ID,
   START_CASH,
   TITLE_DEEDS,
 } from './board-data';
@@ -248,6 +249,11 @@ describe('equipment & start constants (FR-B3, AC-3)', () => {
   it('pins the GO salary and starting cash', () => {
     expect(GO_SALARY).toBe(200);
     expect(START_CASH).toBe(1500);
+  });
+
+  it('pins the Jail corner space id to the FR-B1 jail-visiting space (US-F3.3/D18)', () => {
+    expect(JAIL_SPACE_ID).toBe(10);
+    expect(BOARD_SPACES[JAIL_SPACE_ID].kind).toBe('jail-visiting');
   });
 });
 

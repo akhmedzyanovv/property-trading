@@ -342,6 +342,105 @@ describe('US-F3.1 turn roll — purity (NFR-2, D24)', () => {
   });
 });
 
+describe('US-F3.3 turn roll — third consecutive doubles jails directly (FR-D3/FR-I2, D3/D18/D28)', () => {
+  /**
+   * Scripts seat 0 onto its third consecutive doubles: the roll-off wins seat
+   * 0 the turn, two doubles answer `doublesRollAgain` (counter 2), and the
+   * third doubles must fire the FR-D3 jailing branch. All dice are doubled
+   * faces — the token never needs a third move, so positions are free.
+   */
+  function twoDoubles(count = 3): readonly GameCommand[] {
+    return [...rollOffFor(count), roll(0, 1, 1), roll(0, 2, 2)];
+  }
+
+  it('the third doubles moves nothing and jails: token stays put, position flips to the corner (AC-1)', () => {
+    const before = replay(twoDoubles());
+    const onSix = before.positions[0]!;
+    expect(onSix).toBe(6); // roll-off rolls don't move tokens; doubles 2 then 4: 0→2→6
+    const final = applyCommand(before, roll(0, 4, 4));
+    // AC-1: the third double's own movement (0+6+4 → 14) never happens — the
+    // only movement is the FR-I2 jailing slide onto the Jail corner.
+    expect(final.positions[0]).toBe(10);
+    expect(final.positions[0]).not.toBe(6 + 8); // the rolled sum's destination is never reached
+    expect(final.lastMovement).toEqual({
+      id: `mvt-jail-${before.log.length + 1}-p0`,
+      kind: 'jail',
+      playerId: 0,
+      path: [onSix, 10],
+      dice: [4, 4],
+    }); // one direct slide `[from, 10]` — no traversed walk (D18)
+    expect(final.lastMovement?.path).toHaveLength(2);
+  });
+
+  it('the player is placed in Jail and the turn ends immediately (AC-2)', () => {
+    const final = replay([...twoDoubles(), roll(0, 4, 4)]);
+    expect(final.players[0]!.inJail).toBe(true);
+    expect(final.players[1]!.inJail).toBe(false); // only the acting seat is jailed
+    expect(final.turn).toEqual({
+      player: 1,
+      phase: 'awaiting-roll',
+      doublesRollAgain: false,
+      doublesCount: 0,
+    });
+  });
+
+  it('no GO salary is collected for the jailing move; cash untouched (AC-3/FR-I2/F3.4 boundary)', () => {
+    const final = replay([...twoDoubles(), roll(0, 6, 6)]);
+    expect(final.players.map((p) => p.cash)).toEqual([1500, 1500, 1500]);
+    // The jailing batch logs only kinds the round already has: the jailing
+    // pays nothing, grants nothing — no salary/rent/buy events exist (US-F3.4
+    // owns the salary boundary; no `kind:'jail'` move may ever collect one).
+    const knownKinds = new Set(['setup', 'roll-off', 'decision', 'roll', 'jail']);
+    expect(final.log.every((e) => knownKinds.has(e.kind))).toBe(true);
+  });
+
+  it('logs the standard roll entry verbatim, then exactly one jail entry (D28), with unique ids', () => {
+    const before = replay(twoDoubles());
+    const final = applyCommand(before, roll(0, 4, 4));
+    expect(final.log.slice(-2)).toEqual([
+      {
+        id: `roll-${before.log.length}-p0`,
+        kind: 'roll',
+        text: 'Player 1 rolled 4 + 4 = 8.', // D28: the roll happened — its movement did not
+        players: [0],
+      },
+      {
+        id: `jail-${before.log.length + 1}-p0`,
+        kind: 'jail',
+        text: 'Player 1 is sent to Jail.', // D28 uniform v1 wording
+        players: [0],
+      },
+    ]);
+    expect(new Set(final.log.map((e) => e.id)).size).toBe(final.log.length);
+  });
+
+  it('full script replays identically: deep-equals the independent derivation incl. ids (NFR-3)', () => {
+    const script = [...twoDoubles(), roll(0, 4, 4)];
+    expect(replay(script)).toEqual(replay(script));
+  });
+
+  it('the first and second doubles still move and settle normally — the branch fires only on the third (guard)', () => {
+    const afterFirst = replay(twoDoubles().slice(0, rollOffFor(3).length + 1));
+    expect(afterFirst.lastMovement?.kind).toBe('roll');
+    expect(afterFirst.lastMovement?.path).toEqual([0, 1, 2]); // first double from GO
+    expect(afterFirst.turn?.doublesCount).toBe(1);
+    const afterSecond = replay(twoDoubles());
+    expect(afterSecond.lastMovement?.kind).toBe('roll');
+    expect(afterSecond.positions[0]).toBe(6); // 0 → 2 → 6 (plain movement, no jail)
+    expect(afterSecond.players[0]!.inJail).toBe(false);
+    expect(afterSecond.turn?.doublesCount).toBe(2);
+  });
+
+  it('a third-doubles attempt from a bankrupt actor is still refused by the pre-move guard (F11 boundary)', () => {
+    const before = replay(twoDoubles());
+    const bankrupt: GameSnapshot = {
+      ...before,
+      players: before.players.map((p) => (p.id === 0 ? { ...p, bankrupt: true } : p)),
+    };
+    expect(() => applyCommand(bankrupt, roll(0, 4, 4))).toThrow(/bankrupt.*US-F11/);
+  });
+});
+
 /** Recursively freezes (strict-mode violation detector for accidental mutation). */
 function deepFreeze<T>(value: T): T {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {

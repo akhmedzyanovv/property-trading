@@ -21,6 +21,9 @@ export const START_CASH = 1500;
 /** Building stock the system Bank starts with (FR-B3). */
 export const BUILDING_STOCK = { houses: 32, hotels: 12 } as const;
 
+/** The board-order id of the Jail corner ("Just Visiting" space, FR-B1); the D18 direct-jail slide destination. */
+export const JAIL_SPACE_ID = 10 as SpaceId;
+
 /** The game's dice equipment (FR-B3): two six-sided dice. */
 export const DICE_SPEC = { count: 2, sides: 6 } as const;
 

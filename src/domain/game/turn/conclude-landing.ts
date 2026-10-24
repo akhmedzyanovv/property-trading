@@ -8,7 +8,10 @@ import type { GameSnapshot } from '../game-snapshot';
  * trivially and the only question is doubles — a doubles roll keeps the same
  * player `awaiting-roll` with `doublesRollAgain: true` and bumps
  * `doublesCount`; any other roll rotates to the next seat in order with the
- * counter reset (identical to the pre-F3.2 rotation).
+ * counter reset (identical to the pre-F3.2 rotation). The US-F3.3
+ * third-doubles jailing funnels through the rotation branch explicitly
+ * (`isDoubles` is passed `false`) — the same reset path all non-doubles
+ * landings use.
  *
  * This function is the barrier plug point for the wave-3 stories — F3.5
  * (barrier timing), F4 (buy offer), F6 (cards) and F11 (insolvency) will each

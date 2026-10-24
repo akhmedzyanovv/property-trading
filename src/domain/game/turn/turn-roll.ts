@@ -4,6 +4,7 @@ import type { GameSnapshot } from '../game-snapshot';
 import type { PlayerId } from '../player';
 import type { RollCommand } from '../commands';
 import { dieFace } from '../roll-dice';
+import { applyDirectJail } from '../jail/direct-jail';
 import { concludeLanding } from './conclude-landing';
 
 /**
@@ -18,6 +19,15 @@ import { concludeLanding } from './conclude-landing';
  *   `concludeLanding`'s doubles branch — the same seat stays `awaiting-roll`
  *   with `doublesRollAgain: true`; the extra roll is only granted after the
  *   landing space resolves (FR-D5, D9/D13 — see the plug-point doc there).
+ * - Third consecutive doubles never move the token (US-F3.3/FR-D3, D18, D3):
+ *   a doubles roll while `doublesCount >= 2` is intercepted before any
+ *   destination/path computation — the standard roll entry is logged (D28:
+ *   the roll happened, its movement did not), then the player is sent
+ *   directly to Jail via the shared `applyDirectJail` (FR-I2: no GO salary
+ *   for the jailing move — US-F3.4's boundary; that boundary must hold for
+ *   `kind:'jail'` movements equally) and the turn rotates via
+ *   `concludeLanding(state, false)`, which also resets the counter to 0 —
+ *   the per-turn-sequence reset all subsequent turns inherit (AC-4).
  * - GO crossing grants no salary and logs nothing about it (F3.4 scope).
  * - Two or more tokens may share a space — no displacement or merging (FR-D1).
  * - The log entry reads exactly `{name} rolled {a} + {b} = {total}.` mirroring
@@ -38,8 +48,10 @@ function nameOf(state: GameSnapshot, id: PlayerId): string {
 /**
  * Applies one turn-roll `command` to `state` immutably: moves the acting
  * player's token clockwise by the die sum, records the movement event and one
- * roll log entry, then concludes the landing via `concludeLanding` — a doubles
- * roll keeps the same player active (`awaiting-roll`, `doublesRollAgain`,
+ * roll log entry, then concludes the landing via `concludeLanding` — a third
+ * consecutive doubles never moves the token and jails the acting player
+ * directly (US-F3.3/FR-D3, see the bullet below), a doubles roll keeps the
+ * same player active (`awaiting-roll`, `doublesRollAgain`,
  * `doublesCount` +1; US-F3.2/FR-D2), any other roll rotates to the next seat
  * in order. No landing outcomes exist yet (buy/rent/auction/barrier/salary are
  * F4/F5/F6/F3.4/F3.5 scope), so every landing auto-resolves trivially today.
@@ -87,6 +99,32 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
   }
 
   const total = dieA + dieB;
+
+  /**
+   * US-F3.3/FR-D3 — the third consecutive doubles never moves the token. The
+   * roll is still logged verbatim (D28: the roll happened, its movement did
+   * not), then `applyDirectJail` sends the player straight to the Jail corner
+   * (FR-I2: no GO salary for the jailing move — the US-F3.4 boundary holds for
+   * every `kind:'jail'` movement; D18: one direct slide, no walk). The turn
+   * rotates through the same `concludeLanding` path a non-doubles landing
+   * uses — which resets `doublesCount` to 0, so the per-turn-sequence counter
+   * cannot leak into any subsequent turn (AC-4).
+   */
+  if (dieA === dieB && turn.doublesCount >= 2) {
+    const rollLog: LogEntry = {
+      id: `roll-${state.log.length}-p${playerId}`,
+      kind: 'roll',
+      text: `${actor.name} rolled ${dieA} + ${dieB} = ${total}.`,
+      players: [playerId],
+    };
+    const jailing = applyDirectJail(
+      { ...state, log: [...state.log, rollLog] },
+      playerId,
+      [dieA, dieB],
+    );
+    return concludeLanding(jailing, false);
+  }
+
   const dest = ((from + total) % 40) as SpaceId;
   const path: SpaceId[] = [];
   for (let space = from; ; space = ((space + 1) % 40) as SpaceId) {

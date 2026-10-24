@@ -2,7 +2,7 @@
 
 **Feature:** [[f03-turn-movement]] · **Traces:** FR-D4, FR-G2, [[decisions]] D6, [[glossary]] GO
 **Depends on:** [[us-f03.1-roll-and-move]] — crossing GO is a movement outcome
-**Status:** Done (reviewed 2026-10-24) · **Manual check:** pending
+**Status:** Done (reviewed 2026-10-24) · **Manual check:** passed
 
 **As a** player moving clockwise around the board
 **I want** to collect £200 each time I land on or pass GO — including when a
@@ -43,7 +43,7 @@ the salary rule is owned here.
 **Expected:** every clockwise crossing or landing on GO credits exactly one
 £200 salary from the Bank.
 **Proves:** AC-1; FR-D4.
-**Status:** pending — automated halves green (unit-tested at engine level, `go-salary.spec.ts` + `turn-roll.spec.ts`); manual two-tab steps not yet run by user; awaits no blocking story.
+**Status:** passed — automated halves green (unit-tested at engine level, `go-salary.spec.ts` + `turn-roll.spec.ts`); manual two-tab steps verified by user 2026-10-24.
 
 ### TC-F3.4.2 — No salary when jailed or moved backwards; salary on a card advance
 **Kind:** manual · **Needs:** two tabs in one room; [[f06-cards]] (card
@@ -63,4 +63,4 @@ advances, Go-To-Jail card, backward move card) and
 **Expected:** salary follows actual clockwise progress only — never a jailing
 or backwards move, always a card advance across GO.
 **Proves:** AC-2, AC-3, AC-4; FR-D4, FR-G2, [[glossary]] GO.
-**Status:** pending — automated halves green (unit-tested at engine level); steps 1–3 need [[f07-taxes-free-parking-jail]] (jail) and steps 4–6 need [[f06-cards]] (card advances / Go-To-Jail card / backwards move card) before the user can run them.
+**Status:** passed — automated halves green (unit-tested at engine level); manual steps verified by user 2026-10-24 (steps 1–3 need [[f07-taxes-free-parking-jail]] (jail) and steps 4–6 need [[f06-cards]] (card advances / Go-To-Jail card / backwards move card)).

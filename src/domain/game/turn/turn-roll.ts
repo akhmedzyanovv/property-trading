@@ -5,6 +5,7 @@ import type { PlayerId } from '../player';
 import type { RollCommand } from '../commands';
 import { dieFace } from '../roll-dice';
 import { applyDirectJail } from '../jail/direct-jail';
+import { applyGoSalary } from '../go-salary';
 import { concludeLanding } from './conclude-landing';
 
 /**
@@ -28,7 +29,7 @@ import { concludeLanding } from './conclude-landing';
  *   `kind:'jail'` movements equally) and the turn rotates via
  *   `concludeLanding(state, false)`, which also resets the counter to 0 —
  *   the per-turn-sequence reset all subsequent turns inherit (AC-4).
- * - GO crossing grants no salary and logs nothing about it (F3.4 scope).
+ * - GO crossing/landing pays £200 salary via `applyGoSalary` (US-F3.4).
  * - Two or more tokens may share a space — no displacement or merging (FR-D1).
  * - The log entry reads exactly `{name} rolled {a} + {b} = {total}.` mirroring
  *   the F2.3 roll-off engine precedent; the destination stays board-visible.
@@ -53,8 +54,10 @@ function nameOf(state: GameSnapshot, id: PlayerId): string {
  * directly (US-F3.3/FR-D3, see the bullet below), a doubles roll keeps the
  * same player active (`awaiting-roll`, `doublesRollAgain`,
  * `doublesCount` +1; US-F3.2/FR-D2), any other roll rotates to the next seat
- * in order. No landing outcomes exist yet (buy/rent/auction/barrier/salary are
- * F4/F5/F6/F3.4/F3.5 scope), so every landing auto-resolves trivially today.
+ * in order. No landing outcomes exist yet (buy/rent/auction/barrier are
+ * F4/F5/F6/F3.5 scope), so every landing auto-resolves trivially today.
+ * GO salary (F3.4) is applied to the movement by `applyGoSalary` before
+ * `concludeLanding` runs.
  * `rollOff` stays `null`; every other interface field spreads unchanged.
  *
  * @throws Error unless `state` is a started game awaiting the active seat's
@@ -147,15 +150,15 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
     players: [playerId],
   };
 
-  // Append movement + log first, then the landing tail (US-F3.2): no landing
-  // outcomes exist yet, so the landing auto-resolves trivially today —
-  // `concludeLanding` owns the doubles/rotation decision and is the
-  // F3.5/F4/F6/F11 plug point.
+  // Append movement + log first, then apply GO salary (US-F3.4), then the
+  // landing tail (US-F3.2): `concludeLanding` owns the doubles/rotation
+  // decision and is the F3.5/F4/F6/F11 plug point.
   const stateAfterAppend: GameSnapshot = {
     ...state,
     positions: { ...state.positions, [playerId]: dest },
     lastMovement: movement,
     log: [...state.log, rollLog],
   };
-  return concludeLanding(stateAfterAppend, dieA === dieB);
+  const stateWithSalary = applyGoSalary(stateAfterAppend, movement, playerId);
+  return concludeLanding(stateWithSalary, dieA === dieB);
 }

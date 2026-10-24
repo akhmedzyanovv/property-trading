@@ -120,7 +120,7 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
     expect(final.lastMovement?.path.length).toBe(13); // last-wins read model
   });
 
-  it('wraps past GO with no skipped or repeated space, and grants/logs no salary (TC-6, F3.4 boundary)', () => {
+  it('wraps past GO with no skipped or repeated space, and pays £200 salary once (US-F3.4 AC-1)', () => {
     // Seat 0 takes every third turn: 11 + 11 + 11 lands it on space 33.
     const prep = replay([
       ...rollOffFor(3),
@@ -140,12 +140,14 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
     // No space skipped or repeated: 33…39, then 0…1.
     expect(final.lastMovement?.path).toEqual([33, 34, 35, 36, 37, 38, 39, 0, 1]);
     expect(final.lastMovement?.path.length).toBe(9); // total + 1
-    // GO crossing grants nothing and logs nothing about it (F3.4 scope).
-    expect(final.log.some((entry) => entry.kind === 'salary')).toBe(false);
-    expect(final.players[0].cash).toBe(1500);
+    // US-F3.4: crossing GO pays exactly £200 from the Bank, once.
+    expect(final.log.some((entry) => entry.kind === 'salary')).toBe(true);
+    const salaryEntry = final.log.find((entry) => entry.kind === 'salary');
+    expect(salaryEntry?.text).toBe('Player 1 collected the £200 GO salary.');
+    expect(final.players[0].cash).toBe(1700);
   });
 
-  it('a doubles wrap past GO still moves by the sum and grants the extra roll — no salary (F3.2/F3.4 boundary)', () => {
+  it('a doubles wrap past GO still moves by the sum and grants the extra roll — and pays £200 salary once (US-F3.4 AC-1)', () => {
     // Walk seat 0 to 33 (3 × non-doubles 11), then a doubles 12 wraps past GO.
     const prep = replay([
       ...rollOffFor(3),
@@ -170,9 +172,9 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
       doublesRollAgain: true,
       doublesCount: 1,
     });
-    // F3.4 boundary: crossing GO grants and logs no salary.
-    expect(final.log.some((entry) => entry.kind === 'salary')).toBe(false);
-    expect(final.players[0].cash).toBe(1500);
+    // US-F3.4: crossing GO pays exactly £200 from the Bank, once.
+    expect(final.log.some((entry) => entry.kind === 'salary')).toBe(true);
+    expect(final.players[0].cash).toBe(1700);
   });
 });
 
@@ -186,6 +188,17 @@ describe('US-F3.1 turn roll — AC-3 (tokens share a space, no displacement/merg
     expect(final.positions[1]).toBe(7 as SpaceId); // … nor merged away
     expect(final.positions[2]).toBe(0 as SpaceId); // untouched seat keeps GO
     expect(final.ownership).toEqual({}); // arrival changes nothing else
+  });
+
+  it('a move that never reaches GO pays no salary (US-F3.4 boundary)', () => {
+    const prep = replay([...rollOffFor(3)]);
+    expect(prep.positions[0]).toBe(0 as SpaceId);
+    // Seat 0 is on GO at the start of its turn — rolling 2+4=6 lands on 6,
+    // GO appears only as the starting space, so no salary is due.
+    const final = applyCommand(prep, roll(0, 2, 4));
+    expect(final.positions[0]).toBe(6 as SpaceId);
+    expect(final.log.some((entry) => entry.kind === 'salary')).toBe(false);
+    expect(final.players[0].cash).toBe(1500);
   });
 
   it('a turn roll touches only positions/log/turn/lastMovement', () => {

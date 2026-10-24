@@ -36,6 +36,7 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-21 | Roll-off stall posture: v1 accepts a stalled opening roll-off (an offline/JIP seat never rolls → first turn blocks) until the F12 connection wave; no re-prompt/seat-release recovery built now | [[us-f02.3-first-player-roll-off]], [[us-f12.1-state-hash-self-heal]], [[business-requirements]] NFR-4/M4 (D26) |
 | 2026-10-22 | Deck seed visibility & restart: raw hex seed values stay player-visible in the plain-text `setup` log line (structured ids at F15) — confirmed by user Q&A; same-room restart deck-identity consequence accepted for the record, no v1 action (a future restart flow seeds fresh seeds via the then-existing message surface) | [[us-f02.4-seeded-decks]], [[adr-0005-deck-seed-provenance]] (D27) |
 | 2026-10-22 | Deck shuffle seed provenance: seeds derive deterministically from the room topic (splitmix64 expansion of the 80-bit topic value; two independent 64-bit seeds for Chance / Community Chest), recorded in the initial state; deck order is a pure Fisher–Yates projection, never stored; no runtime RNG in replay; dice stay per-command | [[adr-0005-deck-seed-provenance]] |
+| 2026-10-23 | F3.3 log wording: v1 emits the uniform "{name} is sent to Jail." jail-family entry for all three jail causes and keeps the standard roll entry on the jailing roll; cause-specific jail text and an explicit seizure wording on the roll entry are v2 plans (user request) | [[us-f03.3-third-doubles-jail]] (D28) |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -295,6 +296,24 @@ referenced from [[business-requirements]].
   must generate/exchange fresh seeds through the then-existing message
   surface. Traces:
   [[us-f02.4-seeded-decks]], [[business-requirements]] FR-C3, NFR-3.
+
+- **D28 — F3.3 log wording: v1 uniform; cause-specific wording = v2 (user
+  decision 2026-10-23).** Resolutions of the two log-wording questions the
+  architect raised during US-F3.3 design: (1) the jailing log entry in v1 is
+  **uniform** — "{name} is sent to Jail." for all three jail causes
+  (Go-To-Jail corner, Go-To-Jail card, third consecutive doubles), emitted on
+  the already-enumerated "jail" LogKind family
+  ([[us-f13.4-notifications-messages]],
+  [[us-f15.1-i18n-prep-typed-catalogs]]) — matching FR-I2's uniform
+  post-condition. (2) The jailing roll's **standard** roll entry "{name}
+  rolled a + b = total." is kept before the jail entry — the roll did happen;
+  the cancelled movement shows as no move followed by the jail entry.
+  *v2 plans recorded (user request, no v1 action):* cause-specific jail text
+  ("rolled three consecutive doubles — sent to Jail." style) and an explicit
+  seizure wording on the roll entry. Both land as typed
+  [[f15-localization]]/US-F15.1 catalog variants (D20,
+  [[adr-0004-i18n-strategy]]). No automated test pins depend on the v1
+  wording. Traces: [[us-f03.3-third-doubles-jail]].
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

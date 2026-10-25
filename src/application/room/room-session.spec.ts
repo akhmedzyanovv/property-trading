@@ -433,3 +433,50 @@ describe('RoomSession Game Start Coordination', () => {
     expect(startedFired).toBe(true);
   });
 });
+
+describe('RoomSession Mid-Game Seat Invariance (US-F12.2)', () => {
+  let transport: FakeTransport;
+  let session: RoomSession;
+
+  beforeEach(() => {
+    transport = new FakeTransport('p1');
+    session = new RoomSession(transport, new FixedRandom());
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+    transport.emitJoin('p0');
+    transport.emitJoin('p2');
+    expect(session.seats()).toEqual([
+      { seat: 0, peerId: 'p0' },
+      { seat: 1, peerId: 'p1' },
+      { seat: 2, peerId: 'p2' },
+    ]);
+  });
+
+  it('preserves seat indexes when a peer leaves after game started locally', () => {
+    session.startGame();
+
+    // p0 leaves mid-game
+    transport.emitLeave('p0');
+
+    // p1 and p2 retain their locked seats 1 and 2 (no renumbering to 0)
+    expect(session.seats()).toEqual([
+      { seat: 1, peerId: 'p1' },
+      { seat: 2, peerId: 'p2' },
+    ]);
+  });
+
+  it('preserves seat indexes when game started via admission message', () => {
+    const admissionChannel = transport.channels.get('room-admission') as FakeMeshChannel<AdmissionMessage>;
+    admissionChannel.deliver({ type: 'game-started' }, 'p0');
+    expect(session.isGameStarted()).toBe(true);
+
+    // p1 leaves
+    transport.emitLeave('p1');
+
+    // p0 and p2 retain seats 0 and 2
+    expect(session.seats()).toEqual([
+      { seat: 0, peerId: 'p0' },
+      { seat: 2, peerId: 'p2' },
+    ]);
+  });
+});

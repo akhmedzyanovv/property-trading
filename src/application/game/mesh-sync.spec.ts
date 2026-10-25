@@ -32,6 +32,7 @@ class FakeMeshChannel<T> implements MeshChannel<T> {
 
 class FakeTransport implements RoomTransport {
   selfPeerId: string;
+  private readonly leaveListeners = new Set<(peerId: string) => void>();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   readonly channels = new Map<string, FakeMeshChannel<any>>();
 
@@ -48,6 +49,10 @@ class FakeTransport implements RoomTransport {
     return ch;
   }
 
+  emitLeave(peerId: string): void {
+    for (const listener of this.leaveListeners) listener(peerId);
+  }
+
   join(): void {
     void 0;
   }
@@ -60,8 +65,9 @@ class FakeTransport implements RoomTransport {
   onPeerJoin(): Unsubscribe {
     return () => undefined;
   }
-  onPeerLeave(): Unsubscribe {
-    return () => undefined;
+  onPeerLeave(listener: (peerId: string) => void): Unsubscribe {
+    this.leaveListeners.add(listener);
+    return () => this.leaveListeners.delete(listener);
   }
 }
 
@@ -331,5 +337,202 @@ describe('MeshSync (US-F12.1)', () => {
     // Bob reached seq 1. Since Alice is at seq 2, Bob does not compare against future-hash-at-seq-2
     expect(meshSyncB.sequence).toBe(1);
     expect(roomBStatus).toBeNull();
+  });
+});
+
+describe('MeshSync Sequencer Rotation (US-F12.2)', () => {
+  let transportA: FakeTransport;
+  let transportB: FakeTransport;
+  let transportC: FakeTransport;
+  let roomSessionA: RoomSession;
+  let roomSessionB: RoomSession;
+  let roomSessionC: RoomSession;
+  let gameSessionA: GameSession;
+  let gameSessionB: GameSession;
+  let gameSessionC: GameSession;
+  let meshSyncA: MeshSync;
+  let meshSyncB: MeshSync;
+  let meshSyncC: MeshSync;
+
+  beforeEach(() => {
+    // 3 peers: 'alice' (Seat 0), 'bob' (Seat 1), 'charlie' (Seat 2)
+    transportA = new FakeTransport('alice');
+    transportB = new FakeTransport('bob');
+    transportC = new FakeTransport('charlie');
+
+    roomSessionA = new RoomSession(transportA, new FixedRandom());
+    roomSessionB = new RoomSession(transportB, new FixedRandom());
+    roomSessionC = new RoomSession(transportC, new FixedRandom());
+
+    roomSessionA.open(TOPIC);
+    roomSessionB.open(TOPIC);
+    roomSessionC.open(TOPIC);
+
+    for (const s of [roomSessionA, roomSessionB, roomSessionC]) {
+      const internals = s as unknown as { admittedPeers: Set<string>; updateLedger: () => void };
+      internals.admittedPeers.add('alice');
+      internals.admittedPeers.add('bob');
+      internals.admittedPeers.add('charlie');
+      internals.updateLedger();
+    }
+
+    roomSessionA.startGame();
+    roomSessionB.startGame();
+    roomSessionC.startGame();
+
+    gameSessionA = new GameSession(new FakeDiceSource([2, 3]));
+    gameSessionB = new GameSession(new FakeDiceSource([3, 4]));
+    gameSessionC = new GameSession(new FakeDiceSource([4, 5]));
+
+    const roster = defaultRoster(3);
+    gameSessionA.start(roster, 0, TOPIC);
+    gameSessionB.start(roster, 1, TOPIC);
+    gameSessionC.start(roster, 2, TOPIC);
+
+    meshSyncA = new MeshSync(gameSessionA, roomSessionA, transportA, new ManualTimerSource());
+    meshSyncB = new MeshSync(gameSessionB, roomSessionB, transportB, new ManualTimerSource());
+    meshSyncC = new MeshSync(gameSessionC, roomSessionC, transportC, new ManualTimerSource());
+  });
+
+  it('rotates to next player in turn order when sequencer departs without state migration (AC-1, AC-4)', () => {
+    expect(meshSyncA.isSequencer()).toBe(true);
+    expect(meshSyncB.isSequencer()).toBe(false);
+
+    const channelB = transportB.channels.get('game-mesh-sync') as FakeMeshChannel<MeshSyncMessage>;
+    channelB.sent = [];
+
+    // Alice departs mid-game
+    transportB.emitLeave('alice');
+    transportC.emitLeave('alice');
+
+    // Bob detects he is the successor (Player 1) and broadcasts claim-sequencer
+    expect(meshSyncB.isSequencer()).toBe(true);
+    expect(meshSyncB.getSequencerPeerId()).toBe('bob');
+    expect(channelB.sent).toContainEqual({
+      message: {
+        type: 'claim-sequencer',
+        seq: 1,
+        hash: stateHash(gameSessionB.snapshot()),
+        playerId: 1,
+        peerId: 'bob',
+      },
+      target: undefined,
+    });
+
+    // Deliver Bob's claim to Charlie
+    const channelC = transportC.channels.get('game-mesh-sync') as FakeMeshChannel<MeshSyncMessage>;
+    channelC.deliver(channelB.sent[0].message, 'bob');
+    expect(meshSyncC.getSequencerPeerId()).toBe('bob');
+    expect(meshSyncC.isSequencer()).toBe(false);
+
+    // Charlie submits a roll intent, which routes to Bob
+    channelC.sent = [];
+    gameSessionC.submit('roll');
+    expect(channelC.sent).toContainEqual({
+      message: {
+        type: 'command-intent',
+        command: { kind: 'roll', playerId: 2, dice: [4, 5] },
+      },
+      target: 'bob',
+    });
+
+    // Bob receives intent, stamps seq=1, and broadcasts command
+    channelB.sent = [];
+    channelB.deliver(channelC.sent[0].message, 'charlie');
+    expect(meshSyncB.sequence).toBe(1);
+    expect(channelB.sent).toContainEqual({
+      message: {
+        type: 'command-broadcast',
+        seq: 1,
+        command: { kind: 'roll', playerId: 2, dice: [4, 5] },
+      },
+      target: undefined,
+    });
+
+    // Charlie applies command broadcast
+    channelC.deliver(channelB.sent[0].message, 'bob');
+    expect(meshSyncC.sequence).toBe(1);
+    expect(stateHash(gameSessionB.snapshot())).toBe(stateHash(gameSessionC.snapshot()));
+  });
+
+  it('resolves conflicting simultaneous claims deterministically by highest state hash then lowest player id (AC-2)', () => {
+    const channelC = transportC.channels.get('game-mesh-sync') as FakeMeshChannel<MeshSyncMessage>;
+
+    // Case 1: same seq, different hash -> higher hash wins
+    const claimLowHash: MeshSyncMessage = {
+      type: 'claim-sequencer',
+      seq: 1,
+      hash: 'aaaa1111',
+      playerId: 1,
+      peerId: 'bob',
+    };
+    const claimHighHash: MeshSyncMessage = {
+      type: 'claim-sequencer',
+      seq: 1,
+      hash: 'zzzz9999',
+      playerId: 2,
+      peerId: 'dave',
+    };
+
+    // Deliver low then high
+    channelC.deliver(claimLowHash, 'bob');
+    expect(meshSyncC.getSequencerPeerId()).toBe('bob');
+    channelC.deliver(claimHighHash, 'dave');
+    expect(meshSyncC.getSequencerPeerId()).toBe('dave');
+
+    // Case 2: same seq and same hash -> lower playerId wins
+    const claimPlayer1: MeshSyncMessage = {
+      type: 'claim-sequencer',
+      seq: 2,
+      hash: 'common-hash',
+      playerId: 1,
+      peerId: 'bob',
+    };
+    const claimPlayer2: MeshSyncMessage = {
+      type: 'claim-sequencer',
+      seq: 2,
+      hash: 'common-hash',
+      playerId: 2,
+      peerId: 'dave',
+    };
+
+    // Player 1 should beat Player 2 regardless of arrival order
+    channelC.deliver(claimPlayer2, 'dave');
+    expect(meshSyncC.getSequencerPeerId()).toBe('dave');
+    channelC.deliver(claimPlayer1, 'bob');
+    expect(meshSyncC.getSequencerPeerId()).toBe('bob');
+
+    // Subsequent arrival of player 2 claim does not displace player 1
+    channelC.deliver(claimPlayer2, 'dave');
+    expect(meshSyncC.getSequencerPeerId()).toBe('bob');
+  });
+
+  it('supports consecutive sequencer rotations across multiple peer departures (AC-1, AC-4)', () => {
+    // 1st rotation: Alice leaves -> Bob claims sequencer role
+    transportB.emitLeave('alice');
+    transportC.emitLeave('alice');
+    expect(meshSyncB.isSequencer()).toBe(true);
+    expect(meshSyncB.getSequencerPeerId()).toBe('bob');
+
+    const channelB = transportB.channels.get('game-mesh-sync') as FakeMeshChannel<MeshSyncMessage>;
+    const channelC = transportC.channels.get('game-mesh-sync') as FakeMeshChannel<MeshSyncMessage>;
+    channelC.deliver(channelB.sent[0].message, 'bob');
+    expect(meshSyncC.getSequencerPeerId()).toBe('bob');
+
+    // 2nd rotation: Bob leaves -> Charlie claims sequencer role
+    channelC.sent = [];
+    transportC.emitLeave('bob');
+    expect(meshSyncC.isSequencer()).toBe(true);
+    expect(meshSyncC.getSequencerPeerId()).toBe('charlie');
+    expect(channelC.sent).toContainEqual({
+      message: {
+        type: 'claim-sequencer',
+        seq: 1,
+        hash: stateHash(gameSessionC.snapshot()),
+        playerId: 2,
+        peerId: 'charlie',
+      },
+      target: undefined,
+    });
   });
 });

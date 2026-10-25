@@ -57,6 +57,9 @@ export class RoomSession {
   /** True once the game has been started by any seated peer. */
   private gameStarted = false;
 
+  /** Preserved seat map locked at game start for mid-game seat invariance (US-F12.2). */
+  private readonly establishedSeats = new Map<string, number>();
+
   private readonly seatsListeners = new Set<SeatListener>();
   private readonly admissionListeners = new Set<AdmissionListener>();
   private readonly statusReemitters = new Set<StatusListener>();
@@ -115,6 +118,7 @@ export class RoomSession {
     this.topic = topic;
     this.admissionState = 'admitted';
     this.gameStarted = false;
+    this.establishedSeats.clear();
     this.admittedPeers.clear();
     this.ledger = [];
     this.reemit(this.seatsListeners, this.ledger);
@@ -127,6 +131,7 @@ export class RoomSession {
     if (this.topic === null) return;
     this.topic = null;
     this.admittedPeers.clear();
+    this.establishedSeats.clear();
     this.ledger = [];
     this.gameStarted = false;
     this.transport.leave();
@@ -153,6 +158,7 @@ export class RoomSession {
   startGame(): void {
     if (this.gameStarted) return;
     this.gameStarted = true;
+    this.lockEstablishedSeats();
     this.admissionChannel.send({ type: 'game-started' });
     for (const listener of this.gameStartListeners) {
       listener();
@@ -215,6 +221,7 @@ export class RoomSession {
       case 'game-started': {
         if (!this.gameStarted) {
           this.gameStarted = true;
+          this.lockEstablishedSeats();
           for (const listener of this.gameStartListeners) {
             listener();
           }
@@ -253,8 +260,26 @@ export class RoomSession {
     }
   }
 
+  private lockEstablishedSeats(): void {
+    this.establishedSeats.clear();
+    for (const seat of this.ledger) {
+      this.establishedSeats.set(seat.peerId, seat.seat);
+    }
+  }
+
   private updateLedger(): void {
-    this.ledger = [...sortPeersLexicographically([...this.admittedPeers])];
+    if (this.gameStarted && this.establishedSeats.size > 0) {
+      const remaining: Seat[] = [];
+      for (const [peerId, seatIndex] of this.establishedSeats.entries()) {
+        if (this.admittedPeers.has(peerId)) {
+          remaining.push({ seat: seatIndex, peerId });
+        }
+      }
+      remaining.sort((a, b) => a.seat - b.seat);
+      this.ledger = remaining;
+    } else {
+      this.ledger = [...sortPeersLexicographically([...this.admittedPeers])];
+    }
     this.reemit(this.seatsListeners, this.ledger);
   }
 

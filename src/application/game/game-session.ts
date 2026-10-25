@@ -1,7 +1,7 @@
 import type { ControlId } from '../../domain/game/view/controls-mapping';
 import type { PlayerId } from '../../domain/game/player';
 import type { GameSnapshot } from '../../domain/game/game-snapshot';
-import type { GameCommand, RollCommand } from '../../domain/game/commands';
+import type { GameCommand } from '../../domain/game/commands';
 import { applyCommand } from '../../domain/game/apply-command';
 import { createInitialGameState, LOBBY_STATE } from '../../domain/game/start/initial-state';
 import type { StartRosterEntry } from '../../domain/game/start/roster';
@@ -114,19 +114,23 @@ export class GameSession implements GameStateSource, CommandSink {
     if (!this.started) {
       throw new Error(`command "${controlId}" cannot be submitted before the game starts`);
     }
-    if (controlId !== 'roll') {
-      throw new Error(`command "${controlId}" is not implemented yet — it lands with its own story (F4/…)`);
-    }
-    const dice = this.diceSource.rollPair();
     const me = this.viewerId; // assigned at start(); null-guarded for strict honesty
     if (me === null) {
       throw new Error('no viewer seat is set — command submission needs a started game');
     }
-    const command: RollCommand = {
-      kind: 'roll',
-      playerId: me, // the acting seat is this peer's own (D24 local derivation)
-      dice,
-    };
+
+    let command: GameCommand;
+    if (controlId === 'roll') {
+      const dice = this.diceSource.rollPair();
+      command = { kind: 'roll', playerId: me, dice };
+    } else if (controlId === 'buy') {
+      command = { kind: 'buy', playerId: me };
+    } else if (controlId === 'decline-buy') {
+      command = { kind: 'decline-buy', playerId: me };
+    } else {
+      throw new Error(`command "${controlId}" is not implemented yet — it lands with its own story (F4/…)`);
+    }
+
     if (this.commandInterceptor) {
       this.commandInterceptor(command);
     } else {

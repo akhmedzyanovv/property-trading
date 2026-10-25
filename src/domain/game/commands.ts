@@ -13,9 +13,21 @@ export interface RollCommand {
   readonly dice: readonly [number, number];
 }
 
+/** US-F4.1 — buying the landed unowned property at printed price (FR-E1). */
+export interface BuyCommand {
+  readonly kind: 'buy';
+  readonly playerId: PlayerId;
+}
+
+/** US-F4.1 — declining to buy triggers mandatory auction (FR-E2, D2). */
+export interface DeclineBuyCommand {
+  readonly kind: 'decline-buy';
+  readonly playerId: PlayerId;
+}
+
 /**
  * The full engine command family. Dispatch is state-based (`applyCommand`
  * inspects the snapshot, not the kind): the same 'roll' family already serves
  * the F2.3 roll-off and the F3.1 turn rolls, and stays valid as the game grows.
  */
-export type GameCommand = RollCommand;
+export type GameCommand = RollCommand | BuyCommand | DeclineBuyCommand;

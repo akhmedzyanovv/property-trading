@@ -24,5 +24,5 @@ One file per story under `wiki/features/stories/`.
 
 | Story | Behaviour | Status | Manual check |
 |---|---|---|---|
-| [[us-f04.1-buy-offer\|US-F4.1]] | Landing player is offered the property at its printed price; accept debits the Bank; decline has no skip path | Ready | n/a |
+| [[us-f04.1-buy-offer|US-F4.1]] | Landing player is offered the property at its printed price; accept debits the Bank; decline has no skip path | Done (reviewed 2026-10-25) | passed 2026-10-25 |
 | [[us-f04.2-auction-on-decline\|US-F4.2]] | Immediate no-minimum auction (shared UI-1), turn-order bids, decliner may bid, auto-close on one standing bidder | Ready | n/a |

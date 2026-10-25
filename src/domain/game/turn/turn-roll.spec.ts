@@ -81,6 +81,7 @@ describe('US-F3.1 turn roll — AC-1 (command carries dice; replay is RNG-free)'
       ...rollOffFor(3),
       roll(0, 5, 2),
       roll(1, 5, 4),
+      { kind: 'buy', playerId: 1 },
       roll(2, 1, 4),
     ];
     const first = replay(script);
@@ -95,6 +96,7 @@ describe('US-F3.1 turn roll — AC-1 (command carries dice; replay is RNG-free)'
     const script: readonly GameCommand[] = [
       ...rollOffFor(3),
       roll(0, 3, 3), // doubles — seat 0 keeps the turn and rolls again
+      { kind: 'buy', playerId: 0 },
       roll(0, 2, 4),
     ];
     const first = replay(script);
@@ -104,15 +106,19 @@ describe('US-F3.1 turn roll — AC-1 (command carries dice; replay is RNG-free)'
     // Deterministic ids keep deriving from the pre-append log length even when
     // the same seat rolls twice in one turn-in-turn: the second roll appends a
     // longer log, so its ids differ from the first's.
-    expect(second.log.at(-1)?.id).toBe('roll-7-p0'); // 6 setup + 2 rolls, seat 0 both times
-    expect(second.lastMovement?.id).toBe('mvt-roll-7-p0');
+    expect(second.log.at(-1)?.id).toBe('roll-8-p0'); // 6 setup + roll + buy + roll
+    expect(second.lastMovement?.id).toBe('mvt-roll-8-p0');
     expect(new Set(second.log.map((entry) => entry.id)).size).toBe(second.log.length);
   });
 });
 
 describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () => {
   it('moves by the total: from GO, sums 3 and then 12 in successive turns (TC-2)', () => {
-    const script: readonly GameCommand[] = [...rollOffFor(3), roll(0, 1, 2)];
+    const script: readonly GameCommand[] = [
+      ...rollOffFor(3),
+      roll(0, 1, 2),
+      { kind: 'buy', playerId: 0 },
+    ];
     const afterSeat0 = replay(script);
     expect(afterSeat0.positions[0]).toBe(3 as SpaceId); // seat 0 moved 3 …
     expect(afterSeat0.lastMovement).toMatchObject({ playerId: 0, path: [0, 1, 2, 3], dice: [1, 2] });
@@ -131,15 +137,21 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
     // Seat 0 takes every third turn: 11 + 11 + 11 lands it on space 33.
     const prep = replay([
       ...rollOffFor(3),
-      roll(0, 6, 5), // → 11 (non-doubles: the seat order walks on)
-      roll(1, 1, 2),
-      roll(2, 2, 3),
-      roll(0, 6, 5), // → 22
-      roll(1, 1, 2),
-      roll(2, 2, 3),
-      roll(0, 6, 5), // → 33
-      roll(1, 1, 2),
-      roll(2, 2, 3),
+      roll(0, 6, 5), // → 11 (Canyon, Site)
+      { kind: 'buy', playerId: 0 },
+      roll(1, 1, 2), // → 3 (Pivo, Site)
+      { kind: 'buy', playerId: 1 },
+      roll(2, 2, 3), // → 5 (Baltiysky, Station)
+      { kind: 'buy', playerId: 2 },
+      roll(0, 6, 5), // → 22 (Chance, no buy)
+      roll(1, 1, 2), // → 6 (Pyunkang Yul, Site)
+      { kind: 'buy', playerId: 1 },
+      roll(2, 2, 3), // → 10 (Just Visiting, no buy)
+      roll(0, 6, 5), // → 33 (Community Chest, no buy)
+      roll(1, 1, 2), // → 9 (COSRX, Site)
+      { kind: 'buy', playerId: 1 },
+      roll(2, 2, 3), // → 15 (Finlyandsky, Station)
+      { kind: 'buy', playerId: 2 },
     ]);
     expect(prep.positions[0]).toBe(33 as SpaceId);
     const final = applyCommand(prep, roll(0, 3, 5)); // 33 + 8 → 1 past GO
@@ -155,7 +167,8 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
       playerId: 0,
       amount: 200,
     });
-    expect(final.players[0].cash).toBe(1700);
+    // 1500 - 140 (space 11) + 200 (salary) = 1560
+    expect(final.players[0].cash).toBe(1560);
   });
 
   it('a doubles wrap past GO still moves by the sum and grants the extra roll — and pays £200 salary once (US-F3.4 AC-1)', () => {
@@ -163,20 +176,26 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
     const prep = replay([
       ...rollOffFor(3),
       roll(0, 6, 5), // → 11
-      roll(1, 1, 2),
-      roll(2, 2, 3),
-      roll(0, 6, 5), // → 22
-      roll(1, 1, 2),
-      roll(2, 2, 3),
-      roll(0, 6, 5), // → 33
-      roll(1, 1, 2),
-      roll(2, 2, 3),
+      { kind: 'buy', playerId: 0 },
+      roll(1, 1, 2), // → 3
+      { kind: 'buy', playerId: 1 },
+      roll(2, 2, 3), // → 5
+      { kind: 'buy', playerId: 2 },
+      roll(0, 6, 5), // → 22 (Chance, no buy)
+      roll(1, 1, 2), // → 6
+      { kind: 'buy', playerId: 1 },
+      roll(2, 2, 3), // → 10 (Just Visiting, no buy)
+      roll(0, 6, 5), // → 33 (Community Chest, no buy)
+      roll(1, 1, 2), // → 9
+      { kind: 'buy', playerId: 1 },
+      roll(2, 2, 3), // → 15
+      { kind: 'buy', playerId: 2 },
     ]);
     expect(prep.positions[0]).toBe(33 as SpaceId);
-    const final = applyCommand(prep, roll(0, 6, 6)); // 33 + 12 → 45 → 5, and doubles
+    const final = applyCommand(prep, roll(0, 6, 6)); // 33 + 12 → 45 → 5 (already owned by seat 2)
     expect(final.positions[0]).toBe(5 as SpaceId);
     expect(final.lastMovement?.path).toEqual([33, 34, 35, 36, 37, 38, 39, 0, 1, 2, 3, 4, 5]);
-    // The doubles grant travels with the wrap: same seat awaits the extra roll.
+    // Space 5 is already owned, so doubles landing concludes immediately: same seat awaits extra roll
     expect(final.turn).toEqual({
       player: 0,
       phase: 'awaiting-roll',
@@ -185,7 +204,8 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
     });
     // US-F3.4: crossing GO pays exactly £200 from the Bank, once.
     expect(final.log.some((entry) => entry.kind === 'salary')).toBe(true);
-    expect(final.players[0].cash).toBe(1700);
+    // 1500 - 140 (space 11) + 200 (salary) = 1560
+    expect(final.players[0].cash).toBe(1560);
   });
 });
 
@@ -230,7 +250,9 @@ describe('US-F3.1 turn roll — AC-3 (tokens share a space, no displacement/merg
 
 describe('US-F3.2 turn roll — doubles grant another roll (FR-D2)', () => {
   it('doubles [3,3] move 6 and leave the same player awaiting the extra roll (TC-F3.2.1 automated half)', () => {
-    const final = replay([...rollOffFor(3), roll(0, 3, 3)]);
+    const withRoll = replay([...rollOffFor(3), roll(0, 3, 3)]);
+    expect(withRoll.flow).toEqual({ kind: 'buy-decision', player: 0, space: 6 });
+    const final = applyCommand(withRoll, { kind: 'buy', playerId: 0 });
     expect(final.turn).toEqual({
       player: 0, // the same seat — the turn does NOT rotate on doubles
       phase: 'awaiting-roll',
@@ -243,7 +265,12 @@ describe('US-F3.2 turn roll — doubles grant another roll (FR-D2)', () => {
   });
 
   it('AC-2 sequence: doubles → doubles keeps seat 1 et al. inactive throughout', () => {
-    const final = replay([...rollOffFor(3), roll(0, 3, 3), roll(0, 2, 2)]);
+    const final = replay([
+      ...rollOffFor(3),
+      roll(0, 3, 3),
+      { kind: 'buy', playerId: 0 },
+      roll(0, 2, 2), // lands on space 10 (Just Visiting, no buy)
+    ]);
     expect(final.turn).toEqual({
       player: 0,
       phase: 'awaiting-roll',
@@ -256,15 +283,15 @@ describe('US-F3.2 turn roll — doubles grant another roll (FR-D2)', () => {
   });
 
   it('a roll from another seat is rejected while doubles hold the turn (NFR-5/AC-2 guard)', () => {
-    const state = replay([...rollOffFor(3), roll(0, 3, 3)]);
+    const state = replay([...rollOffFor(3), roll(0, 3, 3), { kind: 'buy', playerId: 0 }]);
     expect(state.turn?.doublesRollAgain).toBe(true);
     expect(() => applyCommand(state, roll(1, 1, 1))).toThrow(/Player 1's turn, not Player 2's/);
     expect(() => applyTurnRoll(state, roll(2, 1, 1))).toThrow(/Player 1's turn, not Player 3's/);
   });
 
   it('the extra roll keeps one log entry per roll with the F3.1 wording intact', () => {
-    const final = replay([...rollOffFor(3), roll(0, 3, 3)]);
-    expect(final.log.at(-1)).toEqual({
+    const withRoll = replay([...rollOffFor(3), roll(0, 3, 3)]);
+    expect(withRoll.log.at(-1)).toEqual({
       id: 'roll-6-p0',
       kind: 'roll',
       payload: {
@@ -277,21 +304,27 @@ describe('US-F3.2 turn roll — doubles grant another roll (FR-D2)', () => {
       },
       players: [0],
     });
-    expect(final.log.filter((entry) => entry.kind === 'roll')).toHaveLength(4); // 3 roll-off + 1 turn roll
+    expect(withRoll.log.filter((entry) => entry.kind === 'roll')).toHaveLength(4); // 3 roll-off + 1 turn roll
   });
 });
 
 describe('US-F3.1 turn roll — rotation (non-doubles rounds end the turn)', () => {
   it('rotates round-robin: last seat wraps back to seat 0', () => {
     const after = replay(
-      [...rollOffFor(2), roll(0, 4, 3), roll(1, 2, 3)],
+      [...rollOffFor(2), roll(0, 4, 3), roll(1, 2, 3), { kind: 'buy', playerId: 1 }],
       2,
     );
     expect(after.turn).toEqual({ player: 0, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 });
   });
 
   it('a non-doubles roll after doubles rotates normally and resets the counter', () => {
-    const after = replay([...rollOffFor(3), roll(0, 3, 3), roll(0, 2, 5)]);
+    const after = replay([
+      ...rollOffFor(3),
+      roll(0, 3, 3),
+      { kind: 'buy', playerId: 0 },
+      roll(0, 2, 5),
+      { kind: 'buy', playerId: 0 },
+    ]);
     expect(after.turn).toEqual({
       player: 1,
       phase: 'awaiting-roll',
@@ -381,7 +414,12 @@ describe('US-F3.3 turn roll — third consecutive doubles jails directly (FR-D3/
    * faces — the token never needs a third move, so positions are free.
    */
   function twoDoubles(count = 3): readonly GameCommand[] {
-    return [...rollOffFor(count), roll(0, 1, 1), roll(0, 2, 2)];
+    return [
+      ...rollOffFor(count),
+      roll(0, 1, 1),
+      roll(0, 2, 2),
+      { kind: 'buy', playerId: 0 },
+    ];
   }
 
   it('the third doubles moves nothing and jails: token stays put, position flips to the corner (AC-1)', () => {
@@ -417,11 +455,11 @@ describe('US-F3.3 turn roll — third consecutive doubles jails directly (FR-D3/
 
   it('no GO salary is collected for the jailing move; cash untouched (AC-3/FR-I2/F3.4 boundary)', () => {
     const final = replay([...twoDoubles(), roll(0, 6, 6)]);
-    expect(final.players.map((p) => p.cash)).toEqual([1500, 1500, 1500]);
+    expect(final.players.map((p) => p.cash)).toEqual([1400, 1500, 1500]);
     // The jailing batch logs only kinds the round already has: the jailing
     // pays nothing, grants nothing — no salary/rent/buy events exist (US-F3.4
     // owns the salary boundary; no `kind:'jail'` move may ever collect one).
-    const knownKinds = new Set(['setup', 'roll-off', 'decision', 'roll', 'jail']);
+    const knownKinds = new Set(['setup', 'roll-off', 'decision', 'roll', 'jail', 'buy']);
     expect(final.log.every((e) => knownKinds.has(e.kind))).toBe(true);
   });
 

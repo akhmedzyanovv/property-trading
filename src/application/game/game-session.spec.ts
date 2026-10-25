@@ -8,7 +8,7 @@ import { applyCommand } from '../../domain/game/apply-command';
 import { deriveControls } from '../../domain/game/view/controls-mapping';
 import { START_CASH, BUILDING_STOCK, TITLE_DEEDS } from '../../domain/board/board-data';
 import { MAX_PLAYERS } from '../../domain/room/seats';
-import type { RollCommand } from '../../domain/game/commands';
+import type { GameCommand, RollCommand } from '../../domain/game/commands';
 import type { SpaceId } from '../../domain/board/space';
 
 /**
@@ -152,10 +152,24 @@ describe('GameSession submit (US-F2.3)', () => {
     expect(() => session.submit('roll')).toThrow(/before the game starts/);
   });
 
-  it('throws for controls other than roll (their stories have not landed)', () => {
+  it('throws for controls other than roll, buy, decline-buy (their stories have not landed)', () => {
     session.start(defaultRoster(3), 0, TOPIC);
-    expect(() => session.submit('buy')).toThrow(/not implemented yet/);
     expect(() => session.submit('trade')).toThrow(/not implemented yet/);
+    expect(() => session.submit('mortgage-lift')).toThrow(/not implemented yet/);
+  });
+
+  it('submits buy and decline-buy commands for viewer seat and routes through interceptor', () => {
+    const sessionWithInterceptor = new GameSession(dice);
+    sessionWithInterceptor.start(defaultRoster(2), 0, TOPIC);
+
+    const intercepted: GameCommand[] = [];
+    sessionWithInterceptor.setCommandInterceptor((cmd) => intercepted.push(cmd));
+
+    sessionWithInterceptor.submit('buy');
+    expect(intercepted.at(-1)).toEqual({ kind: 'buy', playerId: 0 });
+
+    sessionWithInterceptor.submit('decline-buy');
+    expect(intercepted.at(-1)).toEqual({ kind: 'decline-buy', playerId: 0 });
   });
 
   it('applies the viewer seat roll with the port dice; records the command; pushes (AC-3)', () => {
@@ -349,7 +363,7 @@ describe('GameSession doubles (US-F3.2/FR-D2 — controls row 4 end-to-end)', ()
 
   it('after a doubles submit the viewer’s Roll control reads "Roll again" and a further submit applies the second roll (row 4 live)', () => {
     rehydrate(session, decidedTurnSeat0(), 0);
-    dice.scripted.push([3, 3]); // doubles — the viewer rolls again
+    dice.scripted.push([1, 1]); // doubles — lands on space 2 (non-property), viewer rolls again
     session.submit('roll');
     const afterDoubles = session.snapshot();
     expect(afterDoubles.turn).toEqual({
@@ -367,10 +381,10 @@ describe('GameSession doubles (US-F3.2/FR-D2 — controls row 4 end-to-end)', ()
     expect(other.controls.find((c) => c.id === 'roll')).toBeUndefined();
     expect(other.status?.code).toBe('waiting-turn-roll');
     // The ledger recorded the local doubles roll as its own command.
-    expect(session.commands()).toEqual([{ kind: 'roll', playerId: 0, dice: [3, 3] }]);
+    expect(session.commands()).toEqual([{ kind: 'roll', playerId: 0, dice: [1, 1] }]);
 
     // A further local roll applies the SECOND roll (NFR-3: dice on the command).
-    dice.scripted.push([1, 2]);
+    dice.scripted.push([2, 3]); // lands on space 7 (non-property)
     session.submit('roll');
     const afterSecond = session.snapshot();
     expect(afterSecond.turn).toEqual({
@@ -379,15 +393,15 @@ describe('GameSession doubles (US-F3.2/FR-D2 — controls row 4 end-to-end)', ()
       doublesRollAgain: false,
       doublesCount: 0,
     });
-    expect(afterSecond.positions[0]).toBe(9 as SpaceId); // 6 on the doubles, then +3 — 3+3 then 1+2
+    expect(afterSecond.positions[0]).toBe(7 as SpaceId); // 2 on the doubles, then +5
     expect(session.commands()).toHaveLength(2);
-    expect(session.commands()[1]).toEqual({ kind: 'roll', playerId: 0, dice: [1, 2] });
+    expect(session.commands()[1]).toEqual({ kind: 'roll', playerId: 0, dice: [2, 3] });
   });
 
   it('while doubles hold the turn, a non-active viewer’s submit throws and changes nothing (NFR-5 application half)', () => {
     // Same decided state, but the viewer is the losing seat (1): the turn seat
     // (0) rolled doubles and holds the extra-roll window.
-    const doublesHeld = [roll(0, 3, 2), roll(1, 1, 1), roll(0, 3, 3)].reduce(
+    const doublesHeld = [roll(0, 3, 2), roll(1, 1, 1), roll(0, 1, 1)].reduce(
       applyCommand,
       createInitialGameState(defaultRoster(2), TOPIC),
     );

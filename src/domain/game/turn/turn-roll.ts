@@ -1,4 +1,5 @@
 import type { SpaceId } from '../../board/space';
+import { TITLE_DEEDS } from '../../board/board-data';
 import type { LogEntry } from '../log-entry';
 import type { GameSnapshot } from '../game-snapshot';
 import type { PlayerId } from '../player';
@@ -66,6 +67,11 @@ function nameOf(state: GameSnapshot, id: PlayerId): string {
  * position (corrupt state otherwise).
  */
 export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSnapshot {
+  if (state.flow !== null) {
+    throw new Error(
+      `a turn roll is blocked while a resolution flow (${state.flow.kind}) is active (FR-D5)`,
+    );
+  }
   if (state.players.length === 0) {
     throw new Error('a turn roll needs a started game — the lobby has no players to roll');
   }
@@ -174,5 +180,23 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
     log: [...state.log, rollLog],
   };
   const stateWithSalary = applyGoSalary(stateAfterAppend, movement, playerId);
+  const isPurchasable = TITLE_DEEDS[dest] !== undefined;
+  if (isPurchasable && stateWithSalary.ownership[dest] === undefined) {
+    return {
+      ...stateWithSalary,
+      turn: {
+        player: turn.player,
+        phase: 'awaiting-roll',
+        doublesRollAgain: dieA === dieB,
+        doublesCount: turn.doublesCount,
+      },
+      flow: {
+        kind: 'buy-decision',
+        player: playerId,
+        space: dest,
+      },
+    };
+  }
+
   return concludeLanding(stateWithSalary, dieA === dieB);
 }

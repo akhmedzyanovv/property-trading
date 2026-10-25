@@ -27,8 +27,8 @@ export class ControlsBar {
   /** What pressing each mapped control does; the mapping owns existence/availability. */
   private static readonly PRESS: Readonly<Record<ControlId, { readonly overlay?: SituationKind; readonly submits: boolean }>> = {
     'roll': { submits: true },
-    'buy': { overlay: 'buy-offer', submits: true },
-    'decline-buy': { overlay: 'auction', submits: true },
+    'buy': { submits: true },
+    'decline-buy': { submits: true },
     'bid': { overlay: 'auction', submits: true },
     'pass': { overlay: 'auction', submits: true },
     'pay-jail': { overlay: 'jail', submits: true },

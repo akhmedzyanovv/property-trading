@@ -137,6 +137,12 @@ export const MESSAGES_EN = {
   // Overlay
   'overlay.close': 'Close overlay',
 
+  // Buy offer overlay
+  'buy_offer.title': 'Buy Offer',
+  'buy_offer.your_cash': 'Your cash',
+  'buy_offer.cost': 'Price',
+  'buy_offer.decline_hint': 'Declining will immediately send this property to auction for all players.',
+
   // Message log
   'log.aria_label': 'Messages',
   'log.blocked_tag': 'Next roll blocked',

@@ -20,7 +20,7 @@ import type { PlayerId } from '../player';
 export function deriveActionableSituation(state: GameSnapshot, me: PlayerId): SituationKind | null {
   switch (state.flow?.kind) {
     case 'buy-decision':
-      // UI-13 toast only; the buy dialog stays press-open (F13.3 row 2).
+      // Actionable buy decision; presentation auto-opens the buy-offer overlay (FR-E1).
       return state.flow.player === me ? 'buy-offer' : null;
     case 'auction':
       // Toast for my slot; waiting/bystander seats derive null (A2).

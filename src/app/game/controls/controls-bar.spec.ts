@@ -130,7 +130,7 @@ describe('ControlsBar (US-F13.3)', () => {
     expect(labels()).toContain('Roll again');
   });
 
-  it('row 2: buy decision — Buy/Decline active, Roll blocked with reason; Decline submits + opens auction (D2)', () => {
+  it('row 2: buy decision — Buy/Decline active, Roll blocked with reason; Decline submits (D2)', () => {
     scenario('buy-decision');
     expect(button('Buy').disabled).toBe(false);
     expect(button('Decline').disabled).toBe(false);
@@ -139,13 +139,13 @@ describe('ControlsBar (US-F13.3)', () => {
 
     button('Decline').click();
     expect(sink.submitted).toEqual(['decline-buy']);
-    expect(overlay.kind()).toBe('auction');
+    expect(overlay.kind()).toBeNull();
   });
 
-  it('row 2: Buy opens the buy-offer overlay (stub dialog) and submits', () => {
+  it('row 2: Buy directly submits buy without reopening overlay', () => {
     scenario('buy-decision');
     button('Buy').click();
-    expect(overlay.kind()).toBe('buy-offer');
+    expect(overlay.kind()).toBeNull();
     expect(sink.submitted).toEqual(['buy']);
   });
 

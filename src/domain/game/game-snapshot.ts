@@ -54,6 +54,7 @@ export type ActiveFlow =
   /** UI-1 auction (decline FR-E2 / bankruptcy FR-M2 / stock shortage FR-J6). */
   | {
       readonly kind: 'auction';
+      readonly space?: SpaceId;
       /** Whose bidding slot is active (turn order enforced, A2). */
       readonly slot: PlayerId;
       /** Players who already passed. */

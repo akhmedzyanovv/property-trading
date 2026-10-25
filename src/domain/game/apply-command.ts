@@ -2,9 +2,10 @@ import type { GameCommand } from './commands';
 import type { GameSnapshot } from './game-snapshot';
 import { applyRollOffRoll } from './start/roll-off';
 import { applyTurnRoll } from './turn/turn-roll';
+import { applyBuy, applyDeclineBuy } from './turn/buy-offer';
 
 /**
- * US-F2.3/F3.1 — the engine command dispatcher, state-based: the same 'roll'
+ * US-F2.3/F3.1/F4.1 — the engine command dispatcher, state-based: the same 'roll'
  * family serves both the opening roll-off (roll-off actively open) and the
  * F3.1 turn rolls (roll-off already decided), so dispatch inspects the
  * snapshot (roll-off active or not), not the command kind alone. Pure —
@@ -12,7 +13,8 @@ import { applyTurnRoll } from './turn/turn-roll';
  *
  * @throws Error on unknown command kinds and on every routing-target guard
  * (roll-off: bad dice, ineligible/duplicate roller — turn roll: wrong seat,
- * bad dice, no active awaiting-roll turn, jailed/bankrupt/corrupt position).
+ * bad dice, no active awaiting-roll turn, jailed/bankrupt/corrupt position —
+ * buy/decline: no active buy-decision, wrong seat, insufficient cash).
  */
 export function applyCommand(state: GameSnapshot, command: GameCommand): GameSnapshot {
   switch (command.kind) {
@@ -24,9 +26,11 @@ export function applyCommand(state: GameSnapshot, command: GameCommand): GameSna
         );
       }
       return applyTurnRoll(state, command);
+    case 'buy':
+      return applyBuy(state, command);
+    case 'decline-buy':
+      return applyDeclineBuy(state, command);
     default: {
-      // Exhaustiveness reminder: a new command kind must land here explicitly
-      // (single-member unions do not narrow to `never`, hence the peek).
       const kind = (command as { readonly kind: string }).kind;
       throw new Error(`unknown command kind: ${kind}`);
     }

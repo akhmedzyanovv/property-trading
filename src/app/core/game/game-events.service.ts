@@ -85,6 +85,9 @@ export class GameEventsService {
     // Trigger 1: actionable-situation transitions only (null→K, K1→K2).
     const next = deriveActionableSituation(snapshot, this.me());
     if (next !== null && next !== this.lastSituation) this.onSituation(next, snapshot);
+    if (this.overlay.kind() === 'buy-offer' && next !== 'buy-offer') {
+      this.overlay.close();
+    }
     this.lastSituation = next;
     // Trigger 2: unseen log deltas for this viewer (confirmed default 2).
     for (const entry of snapshot.log) {
@@ -97,10 +100,10 @@ export class GameEventsService {
     }
   }
 
-  /** Toasts a freshly actionable situation; auto-opens only UI-5/UI-7. */
+  /** Toasts a freshly actionable situation; auto-opens UI-5/UI-7/FR-E1. */
   private onSituation(kind: SituationKind, snapshot: GameSnapshot): void {
     this.push(kind, this.situationText(kind, snapshot));
-    if (kind === 'jail' || kind === 'settlement') this.overlay.open(kind);
+    if (kind === 'jail' || kind === 'settlement' || kind === 'buy-offer') this.overlay.open(kind);
   }
 
   /** Service-local copy, name-derived from the snapshot's player names via TranslateService. */

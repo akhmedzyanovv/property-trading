@@ -1,0 +1,89 @@
+@if (space(); as sp) {
+  @if (deed(); as dd) {
+    <div class="buy-offer" [attr.data-group]="sp.groupId ?? 'stations-utilities'">
+      <div class="buy-offer__header">
+        <span class="buy-offer__eyebrow">{{ t('buy_offer.title') }}</span>
+        <h2 class="buy-offer__space-name">{{ spaceName(sp) }}</h2>
+      </div>
+
+      <div class="buy-offer__deed-card">
+        <dl class="buy-offer__deed-rows">
+          <div class="buy-offer__deed-row buy-offer__deed-row--price">
+            <dt>{{ t('deed.price') }}</dt>
+            <dd>{{ gbp(dd.price) }}</dd>
+          </div>
+
+          @if (siteDeed(dd); as site) {
+            @for (rent of site.rentSchedule; track $index) {
+              <div class="buy-offer__deed-row">
+                <dt>
+                  @switch ($index) {
+                    @case (0) { {{ t('deed.rent_unimproved') }} }
+                    @case (5) { {{ t('deed.rent_hotel') }} }
+                    @default { {{ t('deed.rent_houses', { count: $index, plural: $index > 1 ? 's' : '' }) }} }
+                  }
+                </dt>
+                <dd>{{ gbp(rent) }}</dd>
+              </div>
+            }
+            <div class="buy-offer__deed-row">
+              <dt>{{ t('deed.house_cost') }}</dt>
+              <dd>{{ gbp(site.houseCost) }}</dd>
+            </div>
+            <div class="buy-offer__deed-row">
+              <dt>{{ t('deed.hotel_cost') }}</dt>
+              <dd>{{ gbp(site.hotelCost) }}</dd>
+            </div>
+          } @else if (stationDeed(dd); as station) {
+            @for (rent of station.rentScale; track $index) {
+              <div class="buy-offer__deed-row">
+                <dt>{{ t('deed.rent_station_owned', { count: $index + 1 }) }}</dt>
+                <dd>{{ gbp(rent) }}</dd>
+              </div>
+            }
+          }
+
+          <div class="buy-offer__deed-row">
+            <dt>{{ t('deed.mortgage_value') }}</dt>
+            <dd>{{ gbp(dd.mortgageValue) }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="buy-offer__cash-comparison">
+        <div class="buy-offer__cash-row">
+          <span class="buy-offer__cash-label">{{ t('buy_offer.your_cash') }}</span>
+          <span class="buy-offer__cash-value" [class.buy-offer__cash-value--insufficient]="!canAfford()">
+            {{ gbp(cash()) }}
+          </span>
+        </div>
+        <div class="buy-offer__cash-row">
+          <span class="buy-offer__cash-label">{{ t('buy_offer.cost') }}</span>
+          <span class="buy-offer__cash-value">{{ gbp(price()) }}</span>
+        </div>
+        @if (!canAfford()) {
+          <p class="buy-offer__insufficient-note">{{ t('reason.not-enough-cash', { amount: gbp(price()) }) }}</p>
+        }
+      </div>
+
+      <div class="buy-offer__actions">
+        <button
+          type="button"
+          class="buy-offer__btn buy-offer__btn--buy"
+          [disabled]="!canAfford()"
+          (click)="buy()"
+        >
+          {{ t('control.buy') }} ({{ gbp(price()) }})
+        </button>
+        <button
+          type="button"
+          class="buy-offer__btn buy-offer__btn--decline"
+          (click)="decline()"
+        >
+          {{ t('control.decline-buy') }}
+        </button>
+      </div>
+      <p class="buy-offer__auction-hint">{{ t('buy_offer.decline_hint') }}</p>
+    </div>
+  }
+}

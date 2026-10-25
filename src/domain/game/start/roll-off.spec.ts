@@ -35,7 +35,7 @@ function replay(commands: readonly GameCommand[], count = 3): GameSnapshot {
 }
 
 /** A fixed tie-then-decide script: round 1 ties 0/1, round 2 decides seat 0. */
-const SCRIPT: readonly GameCommand[] = [
+const SCRIPT: readonly RollCommand[] = [
   roll(0, 2, 2), // 4
   roll(1, 1, 3), // 4 — tie at the top
   roll(2, 1, 1), // 2
@@ -220,9 +220,9 @@ describe('US-F2.3 roll-off — guards (honest throws)', () => {
     const decided = replay([roll(0, 1, 2), roll(1, 3, 4)], 2);
     expect(decided.rollOff).toBeNull();
     expect(decided.turn?.player).toBe(1); // seat 1 rolled the unique top (7)
-    const turned = applyCommand(decided, roll(1, 3, 2));
+    const turned = applyCommand(decided, roll(1, 1, 3));
     expect(turned.turn).toEqual({ player: 0, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 });
-    expect(turned.positions[1]).toBe(5); // moved 0 → 5 by the sum
+    expect(turned.positions[1]).toBe(4); // moved 0 → 4 by the sum (Income Tax, auto-concludes)
     expect(turned.log.at(-1)).toMatchObject({ id: 'roll-5-p1', kind: 'roll' });
   });
 

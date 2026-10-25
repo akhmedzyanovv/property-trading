@@ -118,11 +118,12 @@ describe('GameEventsService', () => {
     expect(overlay.kind()).toBe('settlement'); // not re-opened either
   });
 
-  it('buy-offer, auction, trade toast without opening their press-open overlays', () => {
+  it('buy-offer toasts and auto-opens overlay; auction and trade toast without opening overlays', () => {
     const { source, service, overlay } = setup();
     scenarioOf(source, 'buy-decision');
     expect(kinds(service.toasts())).toEqual(['buy-offer']);
-    expect(overlay.kind()).toBeNull();
+    expect(overlay.kind()).toBe('buy-offer');
+    overlay.close();
     scenarioOf(source, 'auction-my-slot');
     expect(kinds(service.toasts())).toEqual(['buy-offer', 'auction']);
     expect(overlay.kind()).toBeNull();

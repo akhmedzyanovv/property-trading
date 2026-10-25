@@ -4,7 +4,7 @@ import { PlayerId, PlayerState } from '../../../domain/game/player';
 import { SpaceId } from '../../../domain/board/space';
 import { TITLE_DEEDS, BOARD_SPACES } from '../../../domain/board/board-data';
 import { deedForSpace } from '../../../domain/game/view/deed-view';
-import { deriveControls, type ControlView } from '../../../domain/game/view/controls-mapping';
+import { deriveControls, type ControlView, type StatusView } from '../../../domain/game/view/controls-mapping';
 import type { BuildingLevel } from '../../../domain/game/game-snapshot';
 import { GAME_STATE_SOURCE, MY_PLAYER_ID } from './game-state.token';
 import { TokenAnimationService } from './token-animation.service';
@@ -52,7 +52,7 @@ export class GameScreenStore {
   readonly controls = computed<readonly ControlView[]>(() => this.controlsView().controls);
 
   /** Waiting/blocking indicator line accompanying the controls (UI-14). */
-  readonly controlsStatus = computed<string | null>(() => this.controlsView().status);
+  readonly controlsStatus = computed<StatusView | null>(() => this.controlsView().status);
 
   /** US-F2.2: whether the engine has a started game on the table. */
   readonly started = computed(() => isGameStarted(this.snapshot()));
@@ -135,6 +135,7 @@ export class GameScreenStore {
     return {
       spaceId,
       deed,
+      names: space.names,
       name: space.names.en,
       groupId: space.groupId ?? ('stations-utilities' as const),
       owner: ownerId === null ? null : (this.playerById(ownerId)?.name ?? 'Unknown'),

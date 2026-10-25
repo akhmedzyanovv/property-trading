@@ -3,7 +3,7 @@
   #listRef
   class="log"
   role="log"
-  aria-label="Messages"
+  [attr.aria-label]="t('log.aria_label')"
   data-test="log"
   (scroll)="onScroll($any($event.target))"
 >
@@ -15,9 +15,9 @@
       [attr.data-blocking]="entry.blocking ? 'true' : null"
     >
       @if (entry.blocking) {
-        <span class="log__tag">Next roll blocked</span>
+        <span class="log__tag">{{ t('log.blocked_tag') }}</span>
       }
-      <span class="log__text">{{ entry.text }}</span>
+      <span class="log__text">{{ formatLog(entry) }}</span>
     </li>
   }
 </ol>

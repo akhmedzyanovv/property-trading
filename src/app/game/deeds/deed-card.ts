@@ -1,11 +1,13 @@
 import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
 import { GameScreenStore } from '../../core/game/game-screen-store';
+import { formatGBP } from '../../i18n/format-gbp';
+import { TranslateService } from '../../i18n/translate.service';
+import type { MessageId } from '../../i18n/messages.en';
+import type { LocalizedText } from '../../../domain/localized-text';
 
 /**
  * Read-only Title Deed card (FR-B2, UI-12): price, full rent schedule,
  * house/hotel costs (Sites) and mortgage value; owner shown from state.
- * Reaches the card from board taps and the side-panel deed list alike via
- * the shared store selection. Closes via button, ESC or backdrop.
  */
 @Component({
   selector: 'app-deed-card',
@@ -14,6 +16,7 @@ import { GameScreenStore } from '../../core/game/game-screen-store';
 })
 export class DeedCard {
   protected readonly store = inject(GameScreenStore);
+  protected readonly translate = inject(TranslateService);
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
@@ -39,6 +42,14 @@ export class DeedCard {
     });
   }
 
+  protected t(id: MessageId, params?: Record<string, string | number>): string {
+    return this.translate.t(id, params);
+  }
+
+  protected spaceName(view: { names?: LocalizedText; name: string }): string {
+    return this.translate.select(view.names ?? { en: view.name, ru: view.name });
+  }
+
   protected close(): void {
     this.store.closeDeed();
     this.dialog().nativeElement.open = false;
@@ -57,7 +68,7 @@ export class DeedCard {
   }
 
   protected gbp(amount: number): string {
-    return `£${amount.toLocaleString('en-GB')}`;
+    return formatGBP(amount);
   }
 
   private restoreFocus(): void {

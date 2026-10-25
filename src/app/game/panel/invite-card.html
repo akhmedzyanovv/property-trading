@@ -1,5 +1,5 @@
 @if (store.isRoomActive()) {
-  <section class="invite" aria-label="Room invite">
+  <section class="invite" [attr.aria-label]="t('invite.aria_label')">
     <div class="invite__header">
       <span class="invite__dot" [attr.data-status]="store.status()" aria-hidden="true"></span>
       <span class="invite__status">{{ statusLine() }}</span>
@@ -12,7 +12,7 @@
     }
 
     @if (store.seats().length > 0) {
-      <ul class="invite__seats" aria-label="Seats in join order">
+      <ul class="invite__seats" [attr.aria-label]="t('invite.seats_aria_label')">
         @for (seat of store.seats(); track seat.seat) {
           <li class="invite__seat">{{ seatLabel(seat) }}</li>
         }
@@ -26,11 +26,11 @@
       <div class="invite__actions">
         @if (store.canShare) {
           <button type="button" class="invite__btn invite__btn--primary" (click)="share()">
-            Share
+            {{ t('invite.share') }}
           </button>
         }
         <button type="button" class="invite__btn invite__btn--copy" (click)="copy()">
-          {{ store.copied() ? 'Copied ✓' : 'Copy link' }}
+          {{ store.copied() ? t('invite.copied') : t('invite.copy_link') }}
         </button>
       </div>
     }

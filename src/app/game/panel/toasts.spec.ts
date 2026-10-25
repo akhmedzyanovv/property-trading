@@ -76,7 +76,11 @@ describe('Toasts', () => {
         id: 'f-log-950',
         kind: 'salary' as const,
         players: [0],
-        text: 'Femi collected the GO salary.',
+        payload: {
+          kind: 'salary',
+          playerId: 5,
+          amount: 200,
+        },
       }],
     });
     expect(el().querySelectorAll('[data-test="toast"]').length).toBe(2);
@@ -89,11 +93,16 @@ describe('Toasts', () => {
         id: 'f-log-951',
         kind: 'rent' as const,
         players: [2, 0],
-        text: 'Chiara paid £20 rent to Alice.',
+        payload: {
+          kind: 'rent',
+          payerId: 2,
+          recipientId: 0,
+          amount: 20,
+        },
       }],
     });
     const text = el().querySelector('[data-test="toast"]')?.textContent ?? '';
-    expect(text).toContain('Chiara paid £20 rent to Alice.');
+    expect(text).toContain('Chiara paid £20 rent to Alice');
   });
 
   it('dismiss removes the toast and stops the expiry timer (no relapse)', () => {

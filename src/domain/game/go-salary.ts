@@ -33,7 +33,11 @@ export function applyGoSalary(
   const salaryLog: LogEntry = {
     id: `salary-${state.log.length}-p${playerId}`,
     kind: 'salary',
-    text: `${player.name} collected the £200 GO salary.`,
+    payload: {
+      kind: 'salary',
+      playerId,
+      amount: GO_SALARY,
+    },
     players: [playerId],
   };
 

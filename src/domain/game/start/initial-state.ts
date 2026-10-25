@@ -4,7 +4,7 @@ import type { Topic } from '../../room/topic';
 import type { LogEntry } from '../log-entry';
 import type { GameSnapshot, RollOffState } from '../game-snapshot';
 import type { PlayerId } from '../player';
-import { deckSeedsLogText, deriveDeckSeeds } from '../deck-seed';
+import { deriveDeckSeeds, formatDeckSeedHex } from '../deck-seed';
 import type { StartRosterEntry } from './roster';
 
 /**
@@ -26,7 +26,7 @@ const SETUP_LOG: readonly LogEntry[] = [
   {
     id: 'setup-1',
     kind: 'setup',
-    text: 'Game started — every token on GO with £1,500; the Bank holds all deeds and the full building stock.',
+    payload: { kind: 'setup', event: 'started' },
   },
 ];
 
@@ -103,7 +103,16 @@ export function createInitialGameState(
     // US-F2.4 seed entry (D27) follows the SETUP_LOG precedent verbatim.
     log: [
       ...SETUP_LOG,
-      { id: 'setup-2', kind: 'setup', text: deckSeedsLogText(deckSeeds) },
+      {
+        id: 'setup-2',
+        kind: 'setup',
+        payload: {
+          kind: 'setup',
+          event: 'deck-seeds',
+          chanceSeed: formatDeckSeedHex(deckSeeds.chance),
+          chestSeed: formatDeckSeedHex(deckSeeds.chest),
+        },
+      },
     ],
     positions,
     buildings: {},

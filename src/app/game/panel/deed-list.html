@@ -1,7 +1,7 @@
-<div class="deeds" aria-label="Title deeds">
+<div class="deeds" [attr.aria-label]="t('deed.list_aria_label')">
   @for (group of groups(); track group.groupId) {
     <section class="deeds__group" [attr.data-group]="group.groupId">
-      <h4 class="deeds__label">{{ group.label }}</h4>
+      <h4 class="deeds__label">{{ groupLabel(group.groupId) }}</h4>
       <ul class="deeds__entries">
         @for (entry of group.entries; track entry.spaceId) {
           <li>
@@ -10,12 +10,12 @@
               class="deeds__entry"
               (click)="store.openDeed(entry.spaceId)"
             >
-              <span class="deeds__name">{{ entry.name }}</span>
+              <span class="deeds__name">{{ spaceName(entry) }}</span>
               <span class="deeds__owner">
                 @if (entry.ownerId !== null) {
                   {{ ownerName(entry.ownerId) }}
                 } @else {
-                  unowned
+                  {{ t('deed.unowned_lower') }}
                 }
               </span>
             </button>

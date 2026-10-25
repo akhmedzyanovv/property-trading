@@ -2,14 +2,13 @@ import { Component, computed, inject } from '@angular/core';
 import { RoomSessionStore } from '../../core/room/room-session-store';
 import { SELF_PEER_ID } from '../../../application/room/room-session';
 import { MAX_PLAYERS, type Seat } from '../../../domain/room/seats';
-import { REFUSED_FULL_BANNER, REFUSED_STARTED_BANNER } from '../../../domain/room/admission';
+import { TranslateService } from '../../i18n/translate.service';
+import type { MessageId } from '../../i18n/messages.en';
 
 /**
  * US-F1.1/F1.2 invite card (side panel, above the roster): link + Share/Copy
  * handoff with a live presence line, the join-order seat strip and the
- * sticky refused-full banner. Shown only while a room session is active;
- * the fixture board beneath stays the confirmed dev stand-in until F2's
- * lobby replaces this state.
+ * sticky refused-full banner. Shown only while a room session is active.
  */
 @Component({
   selector: 'app-invite-card',
@@ -18,36 +17,39 @@ import { REFUSED_FULL_BANNER, REFUSED_STARTED_BANNER } from '../../../domain/roo
 })
 export class InviteCard {
   protected readonly store = inject(RoomSessionStore);
+  protected readonly translate = inject(TranslateService);
 
   /** Capacity text fragment used by the open-room status line (FR-A1). */
   protected readonly MAX_PLAYERS = MAX_PLAYERS;
 
-  /** Presence/status line: seat fill from the ledger (self included). The
-   *  ledger is the single honest occupancy source (F-3), so the old remote
-   *  peer count is no longer printed beside it. */
+  protected t(id: MessageId, params?: Record<string, string | number>): string {
+    return this.translate.t(id, params);
+  }
+
+  /** Presence/status line: seat fill from the ledger (self included). */
   protected readonly statusLine = computed(() => {
     const status = this.store.status();
     switch (status) {
       case 'error':
-        return 'Connection failed — retrying the link open is F1.4 scope';
+        return this.translate.t('invite.status_error');
       case 'open': {
         const seated = this.store.seats().length;
         return seated === 0
-          ? 'Room open — share the link to invite players'
-          : `Room open · ${seated} of ${MAX_PLAYERS} seats filled`;
+          ? this.translate.t('invite.status_open_empty')
+          : this.translate.t('invite.status_open_seated', { seated, max: MAX_PLAYERS });
       }
       case 'idle':
-        return 'Left the room';
+        return this.translate.t('invite.status_idle');
       default:
-        return 'Connecting to the room…';
+        return this.translate.t('invite.status_connecting');
     }
   });
 
   /** Banner copy for refusal outcomes (D31, D32). */
   protected readonly refusedBanner = computed<string | null>(() => {
     const admission = this.store.admission();
-    if (admission === 'refused-full') return REFUSED_FULL_BANNER;
-    if (admission === 'refused-started') return REFUSED_STARTED_BANNER;
+    if (admission === 'refused-full') return this.translate.t('invite.refused_full');
+    if (admission === 'refused-started') return this.translate.t('invite.refused_started');
     return null;
   });
 
@@ -59,8 +61,11 @@ export class InviteCard {
     return seat.seat === this.store.mySeat() ||
       seat.peerId === this.store.selfPeerId() ||
       seat.peerId === SELF_PEER_ID
-      ? `You (seat ${seat.seat + 1})`
-      : `Seat ${seat.seat + 1} · peer ••${seat.peerId.slice(-4)}`;
+      ? this.translate.t('invite.seat_self', { seat: seat.seat + 1 })
+      : this.translate.t('invite.seat_other', {
+          seat: seat.seat + 1,
+          peerId: seat.peerId.slice(-4),
+        });
   }
 
   protected share(): void {

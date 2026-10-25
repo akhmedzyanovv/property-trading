@@ -7,7 +7,7 @@
         <button
           type="button"
           class="toast__dismiss"
-          aria-label="Dismiss notification"
+          [attr.aria-label]="t('toast.dismiss')"
           (click)="events.dismiss(toast.id)"
         >
           ×

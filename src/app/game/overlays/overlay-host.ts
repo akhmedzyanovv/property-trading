@@ -1,6 +1,8 @@
 import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { SituationOverlayService } from '../../core/game/overlay/situation-overlay.service';
+import { TranslateService } from '../../i18n/translate.service';
+import type { MessageId } from '../../i18n/messages.en';
 
 /**
  * Renders the active situation overlay in a native `<dialog>` (modal, D16):
@@ -18,6 +20,7 @@ import { SituationOverlayService } from '../../core/game/overlay/situation-overl
 })
 export class OverlayHost {
   protected readonly overlay = inject(SituationOverlayService);
+  protected readonly translate = inject(TranslateService);
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
@@ -41,6 +44,10 @@ export class OverlayHost {
         this.restoreFocus();
       }
     });
+  }
+
+  protected t(id: MessageId): string {
+    return this.translate.t(id);
   }
 
   protected closeDialog(): void {

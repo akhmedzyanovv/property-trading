@@ -171,20 +171,20 @@ const FIXTURE_DECK_SEEDS: DeckSeeds = {
  */
 /** Chronological seed covering every UI-13 event family (US-F13.4). */
 const BASE_LOG: readonly LogEntry[] = [
-  { id: 'f-log-1', kind: 'connection', players: [1], text: 'Ben joined the room.' },
-  { id: 'f-log-2', kind: 'connection', players: [4], text: 'Eva reconnected — the board self-healed from state replay (F12 posture).' },
-  { id: 'f-log-3', kind: 'roll', players: [5], text: 'Femi rolled 9 and moved to GO.' },
-  { id: 'f-log-4', kind: 'salary', players: [5], text: 'Femi collected the £200 GO salary.' },
-  { id: 'f-log-5', kind: 'buy', players: [1], text: 'Ben bought Orange Site 1 for £180.' },
-  { id: 'f-log-6', kind: 'rent', players: [2, 0], text: 'Chiara paid £20 rent to Alice — collected automatically, no roll blocked (D9).' },
-  { id: 'f-log-7', kind: 'tax', players: [3], text: 'Dario paid £100 tax.' },
-  { id: 'f-log-8', kind: 'card', players: [5], text: 'Femi draws a Chance card.' },
-  { id: 'f-log-9', kind: 'debt', players: [1], text: 'Ben settled his £220 debt — the claim closed.' },
-  { id: 'f-log-10', kind: 'auction', players: [3], text: 'Auction closed — Dario won Red Site 1 at £210.' },
-  { id: 'f-log-11', kind: 'trade', players: [3, 4], text: 'A trade between Dario and Eva was accepted.' },
-  { id: 'f-log-12', kind: 'jail', players: [1], text: 'Ben was moved to jail by the Go-To-Jail corner.' },
+  { id: 'f-log-1', kind: 'connection', players: [1], payload: { kind: 'connection', event: 'joined', playerId: 1 } },
+  { id: 'f-log-2', kind: 'connection', players: [4], payload: { kind: 'connection', event: 'reconnected', playerId: 4 } },
+  { id: 'f-log-3', kind: 'roll', players: [5], payload: { kind: 'roll', playerId: 5, total: 9, destination: 0 } },
+  { id: 'f-log-4', kind: 'salary', players: [5], payload: { kind: 'salary', playerId: 5, amount: 200 } },
+  { id: 'f-log-5', kind: 'buy', players: [1], payload: { kind: 'buy', playerId: 1, spaceName: 'Orange Site 1', amount: 180 } },
+  { id: 'f-log-6', kind: 'rent', players: [2, 0], payload: { kind: 'rent', payerId: 2, recipientId: 0, amount: 20 } },
+  { id: 'f-log-7', kind: 'tax', players: [3], payload: { kind: 'tax', playerId: 3, amount: 100 } },
+  { id: 'f-log-8', kind: 'card', players: [5], payload: { kind: 'card', playerId: 5, deck: 'chance' } },
+  { id: 'f-log-9', kind: 'debt', players: [1], payload: { kind: 'debt', event: 'settled', debtorId: 1, amount: 220 } },
+  { id: 'f-log-10', kind: 'auction', players: [3], payload: { kind: 'auction', event: 'won', winnerId: 3, spaceName: 'Red Site 1', amount: 210 } },
+  { id: 'f-log-11', kind: 'trade', players: [3, 4], payload: { kind: 'trade', event: 'accepted', playerA: 3, playerB: 4 } },
+  { id: 'f-log-12', kind: 'jail', players: [1], payload: { kind: 'jail', playerId: 1, source: 'go-to-jail' } },
   // Peer leave (AC-5, NFR-1): the connection family also records departures.
-  { id: 'f-log-13', kind: 'connection', players: [1], text: 'Ben left the room.' },
+  { id: 'f-log-13', kind: 'connection', players: [1], payload: { kind: 'connection', event: 'left', playerId: 1 } },
 ] as const;
 
 /**
@@ -253,7 +253,7 @@ function scenarioState(key: FixtureScenarioKey): {
         outcome: null,
         log: [
           ...BASE_LOG,
-          { id: 'f-log-14', kind: 'auction', players: [0], text: 'Alice declined to buy Golem Brewhouse — auction opens.', blocking: true },
+          { id: 'f-log-14', kind: 'auction', players: [0], payload: { kind: 'auction', event: 'declined', playerId: 0, spaceName: 'Golem Brewhouse' }, blocking: true },
         ],
         positionsPatch: { 0: 1 }, // the demo landing on Golem Brewhouse
         ...unownedSpaceOne,
@@ -266,7 +266,7 @@ function scenarioState(key: FixtureScenarioKey): {
         outcome: null,
         log: [
           ...BASE_LOG,
-          { id: 'f-log-14', kind: 'auction', players: [2], text: 'Auction open — Chiara bids £10.', blocking: true },
+          { id: 'f-log-14', kind: 'auction', players: [2], payload: { kind: 'auction', event: 'bid', bidderId: 2, amount: 10 }, blocking: true },
         ],
         positionsPatch: { 0: 1 },
         ...unownedSpaceOne,
@@ -279,7 +279,7 @@ function scenarioState(key: FixtureScenarioKey): {
         outcome: null,
         log: [
           ...BASE_LOG,
-          { id: 'f-log-14', kind: 'auction', players: [0, 2], text: 'Auction open — Alice passed, Chiara bids £10.', blocking: true },
+          { id: 'f-log-14', kind: 'auction', players: [0, 2], payload: { kind: 'auction', event: 'pass-and-bid', passerId: 0, bidderId: 2, amount: 10 }, blocking: true },
         ],
         positionsPatch: { 0: 1 },
         ...unownedSpaceOne,
@@ -290,7 +290,7 @@ function scenarioState(key: FixtureScenarioKey): {
         turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 },
         flow: null,
         outcome: null,
-        log: [...BASE_LOG, { id: 'f-log-14', kind: 'card', players: [0], text: 'Alice draws a Community Chest card.' }],
+        log: [...BASE_LOG, { id: 'f-log-14', kind: 'card', players: [0], payload: { kind: 'card', playerId: 0, deck: 'chest' } }],
       };
     case 'jailed-turn':
       return {
@@ -298,7 +298,7 @@ function scenarioState(key: FixtureScenarioKey): {
         turn: turnFor(0),
         flow: null,
         outcome: null,
-        log: [...BASE_LOG, { id: 'f-log-14', kind: 'jail', players: [0], text: 'Alice starts a jailed turn.' }],
+        log: [...BASE_LOG, { id: 'f-log-14', kind: 'jail', players: [0], payload: { kind: 'jail', event: 'turn-start', playerId: 0 } }],
         positionsPatch: { 0: 10 }, // jailed tokens stand on the Jail corner (FR-I2)
       };
     case 'jailed-turn-no-goojf':
@@ -307,7 +307,7 @@ function scenarioState(key: FixtureScenarioKey): {
         turn: turnFor(0),
         flow: null,
         outcome: null,
-        log: [...BASE_LOG, { id: 'f-log-14', kind: 'jail', players: [0], text: 'Alice starts a jailed turn.' }],
+        log: [...BASE_LOG, { id: 'f-log-14', kind: 'jail', players: [0], payload: { kind: 'jail', event: 'turn-start', playerId: 0 } }],
         positionsPatch: { 0: 10 },
       };
     case 'jailed-fine':
@@ -316,7 +316,7 @@ function scenarioState(key: FixtureScenarioKey): {
         turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 },
         flow: null,
         outcome: null,
-        log: [...BASE_LOG, { id: 'f-log-14', kind: 'jail', players: [0], text: 'Alice charged the £50 jail fine.' }],
+        log: [...BASE_LOG, { id: 'f-log-14', kind: 'jail', players: [0], payload: { kind: 'jail', event: 'fine', playerId: 0, amount: 50 } }],
         positionsPatch: { 0: 10 },
       };
     case 'debt-creditor':
@@ -327,7 +327,7 @@ function scenarioState(key: FixtureScenarioKey): {
         outcome: null,
         log: [
           ...BASE_LOG,
-          { id: 'f-log-14', kind: 'debt', players: [0, 2], text: 'Chiara owes Alice £220 — settlement pending.', blocking: true },
+          { id: 'f-log-14', kind: 'debt', players: [0, 2], payload: { kind: 'debt', event: 'pending', debtorId: 2, creditorId: 0, amount: 220 }, blocking: true },
         ],
       };
     case 'debt-debtor':
@@ -338,7 +338,7 @@ function scenarioState(key: FixtureScenarioKey): {
         outcome: null,
         log: [
           ...BASE_LOG,
-          { id: 'f-log-14', kind: 'debt', players: [0, 2], text: 'Alice owes Chiara £220 — settlement pending.', blocking: true },
+          { id: 'f-log-14', kind: 'debt', players: [0, 2], payload: { kind: 'debt', event: 'pending', debtorId: 0, creditorId: 2, amount: 220 }, blocking: true },
         ],
       };
     case 'trade-offer':
@@ -347,7 +347,7 @@ function scenarioState(key: FixtureScenarioKey): {
         turn: turnFor(2),
         flow: { kind: 'trade-offer', from: 2, to: 0 },
         outcome: null,
-        log: [...BASE_LOG, { id: 'f-log-14', kind: 'trade', players: [2, 0], text: 'Chiara offers a trade to Alice.' }],
+        log: [...BASE_LOG, { id: 'f-log-14', kind: 'trade', players: [2, 0], payload: { kind: 'trade', event: 'offered', fromId: 2, toId: 0 } }],
       };
     case 'turn-ended':
       return {
@@ -355,7 +355,7 @@ function scenarioState(key: FixtureScenarioKey): {
         turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false, doublesCount: 0 },
         flow: null,
         outcome: null,
-        log: [...BASE_LOG, { id: 'f-log-14', kind: 'roll', players: [0], text: 'Alice ends her turn.' }],
+        log: [...BASE_LOG, { id: 'f-log-14', kind: 'roll', players: [0], payload: { kind: 'roll', event: 'turn-ended', playerId: 0 } }],
       };
     case 'game-over':
       return {
@@ -363,7 +363,7 @@ function scenarioState(key: FixtureScenarioKey): {
         turn: null,
         flow: null,
         outcome: { winner: 0 },
-        log: [...BASE_LOG, { id: 'f-log-14', kind: 'connection', text: 'Alice wins the game.' }],
+        log: [...BASE_LOG, { id: 'f-log-14', kind: 'connection', payload: { kind: 'connection', event: 'winner', winnerId: 0 } }],
       };
   }
 }

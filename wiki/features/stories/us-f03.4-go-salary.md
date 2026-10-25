@@ -17,12 +17,12 @@ the Bank (£200, FR-D4). Card-driven crossing is [[f06-cards]] FR-G2 work, but
 the salary rule is owned here.
 
 **Acceptance criteria:**
-- [ ] A clockwise move whose path crosses or stops on GO pays exactly £200
+- [x] A clockwise move whose path crosses or stops on GO pays exactly £200
   from the Bank, once, automatically.
-- [ ] A card that advances a player across or onto GO pays the salary.
-- [ ] A jailing move (Go To Jail corner, Go To Jail card, third doubles) pays
+- [x] A card that advances a player across or onto GO pays the salary.
+- [x] A jailing move (Go To Jail corner, Go To Jail card, third doubles) pays
   nothing.
-- [ ] A backwards move (e.g. the most-down-market Site via a card) pays
+- [x] A backwards move (e.g. the most-down-market Site via a card) pays
   nothing.
 
 **Testing use cases:**

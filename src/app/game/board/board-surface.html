@@ -1,5 +1,5 @@
 <div class="board-viewport">
-  <div class="board" aria-label="Board">
+  <div class="board" [attr.aria-label]="t('board.aria_label')">
     @for (space of spaces; track space.id) {
       <button
         type="button"
@@ -47,7 +47,7 @@
             }
           }
         </span>
-        <span class="space__name">{{ space.names.en }}</span>
+        <span class="space__name">{{ spaceName(space) }}</span>
 
         @if (buildingLevel(space); as level) {
           @if (isHotel(level)) {
@@ -72,13 +72,13 @@
       </button>
     }
 
-    <div class="centre-well" data-test="centre-well" aria-label="Dice read-out">
+    <div class="centre-well" data-test="centre-well" [attr.aria-label]="t('board.centre_well_aria_label')">
       @if (centreDice(); as dice) {
         <span class="die" data-test="die-1">{{ dice[0] }}</span>
         <span class="die" data-test="die-2">{{ dice[1] }}</span>
         <span class="dice__total" data-test="dice-total">{{ diceTotal() }}</span>
       } @else {
-        <span class="centre-well__hint">Property Trading</span>
+        <span class="centre-well__hint">{{ appTitle }}</span>
       }
     </div>
 

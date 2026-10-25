@@ -310,7 +310,13 @@ export function rollOffSnapshot(
           {
             id: 'rloff-r1-p0',
             kind: 'roll' as const,
-            text: 'Player 1 rolled 3 + 4 = 7 (opening roll-off)',
+            payload: {
+              kind: 'roll',
+              context: 'roll-off',
+              playerId: 0,
+              dice: [3, 4],
+              total: 7,
+            },
             players: [0],
           },
         ],
@@ -324,9 +330,42 @@ export function rollOffSnapshot(
         rollOff: { round: 2, eligible: [0, 1], rolls: {} },
         log: [
           ...base.log,
-          { id: 'rloff-r1-p0', kind: 'roll' as const, text: 'Player 1 rolled 1 + 3 = 4 (opening roll-off)', players: [0] },
-          { id: 'rloff-r1-p1', kind: 'roll' as const, text: 'Player 2 rolled 2 + 2 = 4 (opening roll-off)', players: [1] },
-          { id: 'rloff-tie-r1', kind: 'roll' as const, text: 'Player 1 and Player 2 tied at the top with a 4 — they roll again.', players: [0, 1] },
+          {
+            id: 'rloff-r1-p0',
+            kind: 'roll' as const,
+            payload: {
+              kind: 'roll',
+              context: 'roll-off',
+              playerId: 0,
+              dice: [1, 3],
+              total: 4,
+            },
+            players: [0],
+          },
+          {
+            id: 'rloff-r1-p1',
+            kind: 'roll' as const,
+            payload: {
+              kind: 'roll',
+              context: 'roll-off',
+              playerId: 1,
+              dice: [2, 2],
+              total: 4,
+            },
+            players: [1],
+          },
+          {
+            id: 'rloff-tie-r1',
+            kind: 'roll' as const,
+            payload: {
+              kind: 'roll',
+              event: 'tie',
+              context: 'roll-off-tie',
+              tiedPlayers: [0, 1],
+              total: 4,
+            },
+            players: [0, 1],
+          },
         ],
       };
     }

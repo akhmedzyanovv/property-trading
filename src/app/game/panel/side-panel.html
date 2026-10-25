@@ -1,4 +1,4 @@
-<aside class="panel" aria-label="Players and messages">
+<aside class="panel" [attr.aria-label]="t('side_panel.aria_label')">
   <!--
     Players wrapper: a fixed grid item on mobile (summary when collapsed,
     capped scrollable roster when expanded); virtual box (`display: contents`)
@@ -14,7 +14,7 @@
       [attr.aria-controls]="'roster-full'"
       (click)="toggleRoster()"
     >
-      <span class="panel__summary-title">Players</span>
+      <span class="panel__summary-title">{{ t('side_panel.players_title') }}</span>
       <span class="panel__summary-data">{{ summary() }}</span>
       <span class="panel__summary-caret" aria-hidden="true">{{ rosterExpanded() ? '▲' : '▼' }}</span>
     </button>

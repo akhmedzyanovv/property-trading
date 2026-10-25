@@ -77,9 +77,15 @@ describe('US-F2.3 roll-off — AC-1 (highest total takes the first turn)', () =>
     expect(final.log.at(-1)).toMatchObject({
       id: 'rloff-decision-r1',
       kind: 'setup',
+      payload: {
+        kind: 'setup',
+        event: 'roll-off-winner',
+        winnerId: 2,
+        total: 8,
+        round: 1,
+      },
       players: [2],
     });
-    expect(final.log.at(-1)?.text).toContain('Player 3 takes the first turn with the highest opening roll of 8');
     // The decided state exposes no roll-off and the winner's first turn.
     expect(final.rollOff).toBeNull();
   });

@@ -1,7 +1,7 @@
 <div class="controls">
-  @if (store.controlsStatus(); as statusText) {
+  @if (statusText(); as text) {
     <p class="controls__status" role="status" aria-live="polite" data-test="status">
-      {{ statusText }}
+      {{ text }}
     </p>
   }
 
@@ -13,13 +13,13 @@
           class="controls__button"
           [class.controls__button--disabled]="view.disabled"
           [disabled]="view.disabled"
-          [title]="view.reason ?? null"
+          [title]="formatReason(view.reason) ?? null"
           (click)="press(view.id)"
         >
-          {{ view.label }}
+          {{ controlLabel(view) }}
         </button>
         @if (view.disabled && view.reason) {
-          <span class="controls__reason" data-test="reason">{{ view.reason }}</span>
+          <span class="controls__reason" data-test="reason">{{ formatReason(view.reason) }}</span>
         }
       </span>
     }

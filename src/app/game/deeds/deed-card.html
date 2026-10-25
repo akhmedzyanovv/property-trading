@@ -9,18 +9,18 @@
 >
   @if (store.selectedDeedView(); as view) {
     <div class="deed__card" [attr.data-group]="view.groupId">
-      <p class="deed__eyebrow">Title Deed</p>
-      <h3 class="deed__name">{{ view.name }}</h3>
+      <p class="deed__eyebrow">{{ t('deed.title_deed') }}</p>
+      <h3 class="deed__name">{{ spaceName(view) }}</h3>
       <p class="deed__owner">
         @if (view.owner; as owner) {
-          Owned by {{ owner }}
+          {{ t('deed.owned_by', { owner }) }}
         } @else {
-          Unowned
+          {{ t('deed.unowned') }}
         }
       </p>
       <dl class="deed__rows">
         <div class="deed__row deed__row--price">
-          <dt>Price</dt>
+          <dt>{{ t('deed.price') }}</dt>
           <dd>{{ gbp(view.deed.price) }}</dd>
         </div>
 
@@ -30,13 +30,13 @@
               <dt>
                 @switch ($index) {
                   @case (0) {
-                    Rent (unimproved)
+                    {{ t('deed.rent_unimproved') }}
                   }
                   @case (5) {
-                    Rent with hotel
+                    {{ t('deed.rent_hotel') }}
                   }
                   @default {
-                    Rent with {{ $index }} house{{ $index > 1 ? 's' : '' }}
+                    {{ t('deed.rent_houses', { count: $index, plural: $index > 1 ? 's' : '' }) }}
                   }
                 }
               </dt>
@@ -44,28 +44,28 @@
             </div>
           }
           <div class="deed__row">
-            <dt>House cost</dt>
+            <dt>{{ t('deed.house_cost') }}</dt>
             <dd>{{ gbp(view.deed.houseCost) }}</dd>
           </div>
           <div class="deed__row">
-            <dt>Hotel cost</dt>
+            <dt>{{ t('deed.hotel_cost') }}</dt>
             <dd>{{ gbp(view.deed.hotelCost) }}</dd>
           </div>
         } @else if ('rentScale' in view.deed) {
           @for (rent of view.deed.rentScale; track $index) {
             <div class="deed__row">
-              <dt>Rent with {{ $index + 1 }} owned</dt>
+              <dt>{{ t('deed.rent_station_owned', { count: $index + 1 }) }}</dt>
               <dd>{{ gbp(rent) }}</dd>
             </div>
           }
         }
 
         <div class="deed__row">
-          <dt>Mortgage value</dt>
+          <dt>{{ t('deed.mortgage_value') }}</dt>
           <dd>{{ gbp(view.deed.mortgageValue) }}</dd>
         </div>
       </dl>
-      <button type="button" class="deed__close" aria-label="Close deed card" (click)="close()">
+      <button type="button" class="deed__close" [attr.aria-label]="t('deed.close')" (click)="close()">
         ×
       </button>
     </div>

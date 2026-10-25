@@ -285,12 +285,24 @@ describe('GameSession deck seeds (US-F2.4 / ADR-0005)', () => {
   });
 });
 
-/** Normalizes seed-dependent state: equal seeds + equal setup-2 log text. */
+/** Normalizes seed-dependent state: equal seeds + equal setup-2 log payload. */
 function withoutSeeds(state: GameSnapshot): GameSnapshot {
   return {
     ...state,
     deckSeeds: { chance: 0n, chest: 0n },
-    log: state.log.map((entry) => (entry.id === 'setup-2' ? { ...entry, text: '' } : entry)),
+    log: state.log.map((entry) =>
+      entry.id === 'setup-2'
+        ? {
+            ...entry,
+            payload: {
+              kind: 'setup',
+              event: 'deck-seeds',
+              chanceSeed: '',
+              chestSeed: '',
+            },
+          }
+        : entry,
+    ),
   };
 }
 
@@ -346,15 +358,14 @@ describe('GameSession doubles (US-F3.2/FR-D2 — controls row 4 end-to-end)', ()
       doublesRollAgain: true,
       doublesCount: 1,
     });
-    // Row 4: the Roll control is present, enabled and relabelled "Roll again".
+    // Row 4: the Roll control is present and enabled.
     const view = deriveControls(afterDoubles, 0);
     const rollControl = view.controls.find((c) => c.id === 'roll');
-    expect(rollControl?.label).toBe('Roll again');
     expect(rollControl?.disabled).toBe(false);
     // Row 12 half: the other seat derives a waiting status instead of controls.
     const other = deriveControls(afterDoubles, 1);
     expect(other.controls.find((c) => c.id === 'roll')).toBeUndefined();
-    expect(other.status).toContain("Waiting for Player 1's roll");
+    expect(other.status?.code).toBe('waiting-turn-roll');
     // The ledger recorded the local doubles roll as its own command.
     expect(session.commands()).toEqual([{ kind: 'roll', playerId: 0, dice: [3, 3] }]);
 

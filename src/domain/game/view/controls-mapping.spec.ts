@@ -6,11 +6,8 @@ import type { PlayerState } from '../player';
 /**
  * US-F13.3 — engine-side unit tests of the binding state → available-controls
  * mapping (plain Node, NFR-2). Every mapped row renders exactly its controls;
- * unavailable-but-applicable controls are disabled with a reason; impossible
+ * unavailable-but-applicable controls are disabled with a ReasonView; impossible
  * ones are absent.
- *
- * Snapshot builders live here (domain-local) — the domain layer never imports
- * the application fixture.
  */
 
 const ME = 0; // the demo viewer seat
@@ -41,10 +38,8 @@ function snapshot(over: Partial<GameSnapshot> = {}): GameSnapshot {
     mortgaged: {},
     buildingStock: { houses: 32, hotels: 12 },
     lastMovement: null,
-    // US-F2.4: started states carry the recorded seeds (fixed at start);
-    // this control mapping never reads them.
     deckSeeds: { chance: 0x5e82bb285714ece0n, chest: 0x110abc9f50f8ff0cn },
-    rollOff: null, // turn = awaiting-roll seed stands past the opening roll-off
+    rollOff: null,
     ...over,
   };
 }
@@ -73,9 +68,8 @@ describe('US-F13.3 controls mapping', () => {
     expect(derive(state).status).toBeNull();
   });
 
-  it('row 4 — doubles: rolls again with the Roll-again label (FR-D2)', () => {
+  it('row 4 — doubles: rolls again (FR-D2)', () => {
     const roll = controlOf(snapshot({ turn: { player: 0, phase: 'awaiting-roll', doublesRollAgain: true, doublesCount: 1 } }), 'roll');
-    expect(roll?.label).toBe('Roll again');
     expect(roll?.disabled).toBe(false);
   });
 
@@ -84,35 +78,35 @@ describe('US-F13.3 controls mapping', () => {
     expect(enabled(state)).toEqual(expect.arrayContaining(['buy', 'decline-buy']));
     const roll = controlOf(state, 'roll');
     expect(roll?.disabled).toBe(true);
-    expect(roll?.reason).toBeTruthy();
-    // Any-time stays available until the auction opens (A2).
+    expect(roll?.reason?.code).toBe('landing-not-resolved');
     expect(controlOf(state, 'trade')?.disabled).toBe(false);
   });
 
   it('row 2 (other seat) — waiting indicator; Play controls hidden', () => {
     const state = snapshot({ flow: { kind: 'buy-decision', player: 0, space: 1 } });
     const other = derive(state, 2);
-    expect(other.status).toContain('Waiting for');
+    expect(other.status?.code).toBe('waiting-purchase-decision');
+    expect(other.status?.params?.['name']).toBe('Alice');
     expect(controlOf(state, 'buy', 2)).toBeUndefined();
     expect(controlOf(state, 'roll', 2)).toBeUndefined();
   });
 
   it('row 2 — buy decision: buy disabled when cash cannot cover the deed price ("cash checked", FR-E1)', () => {
-    // Space 1 is a Brown Site: deed price £60 in the authoritative data.
     const short = snapshot({
       players: [{ ...ALICE, cash: 59 }, CHIARA, DARIO],
       flow: { kind: 'buy-decision', player: 0, space: 1 },
     });
     const buy = controlOf(short, 'buy');
     expect(buy?.disabled).toBe(true);
-    expect(buy?.reason).toContain('Not enough cash for £60');
-    // One pound more makes it affordable again — the guard is data-driven.
+    expect(buy?.reason?.code).toBe('not-enough-cash');
+    expect(buy?.reason?.params?.['amount']).toBe(60);
+
     const affordable = snapshot({
       players: [{ ...ALICE, cash: 60 }, CHIARA, DARIO],
       flow: { kind: 'buy-decision', player: 0, space: 1 },
     });
     expect(controlOf(affordable, 'buy')?.disabled).toBe(false);
-    // Non-deed landing spaces never disable the buy control via price.
+
     const nonDeed = snapshot({ flow: { kind: 'buy-decision', player: 0, space: 4 } });
     expect(controlOf(nonDeed, 'buy')?.disabled).toBe(false);
   });
@@ -123,8 +117,8 @@ describe('US-F13.3 controls mapping', () => {
     });
     expect(enabled(state)).toEqual(expect.arrayContaining(['bid', 'pass']));
     expect(controlOf(state, 'trade')?.disabled).toBe(true);
-    expect(controlOf(state, 'trade')?.reason).toBe('Auction in progress');
-    expect(derive(state).status).toContain('Auction in progress');
+    expect(controlOf(state, 'trade')?.reason?.code).toBe('auction-in-progress');
+    expect(derive(state).status?.code).toBe('auction-highest-bid');
   });
 
   it('row 3 — auction, cannot outbid: Bid disabled with a cash reason', () => {
@@ -133,27 +127,28 @@ describe('US-F13.3 controls mapping', () => {
       flow: { kind: 'auction', slot: 0, passed: [], currentBid: 10, cause: 'bankruptcy' },
     });
     expect(controlOf(state, 'bid')?.disabled).toBe(true);
-    expect(controlOf(state, 'bid')?.reason).toContain('cash');
+    expect(controlOf(state, 'bid')?.reason?.code).toBe('bid-exceeds-cash');
     expect(controlOf(state, 'pass')?.disabled).toBe(false);
   });
 
   it('row 3 — auction, not my slot: Bid/Pass visible-disabled with the waiting reason', () => {
     const state = snapshot({ flow: { kind: 'auction', slot: 2, passed: [], currentBid: 10, cause: 'decline' } });
     expect(controlOf(state, 'bid')?.disabled).toBe(true);
-    expect(controlOf(state, 'bid')?.reason).toContain('Waiting for');
+    expect(controlOf(state, 'bid')?.reason?.code).toBe('auction-waiting-slot');
+    expect(controlOf(state, 'bid')?.reason?.params?.['name']).toBe('Chiara');
     expect(controlOf(state, 'pass')?.disabled).toBe(true);
-    // The blocked Roll belongs to the turn holder only (UI-14 default:
-    // state-impossible for others). Viewer=3 is neither turn nor slot:
+
     const bystander = derive(state, 3);
     expect(bystander.controls.find((c) => c.id === 'roll')).toBeUndefined();
-    // …while the turn holder sees it disabled-and-explained (FR-D5):
+
     const turnHolder = derive(state, 0);
     expect(turnHolder.controls.find((c) => c.id === 'roll')?.disabled).toBe(true);
+    expect(turnHolder.controls.find((c) => c.id === 'roll')?.reason?.code).toBe('auction-in-progress');
   });
 
   it('row 3 — auction, passed: Bid/Pass disabled, explanation kept', () => {
     const state = snapshot({ flow: { kind: 'auction', slot: 2, passed: [0], currentBid: 10, cause: 'decline' } });
-    expect(controlOf(state, 'bid')?.reason).toContain('You passed this auction');
+    expect(controlOf(state, 'bid')?.reason?.code).toBe('auction-passed');
     expect(controlOf(state, 'pass')?.disabled).toBe(true);
   });
 
@@ -161,7 +156,7 @@ describe('US-F13.3 controls mapping', () => {
     const state = snapshot({ turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 } });
     expect(controlOf(state, 'roll')).toBeUndefined();
     expect(controlOf(state, 'bid')).toBeUndefined();
-    expect(derive(state).status).toBeTruthy();
+    expect(derive(state).status?.code).toBe('auto-resolving-event');
   });
 
   it('row 6 — jailed turn: exactly Pay £50 / Use GOOJF / Roll plus any-time (FR-I5)', () => {
@@ -190,13 +185,13 @@ describe('US-F13.3 controls mapping', () => {
     });
     expect(controlOf(state, 'roll')).toBeUndefined();
     expect(controlOf(state, 'pay-jail')).toBeUndefined();
-    expect(derive(state).status).toContain('£50');
+    expect(derive(state).status?.code).toBe('auto-resolving-fine');
   });
 
   it('row 9 — debt participants keep dialog controls; bystanders wait; any-time suspended (UI-5/UI-8, D13)', () => {
     const debtor = snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2 } });
     expect(enabled(debtor)).toEqual(expect.arrayContaining(['settlement', 'insolvency']));
-    expect(controlOf(debtor, 'roll')?.reason).toContain('Debt resolution in progress');
+    expect(controlOf(debtor, 'roll')?.reason?.code).toBe('debt-resolution-in-progress');
 
     const creditor = snapshot({ flow: { kind: 'debt-resolution', debtor: 2, creditor: 0 } });
     expect(enabled(creditor)).toEqual(
@@ -206,9 +201,8 @@ describe('US-F13.3 controls mapping', () => {
     const bystander = derive(snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2 } }), 3);
     expect(bystander.controls.find((c) => c.id === 'settlement')).toBeUndefined();
     expect(bystander.controls.find((c) => c.id === 'accept-settlement')).toBeUndefined();
-    // Any-time suspended for all during debt (D13).
-    expect(bystander.controls.find((c) => c.id === 'trade')?.reason).toBe('Debt resolution in progress');
-    expect(bystander.status).toContain('Debt resolution in progress');
+    expect(bystander.controls.find((c) => c.id === 'trade')?.reason?.code).toBe('debt-resolution-in-progress');
+    expect(bystander.status?.code).toBe('debt-other');
   });
 
   it('row 10 — trade offer: target answers, others wait; any-time stays available (UI-3)', () => {
@@ -217,21 +211,21 @@ describe('US-F13.3 controls mapping', () => {
 
     const other = derive(snapshot({ flow: { kind: 'trade-offer', from: 2, to: 0 } }), 3);
     expect(other.controls.find((c) => c.id === 'accept-trade')).toBeUndefined();
-    expect(other.controls.find((c) => c.id === 'trade')?.disabled).toBe(false); // not suspended
-    expect(other.status).toContain('trade offer');
+    expect(other.controls.find((c) => c.id === 'trade')?.disabled).toBe(false);
+    expect(other.status?.code).toBe('trade-waiting');
   });
 
   it('row 11 — turn ended automatically: no Roll, no End-turn button (FR-D5, D16/5)', () => {
     const state = snapshot({ turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false, doublesCount: 0 } });
     expect(controlOf(state, 'roll')).toBeUndefined();
-    expect(derive(state).status).toContain('Turn ended');
+    expect(derive(state).status?.code).toBe('turn-ended');
   });
 
   it('row 12 — ambient others’ turn: waiting indicator + any-time active', () => {
     const state = snapshot({ turn: { player: 2, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 } });
     expect(controlOf(state, 'roll')).toBeUndefined();
     expect(controlOf(state, 'trade')?.disabled).toBe(false);
-    expect(derive(state).status).toContain('Waiting for');
+    expect(derive(state).status?.code).toBe('waiting-turn-roll');
   });
 
   it('row 13 — game over: winner screen for all, Close room only for the winner (FR-M4)', () => {
@@ -240,20 +234,19 @@ describe('US-F13.3 controls mapping', () => {
     const loser = derive(snapshot({ turn: null, outcome: { winner: 0 } }), 2);
     expect(loser.controls.find((c) => c.id === 'close-room')).toBeUndefined();
     expect(loser.controls.find((c) => c.id === 'winner-screen')?.disabled).toBe(true);
+    expect(loser.controls.find((c) => c.id === 'winner-screen')?.reason?.code).toBe('winner-screen-deferred');
   });
 
   it('no turn and no roll-off (defensive): non-actionable — opening roll-off status (US-F2.2/F2.3)', () => {
-    // Engine snapshots in this shape cannot occur after US-F2.3 (an active
-    // roll-off carries its own controls); the mapping still renders honestly.
     const view = derive(snapshot({ turn: null }));
     expect(view.controls).toEqual([]);
-    expect(view.status).toBe('Waiting for the opening roll-off');
+    expect(view.status?.code).toBe('waiting-opening-roll-off');
   });
 
   it('no turn yet, empty roster: pre-start lobby status (US-F2.2)', () => {
     const view = derive(snapshot({ turn: null, players: [] }));
     expect(view.controls).toEqual([]);
-    expect(view.status).toBe('Waiting for the game to begin');
+    expect(view.status?.code).toBe('waiting-game-begin');
   });
 
   // --- US-F2.3 row 0: the opening roll-off -----------------------------------
@@ -264,7 +257,6 @@ describe('US-F13.3 controls mapping', () => {
     rolls: {},
   };
 
-  /** Snapshot with an active roll-off and no turn (the F2.3 shape). */
   function rollOffSnapshot(
     rollOff: NonNullable<GameSnapshot['rollOff']>,
     over: Partial<GameSnapshot> = {},
@@ -272,14 +264,11 @@ describe('US-F13.3 controls mapping', () => {
     return snapshot({ turn: null, rollOff, ...over });
   }
 
-  it('roll-off round 1, not yet rolled: exactly one enabled "Roll for first turn" + status (AC-1)', () => {
+  it('roll-off round 1, not yet rolled: exactly one enabled Roll + status (AC-1)', () => {
     const view = derive(rollOffSnapshot(rollOffRound1));
     expect(view.controls.map((c) => c.id)).toEqual(['roll']);
     expect(view.controls[0].disabled).toBe(false);
-    expect(view.controls[0].label).toBe('Roll for first turn');
-    expect(view.status).toBe(
-      'Opening roll-off — roll two dice; the highest total takes the first turn.',
-    );
+    expect(view.status?.code).toBe('opening-roll-off');
   });
 
   it('roll-off round 1, I already rolled: Roll disabled with my pair + who is owed (D16(4))', () => {
@@ -287,9 +276,13 @@ describe('US-F13.3 controls mapping', () => {
       rollOffSnapshot({ ...rollOffRound1, rolls: { 0: [2, 5] } }),
     );
     expect(view.controls.map((c) => c.id)).toEqual(['roll']);
-    expect(view.controls[0].label).toBe('Roll');
     expect(view.controls[0].disabled).toBe(true);
-    expect(view.controls[0].reason).toBe('You rolled 2 + 5 — waiting for Chiara and Dario to roll');
+    expect(view.controls[0].reason?.code).toBe('roll-off-already-rolled');
+    expect(view.controls[0].reason?.params).toEqual({
+      a: 2,
+      b: 5,
+      waiting: 'Chiara and Dario',
+    });
   });
 
   it('roll-off is the only row with controls: no any-time family before the first turn', () => {
@@ -299,22 +292,21 @@ describe('US-F13.3 controls mapping', () => {
 
   it('roll-off tie round: tied seat rolls again, untied seat disabled with the rule (AC-2)', () => {
     const tieRound: GameSnapshot['rollOff'] = { round: 2, eligible: [0, 2], rolls: {} };
-    // Me (seat 0) is tied for the top total:
     const mine = derive(rollOffSnapshot(tieRound));
-    expect(mine.controls[0]).toMatchObject({ id: 'roll', disabled: false, label: 'Roll for tie-break' });
-    expect(mine.status).toContain('Tie-break round 2');
-    // Seat 3 did not tie — the seat stays visible but is out of the re-roll.
+    expect(mine.controls[0]).toMatchObject({ id: 'roll', disabled: false });
+    expect(mine.status?.code).toBe('tie-break-round');
+    expect(mine.status?.params).toEqual({ round: 2 });
+
     const untied = derive(rollOffSnapshot(tieRound), 3);
     expect(untied.controls).toHaveLength(1);
     expect(untied.controls[0]).toMatchObject({
       id: 'roll',
       disabled: true,
-      label: 'Roll for tie-break',
-      reason: 'Only the tied players roll again',
+      reason: { code: 'roll-off-tied-only' },
     });
   });
 
-  it('every disabled control carries a visible reason; every enabled one claim none (UI-14)', () => {
+  it('every disabled control carries a visible reason code; every enabled one claims none (UI-14)', () => {
     const states: GameSnapshot[] = [
       snapshot(),
       snapshot({ turn: { player: 0, phase: 'awaiting-roll', doublesRollAgain: true, doublesCount: 1 } }),
@@ -331,7 +323,6 @@ describe('US-F13.3 controls mapping', () => {
       snapshot({ flow: { kind: 'trade-offer', from: 2, to: 0 } }),
       snapshot({ turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false, doublesCount: 0 } }),
       snapshot({ turn: null, outcome: { winner: 0 } }),
-      // US-F2.3 roll-off rows: unrolled seat, rolled seat, tie-round untied seat.
       snapshot({ turn: null, rollOff: { round: 1, eligible: [0, 2, 3], rolls: {} } }),
       snapshot({ turn: null, rollOff: { round: 1, eligible: [0, 2, 3], rolls: { 0: [2, 5], 2: [1, 3] } } }),
       snapshot({ turn: null, rollOff: { round: 3, eligible: [2], rolls: { 2: [6, 6] } } }),
@@ -339,7 +330,7 @@ describe('US-F13.3 controls mapping', () => {
     for (const state of states) {
       for (const control of derive(state).controls) {
         if (control.disabled) {
-          expect(control.reason?.length ?? 0, `${control.id}`).toBeGreaterThan(3);
+          expect(control.reason?.code, `${control.id}`).toBeTruthy();
         } else {
           expect(control.reason, control.id).toBeUndefined();
         }

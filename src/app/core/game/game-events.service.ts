@@ -7,6 +7,8 @@ import type { GameSnapshot, SituationKind } from '../../../domain/game/game-snap
 import type { LogKind } from '../../../domain/game/log-entry';
 import type { PlayerId } from '../../../domain/game/player';
 import { BOARD_SPACES } from '../../../domain/board/board-data';
+import { TranslateService } from '../../i18n/translate.service';
+import { formatLogEntry } from '../../i18n/format-log';
 
 /** Toast lifetime (US-F13.4); the manual clock steps this in specs. */
 const TOAST_MS = 4000;
@@ -28,20 +30,8 @@ export interface Toast {
 }
 
 /**
- * Presentation watcher behind the notifications area (US-F13.4, NFR-1/NFR-3):
- * - **Trigger 1** — actionable situations: every *transition* of
- *   `deriveActionableSituation` pushes a toast; settlement (UI-5) and jail
- *   (UI-7) additionally auto-open their overlay (the buy/bid/trade dialogs
- *   stay press-open from the F13.3 mapping). Identical re-pushes (heartbeat/
- *   ticker) are aftermath-free; a closed overlay is not re-opened because the
- *   transition was already consumed.
- * - **Trigger 2** — informational log deltas: appended entries unseen before
- *   toast with their engine-authored text, but only participants named in
- *   `entry.players` (room-wide entries never broadcast).
- *
- * Every derivation reads the snapshot + the viewer seat only (NFR-2: no
- * client-side hidden state). Timers run on the animation clock so specs step
- * them manually; everything unwinds on destroy (token-animation pattern).
+ * Presentation watcher behind the notifications area (US-F13.4, NFR-1/NFR-3).
+ * Toasts and situations format text through the i18n TranslateService.
  */
 @Injectable({ providedIn: 'root' })
 export class GameEventsService {
@@ -51,6 +41,7 @@ export class GameEventsService {
   private readonly clock = inject(ANIMATION_CLOCK);
   private readonly overlay = inject(SituationOverlayService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly translate = inject(TranslateService);
 
   /** Viewerless default: a seat no player holds → only the bystander view (NFR-2). */
   private readonly me = computed<PlayerId>(() => this.meSignal() ?? -1);
@@ -100,7 +91,8 @@ export class GameEventsService {
       if (this.seenLogIds.has(entry.id)) continue;
       this.seenLogIds.add(entry.id);
       if (TOASTABLE_KINDS.has(entry.kind) && (entry.players?.includes(this.me()) ?? false)) {
-        this.push(entry.kind, entry.text);
+        const text = formatLogEntry(entry, snapshot.players, (id, p) => this.translate.t(id, p));
+        this.push(entry.kind, text);
       }
     }
   }
@@ -111,7 +103,7 @@ export class GameEventsService {
     if (kind === 'jail' || kind === 'settlement') this.overlay.open(kind);
   }
 
-  /** Service-local copy, name-derived from the snapshot's player names. */
+  /** Service-local copy, name-derived from the snapshot's player names via TranslateService. */
   private situationText(kind: SituationKind, snapshot: GameSnapshot): string {
     const me = this.me();
     const nameOf = (id: PlayerId): string =>
@@ -120,32 +112,30 @@ export class GameEventsService {
       case 'settlement': {
         const flow = snapshot.flow;
         return flow?.kind === 'debt-resolution' && flow.debtor === me
-          ? `You owe ${nameOf(flow.creditor)} — settlement pending.`
+          ? this.translate.t('toast.settlement_debtor', { name: nameOf(flow.creditor) })
           : flow?.kind === 'debt-resolution'
-            ? `${nameOf(flow.debtor)} owes you — accept, reject or counter.`
-            : 'A settlement awaits your decision.';
+            ? this.translate.t('toast.settlement_creditor', { name: nameOf(flow.debtor) })
+            : this.translate.t('toast.settlement_other');
       }
       case 'jail':
-        return 'Your jailed turn — pay £50, use GOOJF or roll.';
+        return this.translate.t('toast.jail');
       case 'buy-offer': {
         const flow = snapshot.flow;
-        const space = flow?.kind === 'buy-decision' ? BOARD_SPACES[flow.space]?.names.en : undefined;
+        const space = flow?.kind === 'buy-decision' ? this.translate.select(BOARD_SPACES[flow.space]?.names) : undefined;
         return space
-          ? `Your landing on ${space} — buy or decline.`
-          : 'A buy decision awaits.';
+          ? this.translate.t('toast.buy_offer_space', { space })
+          : this.translate.t('toast.buy_offer_default');
       }
       case 'auction':
-        return 'Auction open — your slot to bid or pass.';
+        return this.translate.t('toast.auction');
       case 'trade': {
         const flow = snapshot.flow;
         return flow?.kind === 'trade-offer'
-          ? `${nameOf(flow.from)} offered a trade — accept or reject.`
-          : 'A trade offer awaits your answer.';
+          ? this.translate.t('toast.trade_offer', { name: nameOf(flow.from) })
+          : this.translate.t('toast.trade_default');
       }
       case 'insolvency':
-        // Never derived from the engine (insolvency opens F11.5's wizard);
-        // kept for kind exhaustiveness.
-        return 'The insolvency wizard awaits.';
+        return this.translate.t('toast.insolvency');
     }
   }
 

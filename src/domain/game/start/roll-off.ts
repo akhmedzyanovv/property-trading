@@ -69,7 +69,13 @@ export function applyRollOffRoll(state: GameSnapshot, command: RollCommand): Gam
   const rollLog: LogEntry = {
     id: `rloff-r${rollOff.round}-p${playerId}`,
     kind: 'roll',
-    text: `${nameOf(state, playerId)} rolled ${dieA} + ${dieB} = ${total} (opening roll-off)`,
+    payload: {
+      kind: 'roll',
+      context: 'roll-off',
+      playerId,
+      dice: [dieA, dieB],
+      total,
+    },
     players: [playerId],
   };
 
@@ -94,7 +100,6 @@ export function applyRollOffRoll(state: GameSnapshot, command: RollCommand): Gam
 
   if (tied.length > 1) {
     // AC-2: only the top-tied seats roll again; the round counter marks the depth.
-    const names = tied.map((seat) => nameOf(state, seat)).join(' and ');
     return {
       ...state,
       rollOff: { round: rollOff.round + 1, eligible: tied, rolls: {} },
@@ -104,7 +109,13 @@ export function applyRollOffRoll(state: GameSnapshot, command: RollCommand): Gam
         {
           id: `rloff-tie-r${rollOff.round}`,
           kind: 'roll',
-          text: `${names} tied at the top with a ${total} — they roll again.`,
+          payload: {
+            kind: 'roll',
+            event: 'tie',
+            context: 'roll-off-tie',
+            tiedPlayers: tied,
+            total,
+          },
           players: tied,
         },
       ],
@@ -112,7 +123,6 @@ export function applyRollOffRoll(state: GameSnapshot, command: RollCommand): Gam
   }
 
   const winner = tied[0];
-  const winnerName = nameOf(state, winner);
   return {
     ...state,
     turn: {
@@ -128,10 +138,13 @@ export function applyRollOffRoll(state: GameSnapshot, command: RollCommand): Gam
       {
         id: `rloff-decision-r${rollOff.round}`,
         kind: 'setup',
-        text:
-          rollOff.round === 1
-            ? `${winnerName} takes the first turn with the highest opening roll of ${total}.`
-            : `${winnerName} wins the round-${rollOff.round} tie-break with a total of ${total} — first turn secured.`,
+        payload: {
+          kind: 'setup',
+          event: 'roll-off-winner',
+          winnerId: winner,
+          total,
+          round: rollOff.round,
+        },
         players: [winner],
       },
     ],

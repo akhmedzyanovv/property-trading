@@ -1,4 +1,5 @@
 import type { PlayerId } from './player';
+import type { SpaceId } from '../board/space';
 
 /**
  * US-F13.4: the engine-authored family of a log entry (UI-13). One kind per
@@ -19,12 +20,199 @@ export type LogKind =
   | 'setup' // game start — the deterministic initial arrangement (US-F2.2)
   | 'connection'; // join/leave/reconnect/self-heal (NFR-1, F1/F12)
 
-/** One entry of the game message log. */
+export interface RollLogTurnRollPayload {
+  readonly kind: 'roll';
+  readonly event?: 'turn-roll';
+  readonly context?: 'turn' | 'roll-off';
+  readonly playerId: PlayerId;
+  readonly dice?: readonly [number, number];
+  readonly total?: number;
+  readonly destination?: SpaceId;
+}
+
+export interface RollLogTiePayload {
+  readonly kind: 'roll';
+  readonly event: 'tie';
+  readonly context: 'roll-off-tie';
+  readonly tiedPlayers: readonly PlayerId[];
+  readonly total: number;
+}
+
+export interface RollLogTurnEndedPayload {
+  readonly kind: 'roll';
+  readonly event: 'turn-ended';
+  readonly playerId: PlayerId;
+}
+
+export type RollLogPayload = RollLogTurnRollPayload | RollLogTiePayload | RollLogTurnEndedPayload;
+
+export interface RentLogPayload {
+  readonly kind: 'rent';
+  readonly payerId: PlayerId;
+  readonly recipientId: PlayerId;
+  readonly amount: number;
+}
+
+export interface TaxLogPayload {
+  readonly kind: 'tax';
+  readonly playerId: PlayerId;
+  readonly amount: number;
+}
+
+export interface SalaryLogPayload {
+  readonly kind: 'salary';
+  readonly playerId: PlayerId;
+  readonly amount: number;
+}
+
+export interface CardLogPayload {
+  readonly kind: 'card';
+  readonly playerId: PlayerId;
+  readonly deck: 'chance' | 'chest';
+}
+
+export interface BuyLogPayload {
+  readonly kind: 'buy';
+  readonly playerId: PlayerId;
+  readonly spaceName: string;
+  readonly amount: number;
+}
+
+export interface AuctionWonPayload {
+  readonly kind: 'auction';
+  readonly event: 'won';
+  readonly winnerId: PlayerId;
+  readonly spaceName: string;
+  readonly amount: number;
+}
+
+export interface AuctionDeclinedPayload {
+  readonly kind: 'auction';
+  readonly event: 'declined';
+  readonly playerId: PlayerId;
+  readonly spaceName: string;
+}
+
+export interface AuctionBidPayload {
+  readonly kind: 'auction';
+  readonly event: 'bid';
+  readonly bidderId: PlayerId;
+  readonly amount: number;
+}
+
+export interface AuctionPassAndBidPayload {
+  readonly kind: 'auction';
+  readonly event: 'pass-and-bid';
+  readonly passerId: PlayerId;
+  readonly bidderId: PlayerId;
+  readonly amount: number;
+}
+
+export type AuctionLogPayload =
+  | AuctionWonPayload
+  | AuctionDeclinedPayload
+  | AuctionBidPayload
+  | AuctionPassAndBidPayload;
+
+export interface TradeAcceptedPayload {
+  readonly kind: 'trade';
+  readonly event: 'accepted';
+  readonly playerA: PlayerId;
+  readonly playerB: PlayerId;
+}
+
+export interface TradeOfferedPayload {
+  readonly kind: 'trade';
+  readonly event: 'offered';
+  readonly fromId: PlayerId;
+  readonly toId: PlayerId;
+}
+
+export type TradeLogPayload = TradeAcceptedPayload | TradeOfferedPayload;
+
+export interface JailLogPayload {
+  readonly kind: 'jail';
+  readonly event?: 'sent' | 'turn-start' | 'fine';
+  readonly playerId: PlayerId;
+  readonly source?: 'go-to-jail' | 'doubles';
+  readonly amount?: number;
+}
+
+export interface DebtSettledPayload {
+  readonly kind: 'debt';
+  readonly event: 'settled';
+  readonly debtorId: PlayerId;
+  readonly amount: number;
+}
+
+export interface DebtPendingPayload {
+  readonly kind: 'debt';
+  readonly event: 'pending';
+  readonly debtorId: PlayerId;
+  readonly creditorId: PlayerId;
+  readonly amount: number;
+}
+
+export type DebtLogPayload = DebtSettledPayload | DebtPendingPayload;
+
+export interface SetupStartedPayload {
+  readonly kind: 'setup';
+  readonly event: 'started';
+}
+
+export interface SetupDeckSeedsPayload {
+  readonly kind: 'setup';
+  readonly event: 'deck-seeds';
+  readonly chanceSeed: string;
+  readonly chestSeed: string;
+}
+
+export interface SetupRollOffDecisionPayload {
+  readonly kind: 'setup';
+  readonly event: 'roll-off-winner';
+  readonly winnerId: PlayerId;
+  readonly total: number;
+  readonly round: number;
+}
+
+export type SetupLogPayload =
+  | SetupStartedPayload
+  | SetupDeckSeedsPayload
+  | SetupRollOffDecisionPayload;
+
+export interface ConnectionEventPayload {
+  readonly kind: 'connection';
+  readonly event: 'joined' | 'reconnected' | 'left';
+  readonly playerId: PlayerId;
+}
+
+export interface ConnectionWinnerPayload {
+  readonly kind: 'connection';
+  readonly event: 'winner';
+  readonly winnerId: PlayerId;
+}
+
+export type ConnectionLogPayload = ConnectionEventPayload | ConnectionWinnerPayload;
+
+export type LogPayload =
+  | RollLogPayload
+  | RentLogPayload
+  | TaxLogPayload
+  | SalaryLogPayload
+  | CardLogPayload
+  | BuyLogPayload
+  | AuctionLogPayload
+  | TradeLogPayload
+  | JailLogPayload
+  | DebtLogPayload
+  | SetupLogPayload
+  | ConnectionLogPayload;
+
+/** One entry of the game message log (no prose, structured discriminated payload). */
 export interface LogEntry {
   readonly id: string;
-  readonly text: string;
-  /** Event family this entry belongs to (US-F13.4; engine-authored, F2/F3). */
   readonly kind: LogKind;
+  readonly payload: LogPayload;
   /**
    * Participant seats the entry concerns (e.g. rent = [payer, owner],
    * salary = [receiver], card = [drawer], trade = [from, to]); absent for

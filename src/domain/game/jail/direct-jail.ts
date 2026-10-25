@@ -46,7 +46,11 @@ export function applyDirectJail(
   const logEntry: LogEntry = {
     id: `jail-${state.log.length}-p${playerId}`,
     kind: 'jail',
-    text: `${jailed.name} is sent to Jail.`, // D28: uniform v1 jail-family wording
+    payload: {
+      kind: 'jail',
+      playerId,
+      source: dice !== null ? 'doubles' : 'go-to-jail',
+    },
     players: [playerId],
   };
   const movement: GameSnapshot['lastMovement'] = {

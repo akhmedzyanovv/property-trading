@@ -24,7 +24,6 @@ export interface DeedListEntry {
 
 export interface DeedListGroup {
   readonly groupId: DeedGroupId;
-  readonly label: string;
   readonly entries: readonly DeedListEntry[];
 }
 
@@ -49,13 +48,11 @@ export function groupedDeeds(
 
   const groups: DeedListGroup[] = COLOUR_GROUPS.filter((g) => byGroup.has(g.id)).map((g) => ({
     groupId: g.id,
-    label: g.label,
     entries: byGroup.get(g.id) ?? [],
   }));
   if (byGroup.has('stations-utilities')) {
     groups.push({
       groupId: 'stations-utilities',
-      label: 'Stations & Utilities',
       entries: byGroup.get('stations-utilities') ?? [],
     });
   }

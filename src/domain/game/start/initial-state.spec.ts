@@ -106,14 +106,18 @@ describe('createInitialGameState (US-F2.2)', () => {
     const state = derive(2);
     expect(state.log).toHaveLength(2);
     expect(state.log[0].id).toBe('setup-1');
-    expect(state.log[0].text).toContain('£1,500');
+    expect(state.log[0].payload).toEqual({ kind: 'setup', event: 'started' });
     expect(state.log[0].blocking).toBeUndefined();
-    // US-F2.4/D27: the second entry records both seeds in the exact wording.
+    // US-F2.4/D27: the second entry records both seeds in the structured payload.
     expect(state.log[1].id).toBe('setup-2');
     expect(state.log[1].kind).toBe('setup');
-    expect(state.log[1].text).toMatch(
-      /^Deck seeds recorded: chance 0x[0-9a-f]{16}, chest 0x[0-9a-f]{16}$/,
-    );
+    expect(state.log[1].payload).toMatchObject({
+      kind: 'setup',
+      event: 'deck-seeds',
+    });
+    const seedsPayload = state.log[1].payload as { kind: 'setup'; event: 'deck-seeds'; chanceSeed: string; chestSeed: string };
+    expect(seedsPayload.chanceSeed).toMatch(/^0x[0-9a-f]{16}$/);
+    expect(seedsPayload.chestSeed).toMatch(/^0x[0-9a-f]{16}$/);
     expect(state.log[1].blocking).toBeUndefined();
     expect(state.log.map((entry) => entry.id)).toEqual(['setup-1', 'setup-2']);
   });

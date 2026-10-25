@@ -117,7 +117,14 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
     const rollLog: LogEntry = {
       id: `roll-${state.log.length}-p${playerId}`,
       kind: 'roll',
-      text: `${actor.name} rolled ${dieA} + ${dieB} = ${total}.`,
+      payload: {
+        kind: 'roll',
+        event: 'turn-roll',
+        context: 'turn',
+        playerId,
+        dice: [dieA, dieB],
+        total,
+      },
       players: [playerId],
     };
     const jailing = applyDirectJail(
@@ -146,7 +153,14 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
   const rollLog: LogEntry = {
     id: `roll-${state.log.length}-p${playerId}`,
     kind: 'roll',
-    text: `${actor.name} rolled ${dieA} + ${dieB} = ${total}.`,
+    payload: {
+      kind: 'roll',
+      event: 'turn-roll',
+      context: 'turn',
+      playerId,
+      dice: [dieA, dieB],
+      total,
+    },
     players: [playerId],
   };
 

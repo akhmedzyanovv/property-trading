@@ -57,7 +57,14 @@ describe('US-F3.1 turn roll — AC-1 (command carries dice; replay is RNG-free)'
     expect(final.log.at(-1)).toEqual({
       id: 'roll-6-p0',
       kind: 'roll',
-      text: 'Player 1 rolled 3 + 5 = 8.',
+      payload: {
+        kind: 'roll',
+        event: 'turn-roll',
+        context: 'turn',
+        playerId: 0,
+        dice: [3, 5],
+        total: 8,
+      },
       players: [0],
     });
     expect(final.lastMovement).toEqual({
@@ -143,7 +150,11 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
     // US-F3.4: crossing GO pays exactly £200 from the Bank, once.
     expect(final.log.some((entry) => entry.kind === 'salary')).toBe(true);
     const salaryEntry = final.log.find((entry) => entry.kind === 'salary');
-    expect(salaryEntry?.text).toBe('Player 1 collected the £200 GO salary.');
+    expect(salaryEntry?.payload).toEqual({
+      kind: 'salary',
+      playerId: 0,
+      amount: 200,
+    });
     expect(final.players[0].cash).toBe(1700);
   });
 
@@ -256,7 +267,14 @@ describe('US-F3.2 turn roll — doubles grant another roll (FR-D2)', () => {
     expect(final.log.at(-1)).toEqual({
       id: 'roll-6-p0',
       kind: 'roll',
-      text: 'Player 1 rolled 3 + 3 = 6.',
+      payload: {
+        kind: 'roll',
+        event: 'turn-roll',
+        context: 'turn',
+        playerId: 0,
+        dice: [3, 3],
+        total: 6,
+      },
       players: [0],
     });
     expect(final.log.filter((entry) => entry.kind === 'roll')).toHaveLength(4); // 3 roll-off + 1 turn roll
@@ -414,13 +432,24 @@ describe('US-F3.3 turn roll — third consecutive doubles jails directly (FR-D3/
       {
         id: `roll-${before.log.length}-p0`,
         kind: 'roll',
-        text: 'Player 1 rolled 4 + 4 = 8.', // D28: the roll happened — its movement did not
+        payload: {
+          kind: 'roll',
+          event: 'turn-roll',
+          context: 'turn',
+          playerId: 0,
+          dice: [4, 4],
+          total: 8,
+        },
         players: [0],
       },
       {
         id: `jail-${before.log.length + 1}-p0`,
         kind: 'jail',
-        text: 'Player 1 is sent to Jail.', // D28 uniform v1 wording
+        payload: {
+          kind: 'jail',
+          playerId: 0,
+          source: 'doubles',
+        },
         players: [0],
       },
     ]);

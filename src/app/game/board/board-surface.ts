@@ -1,17 +1,18 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { BOARD_SPACES } from '../../../domain/board/board-data';
 import { SpaceId, type BoardSpace } from '../../../domain/board/space';
+import { APP_TITLE } from '../../../domain/naming';
 import type { BuildingLevel } from '../../../domain/game/game-snapshot';
 import { spaceRectCss, tokenAnchor, type BoardPoint } from './board-layout';
 import type { BoardToken } from './board-token';
+import { TranslateService } from '../../i18n/translate.service';
+import type { MessageId } from '../../i18n/messages.en';
 
 /**
  * Flat vector board (US-F13.2, UI-10/D16): 13×13 ring with colour-group
  * bands, ownership tint, building markers, mortgage state and jail zones.
- * Every space is a ≥44px button emitting its SpaceId; names render verbatim
- * from BOARD_SPACES (NFR-7 — no brand art or quoted prose). The token layer
- * is an absolutely-positioned, pointer-transparent overlay whose positions
- * step-cadence from the TokenAnimationService.
+ * Every space is a ≥44px button emitting its SpaceId; names render from
+ * localized names via TranslateService.
  */
 @Component({
   selector: 'app-board-surface',
@@ -20,6 +21,8 @@ import type { BoardToken } from './board-token';
 })
 export class BoardSurface {
   readonly spaces = BOARD_SPACES;
+  protected readonly appTitle = APP_TITLE;
+  protected readonly translate = inject(TranslateService);
 
   /** Space id → owner token colour (provided by the GameScreenStore). */
   readonly ownerColourBySpace = input<ReadonlyMap<SpaceId, string>>(new Map());
@@ -44,6 +47,14 @@ export class BoardSurface {
 
   readonly spaceTapped = output<SpaceId>();
 
+  protected t(id: MessageId, params?: Record<string, string | number>): string {
+    return this.translate.t(id, params);
+  }
+
+  protected spaceName(space: BoardSpace): string {
+    return this.translate.select(space.names);
+  }
+
   protected gridArea(space: BoardSpace): string {
     return spaceRectCss(space.id);
   }
@@ -58,8 +69,10 @@ export class BoardSurface {
 
   /** aria-label with the mortgage state appended when present (FR-L1). */
   protected ariaLabel(space: BoardSpace): string {
-    const name = space.names.en;
-    return this.isMortgaged(space) ? `${name}, mortgaged` : name;
+    const name = this.spaceName(space);
+    return this.isMortgaged(space)
+      ? this.translate.t('board.space_mortgaged', { name })
+      : name;
   }
 
   /**

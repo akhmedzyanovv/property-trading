@@ -163,19 +163,19 @@ describe('GameEventsService', () => {
       log: [
         ...base.log,
         // Participants: payer + owner — the viewer (0) is the owner here.
-        { id: 'f-log-900', kind: 'rent', players: [2, 0], text: 'Chiara paid £20 rent to Alice.' },
+        { id: 'f-log-900', kind: 'rent', players: [2, 0], payload: { kind: 'rent', payerId: 2, recipientId: 0, amount: 20 } },
         // Same kind, but the viewer is not a participant: no toast.
-        { id: 'f-log-901', kind: 'rent', players: [3], text: 'Dario paid rent to Eva.' },
+        { id: 'f-log-901', kind: 'rent', players: [3], payload: { kind: 'rent', payerId: 3, recipientId: 4, amount: 20 } },
         // Room-wide (no players): never broadcasts.
-        { id: 'f-log-902', kind: 'salary', text: 'Eva collected the GO salary.' },
+        { id: 'f-log-902', kind: 'salary', payload: { kind: 'salary', playerId: 4, amount: 200 } },
         // Log-only families (debt) and blocking entries: the tag is the signal
         // for everyone (confirmed default 3).
-        { id: 'f-log-903', kind: 'debt', players: [0], text: 'A debt note.' },
-        { id: 'f-log-904', kind: 'auction', players: [0], text: 'Auction opens.', blocking: true },
+        { id: 'f-log-903', kind: 'debt', players: [0], payload: { kind: 'debt', event: 'settled', debtorId: 0, amount: 100 } },
+        { id: 'f-log-904', kind: 'auction', players: [0], payload: { kind: 'auction', event: 'declined', playerId: 0, spaceName: 'Red Site 1' }, blocking: true },
       ],
     });
     expect(kinds(service.toasts())).toEqual(['rent']);
-    expect(service.toasts()[0].text).toBe('Chiara paid £20 rent to Alice.');
+    expect(service.toasts()[0].text).toContain('Chiara paid £20 rent to Alice');
   });
 
   it('toast ids stay monotonic and toasts auto-dismiss on the clock', () => {

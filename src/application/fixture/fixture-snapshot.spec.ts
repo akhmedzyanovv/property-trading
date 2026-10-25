@@ -71,9 +71,12 @@ describe('createFixtureSnapshot', () => {
     const rent = createFixtureSnapshot('ambient').log.find((e) => e.kind === 'rent');
     expect(rent?.players).toEqual([2, 0]); // [payer, owner]
     expect(rent?.blocking).toBeUndefined();
-    expect(rent?.text).toContain('£20 rent');
-    // The wording itself notes the automatic, non-blocking collection (D9).
-    expect(rent?.text).toContain('automatically');
+    expect(rent?.payload).toEqual({
+      kind: 'rent',
+      payerId: 2,
+      recipientId: 0,
+      amount: 20,
+    });
   });
 
   it('is deterministic for the same scenario and seed variant', () => {

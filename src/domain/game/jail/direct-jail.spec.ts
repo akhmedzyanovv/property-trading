@@ -70,7 +70,11 @@ describe('US-F3.3 applyDirectJail — log & movement records (D28/D18, NFR-3 ids
     expect(final.log.at(-1)).toEqual({
       id: 'jail-2-p0',
       kind: 'jail',
-      text: 'Player 1 is sent to Jail.', // D28 uniform wording, verbatim
+      payload: {
+        kind: 'jail',
+        playerId: 0,
+        source: 'go-to-jail',
+      },
       players: [0],
     });
     expect(final.log.filter((entry) => entry.kind === 'jail')).toHaveLength(1);

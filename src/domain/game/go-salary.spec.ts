@@ -38,7 +38,11 @@ describe('US-F3.4 applyGoSalary — salary due (GO crossed or landed on)', () =>
     expect(final.log.at(-1)).toEqual({
       id: `salary-${state.log.length}-p0`,
       kind: 'salary',
-      text: 'Player 1 collected the £200 GO salary.',
+      payload: {
+        kind: 'salary',
+        playerId: 0,
+        amount: 200,
+      },
       players: [0],
     });
   });

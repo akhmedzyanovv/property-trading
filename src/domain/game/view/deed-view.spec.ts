@@ -40,7 +40,7 @@ describe('groupedDeeds', () => {
 
   it('lists entries in board order within a group, with names and owners', () => {
     const brown = groupedDeeds(snapshot, BOARD_SPACES)[0];
-    expect(brown.label).toBe('Brown');
+    expect(brown.groupId).toBe('brown');
     expect(brown.entries).toEqual([
       { spaceId: 1, name: 'Golem Brewhouse', ownerId: 0 },
       { spaceId: 3, name: 'Pivo Microbrewery', ownerId: 1 },

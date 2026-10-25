@@ -1,4 +1,4 @@
-<ul class="roster" aria-label="Players">
+<ul class="roster" [attr.aria-label]="t('roster.aria_label')">
   @for (player of store.players(); track player.id) {
     <li
       class="roster__row"
@@ -6,26 +6,26 @@
       [attr.data-player-id]="player.id"
     >
       <!-- US-F2.2 turn order (FR-C4): roster order = seat = turn order. -->
-      <span class="roster__order" data-test="turn-order" aria-label="Turn order">
+      <span class="roster__order" data-test="turn-order" [attr.aria-label]="t('roster.turn_order_aria_label')">
         #{{ $index + 1 }}
       </span>
       <span
         class="roster__mark"
         [style.--token]="player.mark.colour"
-        [attr.aria-label]="'Token ' + player.mark.glyph + ', colour ' + player.mark.colour"
+        [attr.aria-label]="tokenAriaLabel(player)"
       >
         {{ player.mark.glyph }}
       </span>
       <span class="roster__name">{{ player.name }}</span>
       <span class="roster__cash" data-test="cash">{{ formatCash(player.cash) }}</span>
       @if (player.inJail) {
-        <span class="roster__badge roster__badge--jail">Jail</span>
+        <span class="roster__badge roster__badge--jail">{{ t('roster.badge_jail') }}</span>
       }
       @if (player.goojfCards > 0) {
-        <span class="roster__badge roster__badge--goojf">GOOJF ×{{ player.goojfCards }}</span>
+        <span class="roster__badge roster__badge--goojf">{{ t('roster.badge_goojf', { count: player.goojfCards }) }}</span>
       }
       @if (player.bankrupt) {
-        <span class="roster__badge roster__badge--bankrupt">Bankrupt</span>
+        <span class="roster__badge roster__badge--bankrupt">{{ t('roster.badge_bankrupt') }}</span>
       }
     </li>
   }

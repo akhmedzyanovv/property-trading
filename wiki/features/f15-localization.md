@@ -35,7 +35,7 @@ One file per story under `wiki/features/stories/`.
 
 | Story | Behaviour | Status | Manual check |
 |---|---|---|---|
-| [[us-f15.1-i18n-prep-typed-catalogs\|US-F15.1]] | Typed `messages.en.ts` catalog + `TranslateService` (`DEFAULT_LOCALE = 'en'`, no `messages.ru.ts`); no hard-coded UI strings; domain read models emit `LogKind` payloads / `ReasonCode` instead of prose; locale-ready board/deed/deck names with en fallback; one `formatGBP`; no new dependency, single build | Ready | n/a |
+| [[us-f15.1-i18n-prep-typed-catalogs\|US-F15.1]] | Typed `messages.en.ts` catalog + `TranslateService` (`DEFAULT_LOCALE = 'en'`, no `messages.ru.ts`); no hard-coded UI strings; domain read models emit `LogKind` payloads / `ReasonCode` instead of prose; locale-ready board/deed/deck names with en fallback; one `formatGBP`; no new dependency, single build | Done (reviewed 2026-10-25) | passed 2026-10-25 |
 
 ## Deferred to v2 — not authored, not in v1 waves
 

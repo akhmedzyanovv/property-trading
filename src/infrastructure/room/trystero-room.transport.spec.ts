@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
 import { TrysteroRoomTransport } from './trystero-room.transport';
 
 /**
@@ -7,33 +6,59 @@ import { TrysteroRoomTransport } from './trystero-room.transport';
  * (two-tab e2e, adr-0001); this spec polices the adapter's status/peer
  * mapping and epoch guards only.
  */
-const joinRoom = vi.fn();
-vi.mock('trystero/nostr', () => ({ joinRoom: (...args: unknown[]) => joinRoom(...args) }));
+const hoisted = vi.hoisted(() => ({
+  joinRoom: vi.fn(),
+  selfId: 'mock-self-peer-123',
+}));
+
+vi.mock('trystero/nostr', () => ({
+  joinRoom: (...args: unknown[]) => hoisted.joinRoom(...args),
+  selfId: hoisted.selfId,
+}));
 
 const TOPIC = '0123456789abcdef';
 const OTHER_TOPIC = 'abcdefghjkmnpqrs';
 
+type ActionHandler = (data: unknown, context: { peerId: string }) => void;
+
 /** Builds a fake trystero room with recorded leave + settable handlers. */
 function fakeRoom() {
+  const actions = new Map<string, { send: ReturnType<typeof vi.fn>; handler: ActionHandler | null }>();
+
   const room = {
     leave: vi.fn(),
     onPeerJoin: null as ((peerId: string) => void) | null,
     onPeerLeave: null as ((peerId: string) => void) | null,
     getPeers: vi.fn(() => ({})),
+    actions,
+    makeAction: vi.fn((name: string, config?: { onMessage?: ActionHandler }) => {
+      let entry = actions.get(name);
+      if (!entry) {
+        entry = {
+          send: vi.fn().mockResolvedValue(undefined),
+          handler: config?.onMessage ?? null,
+        };
+        actions.set(name, entry);
+      }
+      return {
+        send: entry.send,
+        onMessage: entry.handler,
+      };
+    }),
   };
   return room;
 }
 
 let room: ReturnType<typeof fakeRoom>;
 beforeEach(() => {
-  joinRoom.mockReset();
+  hoisted.joinRoom.mockReset();
   room = fakeRoom();
-  joinRoom.mockImplementation(() => room);
+  hoisted.joinRoom.mockImplementation(() => room);
 });
 
 /** Drains the lazy dynamic import + promise chain inside openRelay. */
 async function settleJoin(): Promise<void> {
-  await vi.waitFor(() => expect(joinRoom).toHaveBeenCalled());
+  await vi.waitFor(() => expect(hoisted.joinRoom).toHaveBeenCalled());
 }
 
 describe('TrysteroRoomTransport.join', () => {
@@ -46,7 +71,7 @@ describe('TrysteroRoomTransport.join', () => {
     expect(statuses).toEqual(['connecting']); // emitted before the module loads
     await settleJoin();
 
-    expect(joinRoom).toHaveBeenCalledWith({ appId: 'property-trading' }, TOPIC, {
+    expect(hoisted.joinRoom).toHaveBeenCalledWith({ appId: 'property-trading' }, TOPIC, {
       onJoinError: expect.any(Function),
     });
     expect(statuses).toEqual(['connecting', 'open']);
@@ -67,7 +92,7 @@ describe('TrysteroRoomTransport.join', () => {
   });
 
   it('marks error status when the join throws', async () => {
-    joinRoom.mockImplementation(() => {
+    hoisted.joinRoom.mockImplementation(() => {
       throw new Error('relay down');
     });
     const statuses: string[] = [];
@@ -84,7 +109,7 @@ describe('TrysteroRoomTransport.join', () => {
     transport.onStatus((status) => statuses.push(status));
     transport.join(TOPIC);
     await settleJoin();
-    joinRoom.mock.calls[0][2]['onJoinError']();
+    hoisted.joinRoom.mock.calls[0][2]['onJoinError']();
     expect(statuses).toEqual(['connecting', 'open', 'error']);
   });
 
@@ -97,7 +122,7 @@ describe('TrysteroRoomTransport.join', () => {
 
     transport.leave();
     transport.join(OTHER_TOPIC); // epoch advances past the first closure
-    joinRoom.mock.calls[0][2]['onJoinError'](); // first join's stale closure
+    hoisted.joinRoom.mock.calls[0][2]['onJoinError'](); // first join's stale closure
     // Drain the second join fully: its 'open' must still arrive even though
     // the stale closure fired in between (the guard only suppresses 'error').
     await vi.waitFor(() =>
@@ -127,8 +152,6 @@ describe('TrysteroRoomTransport.leave', () => {
   });
 
   it('discards a join whose module resolves after leaving (epoch guard)', async () => {
-    // trystero's joinRoom is synchronous; the lazy dynamic import is the
-    // async gap, so a leave() landing inside that gap must orphan the join.
     const statuses: string[] = [];
     const transport = new TrysteroRoomTransport();
     transport.onStatus((status) => statuses.push(status));
@@ -140,11 +163,67 @@ describe('TrysteroRoomTransport.leave', () => {
     expect(room.leave).not.toHaveBeenCalled(); // nothing joined yet
 
     await vi.waitFor(() => expect(room.leave).toHaveBeenCalled());
-    // The stale openRelay noticed the newer epoch and left the orphan room,
-    // never marking it open or attaching peer handlers.
-    expect(joinRoom).toHaveBeenCalledTimes(1);
+    expect(hoisted.joinRoom).toHaveBeenCalledTimes(1);
     expect(statuses).toEqual(['connecting', 'idle']);
     expect(room.onPeerJoin).toBeNull();
     expect(room.onPeerLeave).toBeNull();
+  });
+});
+
+describe('TrysteroRoomTransport selfPeerId & createChannel', () => {
+  it('exposes selfPeerId from trystero', () => {
+    const transport = new TrysteroRoomTransport();
+    expect(transport.selfPeerId).toBe('mock-self-peer-123');
+  });
+
+  it('broadcasts and receives messages on created channel', async () => {
+    const transport = new TrysteroRoomTransport();
+    const channel = transport.createChannel<{ text: string }>('chat');
+
+    const received: { msg: { text: string }; sender: string }[] = [];
+    channel.onMessage((msg, sender) => received.push({ msg, sender }));
+
+    transport.join(TOPIC);
+    await settleJoin();
+
+    channel.send({ text: 'hello all' });
+    const chatAction = room.actions.get('chat');
+    expect(chatAction).toBeDefined();
+    expect(chatAction?.send).toHaveBeenCalledWith({ text: 'hello all' }, undefined);
+
+    // Simulate receiving a message from peer-456
+    chatAction?.handler?.({ text: 'welcome' }, { peerId: 'peer-456' });
+    expect(received).toEqual([{ msg: { text: 'welcome' }, sender: 'peer-456' }]);
+  });
+
+  it('sends targeted messages to specific peer', async () => {
+    const transport = new TrysteroRoomTransport();
+    const channel = transport.createChannel<{ secret: number }>('game');
+
+    transport.join(TOPIC);
+    await settleJoin();
+
+    channel.send({ secret: 42 }, 'peer-target-99');
+    const gameAction = room.actions.get('game');
+    expect(gameAction?.send).toHaveBeenCalledWith({ secret: 42 }, { target: 'peer-target-99' });
+  });
+
+  it('unsubscribes listeners cleanly', async () => {
+    const transport = new TrysteroRoomTransport();
+    const channel = transport.createChannel<{ val: number }>('test');
+
+    const received: number[] = [];
+    const unsub = channel.onMessage((msg) => received.push(msg.val));
+
+    transport.join(TOPIC);
+    await settleJoin();
+
+    const action = room.actions.get('test');
+    action?.handler?.({ val: 1 }, { peerId: 'p1' });
+    expect(received).toEqual([1]);
+
+    unsub();
+    action?.handler?.({ val: 2 }, { peerId: 'p1' });
+    expect(received).toEqual([1]);
   });
 });

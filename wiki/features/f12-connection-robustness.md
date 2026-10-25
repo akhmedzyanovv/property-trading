@@ -30,5 +30,11 @@ One file per story under `wiki/features/stories/`.
 
 | Story | Behaviour | Status | Manual check |
 |---|---|---|---|
-| [[us-f12.1-state-hash-self-heal\|US-F12.1]] | Heartbeat state-hash comparison; behind peer replays the missing log segment to the same hash; unrepairable divergence surfaces as connection failure | Ready | n/a |
+| [[us-f12.1-state-hash-self-heal\|US-F12.1]] | Heartbeat state-hash comparison; behind peer replays the missing log segment to the same hash; unrepairable divergence surfaces as connection failure | Done (reviewed 2026-10-25) | passed |
 | [[us-f12.2-sequencer-rotation\|US-F12.2]] | Sequencer loss: next player in turn order claims `N+1`; ties by highest hash then lowest id; role change invisible to play | Ready | n/a |
+
+**Deferred (v2, D33):** minimal player-visible cues on the consistency layer —
+a rejection toast/log for command intents the sequencer's engine rejects on a
+race (UI-2 conventions) and a subtle "repairing" indicator. v1 keeps the whole
+layer silent unless a divergence escalates to the F1 connection-failure state
+(D33).

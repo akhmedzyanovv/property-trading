@@ -14,11 +14,14 @@ Guidance for all agents working in this repository.
   `wiki/features.md`, the per-feature overview pages `wiki/features/fNN-<slug>.md`, and the per-story files
   `wiki/features/stories/us-fNN.M-<slug>.md`. Each story file is self-contained, carries its acceptance criteria **and**
   its testing use cases (`TC-FN.M.K`), and is developer/architect input only once its status is `Ready` (see
-  `.opencode/agents/ba.md` for the format).
+  `.agents/agents/ba.md` or `.opencode/agents/ba.md` for the format).
 - **Definition of Done:** a story is `Done` only when its acceptance criteria are implemented and reviewed, its testing
   use cases are refreshed with any implementation deltas, and the final TC list has been handed to the user. Until the
   user runs it, the story keeps `Manual check: pending`; the BA records `passed`/`failed` and reopens the story on a
   failure.
+- **Commit with user story:** all code, tests, and wiki updates — including acceptance criteria check-offs, marking
+  testing use cases as `passed`, and setting `Manual check: passed` — must be included in the commit with the user story
+  itself (not split into separate code and trailing docs commits).
 - **architect** enforces the Clean Architecture dependency rule; developers must not
   break it: dependencies point inward (Domain ← Application ← Infrastructure/Presentation).
 
@@ -31,7 +34,7 @@ Guidance for all agents working in this repository.
   indexed from `wiki/decisions.md`. Agents must check existing ADRs before
   proposing design changes; when a decision changes, the **ba** agent adds a
   new ADR and updates the old one's status (e.g. Superseded by `adr-NNNN`).
-- Agent definitions live in `.opencode/agents/*.md`; keep them committed and in sync with
+- Agent definitions live in `.agents/agents/*.md` (Antigravity) and `.opencode/agents/*.md` (OpenCode); keep them committed and in sync with
   how the team actually works.
 - Skill access is scoped per agent via `skill` permission rules: orchestrator
   and ba have none; architect, developer, and reviewer may load

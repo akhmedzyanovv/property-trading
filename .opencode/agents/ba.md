@@ -116,6 +116,7 @@ implemented story, additionally return:
   to the user verbatim.
 - **Deltas:** acceptance criteria or use cases added after implementation, and
   why.
+- **Commit with user story:** wiki updates for manual verification (marking testing use cases `passed` and updating `Manual check: passed`) must be bundled directly into the commit with the user story itself, not in a separate trailing docs commit.
 
 ## Rules
 

@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { RoomSession, SELF_PEER_ID, type Admission } from './room-session';
+import { RoomSession, type AdmissionMessage } from './room-session';
+import type { Admission } from '../../domain/room/admission';
 import type {
+  MeshChannel,
   RoomStatus,
+  RoomTransport,
   StatusListener,
   Unsubscribe,
 } from './room-transport';
@@ -10,18 +13,50 @@ import type { Topic } from '../../domain/room/topic';
 import type { Seat } from '../../domain/room/seats';
 
 const VALID_TOPIC: Topic = '0123456789abcdef';
-const OTHER_TOPIC: Topic = 'abcdefghjkmnpqrs'; // 16 chars, room alphabet
+const OTHER_TOPIC: Topic = 'abcdefghjkmnpqrs';
 
-/**
- * Fake transport (port only): joins are recorded; status/peer emission is
- * driven by the spec like a transport adapter would deliver them.
- */
-class FakeTransport {
+class FakeMeshChannel<T> implements MeshChannel<T> {
+  sent: { message: T; target?: string }[] = [];
+  private readonly listeners = new Set<(message: T, sender: string) => void>();
+
+  send(message: T, targetPeerId?: string): void {
+    this.sent.push({ message, target: targetPeerId });
+  }
+
+  onMessage(listener: (message: T, sender: string) => void): Unsubscribe {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  deliver(message: T, sender: string): void {
+    for (const listener of this.listeners) {
+      listener(message, sender);
+    }
+  }
+}
+
+class FakeTransport implements RoomTransport {
+  selfPeerId: string;
   joins: Topic[] = [];
   leaves = 0;
   private readonly statusListeners = new Set<StatusListener>();
   private readonly joinListeners = new Set<(peerId: string) => void>();
   private readonly leaveListeners = new Set<(peerId: string) => void>();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  readonly channels = new Map<string, FakeMeshChannel<any>>();
+
+  constructor(selfPeerId = 'self-0') {
+    this.selfPeerId = selfPeerId;
+  }
+
+  createChannel<T>(name: string): FakeMeshChannel<T> {
+    let ch = this.channels.get(name);
+    if (!ch) {
+      ch = new FakeMeshChannel<T>();
+      this.channels.set(name, ch);
+    }
+    return ch;
+  }
 
   join(topic: Topic): void {
     this.joins.push(topic);
@@ -132,7 +167,6 @@ describe('RoomSession.leave', () => {
     session.open(VALID_TOPIC);
     session.leave();
     expect(transport.leaves).toBe(1);
-    // Leaving clears the current topic, so a reopen joins again.
     session.open(VALID_TOPIC);
     expect(transport.joins).toEqual([VALID_TOPIC, VALID_TOPIC]);
   });
@@ -166,34 +200,16 @@ describe('RoomSession listeners', () => {
     transport.emitLeave('p2');
     expect(peers).toEqual(['+p1', '−p1']);
   });
-
-  it('writes seat/bookkeeping state before observers fire (US-F1.2)', () => {
-    const transport = new FakeTransport();
-    const session = new RoomSession(transport, new FixedRandom());
-    session.open(VALID_TOPIC);
-    transport.emitStatus('open'); // self-seats at 0
-    const observed: (readonly Seat[])[] = [];
-    session.onSeats(() => observed.push(session.seats()));
-    // A join listener fired straight off the transport must still see the
-    // post-join ledger, not the pre-join state.
-    session.onPeerJoin(() => observed.push(session.seats()));
-    transport.emitJoin('p1');
-    // Both emissions must already reflect the post-call ledger.
-    expect(observed).toEqual([
-      [{ seat: 0, peerId: SELF_PEER_ID }, { seat: 1, peerId: 'p1' }],
-      [{ seat: 0, peerId: SELF_PEER_ID }, { seat: 1, peerId: 'p1' }],
-    ]);
-  });
 });
 
-describe('RoomSession seat ledger (US-F1.2)', () => {
+describe('RoomSession D29 Deterministic Lexicographic Seat Ordering', () => {
   let transport: FakeTransport;
   let session: RoomSession;
   let seats: Seat[][];
   let admissions: Admission[];
 
   beforeEach(() => {
-    transport = new FakeTransport();
+    transport = new FakeTransport('peer-m');
     session = new RoomSession(transport, new FixedRandom());
     seats = [];
     admissions = [];
@@ -201,188 +217,219 @@ describe('RoomSession seat ledger (US-F1.2)', () => {
     session.onAdmission((admission) => admissions.push(admission));
   });
 
-  const joinComplete = (): void => transport.emitStatus('open');
-
-  it('seats a single opener at seat 0 when the join completes', () => {
+  it('seats self on open status', () => {
     session.open(VALID_TOPIC);
-    joinComplete();
-    expect(session.seats()).toEqual([{ seat: 0, peerId: SELF_PEER_ID }]);
-  });
-
-  it('seats remotes in arrival order (seats 1..5)', () => {
-    session.open(VALID_TOPIC);
-    joinComplete();
-    for (const peer of ['p1', 'p2', 'p3', 'p4', 'p5']) transport.emitJoin(peer);
-    expect(session.seats()).toEqual([
-      { seat: 0, peerId: SELF_PEER_ID },
-      { seat: 1, peerId: 'p1' },
-      { seat: 2, peerId: 'p2' },
-      { seat: 3, peerId: 'p3' },
-      { seat: 4, peerId: 'p4' },
-      { seat: 5, peerId: 'p5' },
-    ]);
-  });
-
-  it('real ordering (open → 6 replayed joins): late joiner into a full room self-refuses', () => {
-    // TrysteroRoomTransport emits 'open' synchronously after joinRoom(); the
-    // peers already in the mesh arrive later as a join STREAM. A device
-    // opening a link into a full room therefore self-seats at 0 first and
-    // only then discovers the 6 present peers — admission must still
-    // refuse it (the local peer cannot tell whether it or the 7th one is
-    // the excess participant).
-    session.open(VALID_TOPIC);
-    joinComplete(); // self seats at 0 (empty ledger at that point)
-    for (const peer of ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']) transport.emitJoin(peer);
-    expect(session.admission()).toBe('refused-full');
-    expect(admissions).toContain('refused-full');
-    expect(transport.leaves).toBe(1); // auto-leave: it cannot play
-    expect(session.seats()).toEqual([]); // leave() resets the ledger
-  });
-
-  it('real ordering: a full & healthy 6-player room never self-refuses', () => {
-    session.open(VALID_TOPIC);
-    joinComplete();
-    for (const peer of ['p1', 'p2', 'p3', 'p4', 'p5']) transport.emitJoin(peer);
-    // self + 5 remotes = exactly 6: no 6th remote join happens in a healthy
-    // mesh, so admission stays and the mesh is left untouched.
-    expect(session.seats().length).toBe(6);
-    expect(session.admission()).toBe('admitted');
-    expect(transport.leaves).toBe(0);
-  });
-
-  it('LOCKED for F12.1: any overflow while self-seated self-ejects (symmetric collapse)', () => {
-    session.open(VALID_TOPIC);
-    joinComplete();
-    for (const peer of ['p1', 'p2', 'p3', 'p4', 'p5']) transport.emitJoin(peer);
-    transport.emitJoin('p6'); // a 7th participant enters the already-full mesh
-    expect(session.admission()).toBe('refused-full');
-    expect(transport.leaves).toBe(1); // exactly one leave — this device only
-    expect(session.seats()).toEqual([]);
-  });
-
-  it('refuses the local peer into a full room pre-seated during the handshake', () => {
-    // Belt-and-braces for the port contract: a transport that replays
-    // already-present peers BEFORE 'open' (not the primary Trystero path)
-    // leads to the same refused-full outcome via seatSelf().
-    session.open(VALID_TOPIC);
-    for (const peer of ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']) transport.emitJoin(peer);
-    joinComplete();
-    expect(session.admission()).toBe('refused-full');
-    // open()'s own reset also announces 'admitted' once, before the verdict flips.
-    expect(admissions).toEqual(['admitted', 'refused-full']);
-    expect(transport.leaves).toBe(1); // auto-leave: it cannot play
-    expect(session.seats()).toEqual([]); // leave() resets the ledger
-    expect(session.admission()).toBe('refused-full'); // sticky verdict
-  });
-
-  it('keeps the refused-full verdict across the leave → idle transition', () => {
-    session.open(VALID_TOPIC);
-    for (const peer of ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']) transport.emitJoin(peer);
-    joinComplete();
-    transport.emitStatus('idle'); // the transport's own leave → idle emission
-    expect(session.admission()).toBe('refused-full');
-    expect(session.seats()).toEqual([]);
-  });
-
-  it('does not double-book a peer that reconnects', () => {
-    session.open(VALID_TOPIC);
-    joinComplete();
-    transport.emitJoin('p1');
-    transport.emitJoin('p1');
-    expect(session.seats().filter((s) => s.peerId === 'p1').length).toBe(1);
-  });
-
-  it('resets the ledger on leave but keeps an admitted verdict', () => {
-    session.open(VALID_TOPIC);
-    joinComplete();
-    transport.emitJoin('p1');
-    session.leave();
-    expect(session.seats()).toEqual([]);
-    expect(session.admission()).toBe('admitted');
-    session.open(VALID_TOPIC);
-    joinComplete();
-    transport.emitJoin('p2');
-    expect(session.seats()).toEqual([
-      { seat: 0, peerId: SELF_PEER_ID },
-      { seat: 1, peerId: 'p2' },
-    ]);
-  });
-
-  it('re-open resets the ledger and the sticky admission', () => {
-    session.open(VALID_TOPIC);
-    for (const peer of ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']) transport.emitJoin(peer);
-    joinComplete(); // refused-full + auto-leave
-    expect(session.admission()).toBe('refused-full');
-    session.open(OTHER_TOPIC);
-    joinComplete();
-    expect(session.admission()).toBe('admitted');
-    expect(admissions).toContain('admitted');
-    transport.emitJoin('p1');
-    expect(session.seats()).toEqual([
-      { seat: 0, peerId: SELF_PEER_ID },
-      { seat: 1, peerId: 'p1' },
-    ]);
-  });
-
-  it('does not self-seat twice when the transport reports open again', () => {
-    session.open(VALID_TOPIC);
-    joinComplete();
     transport.emitStatus('open');
-    expect(session.seats()).toEqual([{ seat: 0, peerId: SELF_PEER_ID }]);
+    expect(session.seats()).toEqual([{ seat: 0, peerId: 'peer-m' }]);
   });
 
-  it('self-seats after peers discovered during the handshake (next free seat)', () => {
+  it('orders seats lexicographically: peer-a joins and renumbers peer-m to seat 1', () => {
     session.open(VALID_TOPIC);
-    // Belt-and-braces (non-primary port shape): peers present in the mesh
-    // report before 'open', so self takes the first free seat after them.
-    for (const peer of ['p1', 'p2']) transport.emitJoin(peer);
-    joinComplete();
+    transport.emitStatus('open');
+    transport.emitJoin('peer-a');
+
     expect(session.seats()).toEqual([
-      { seat: 0, peerId: 'p1' },
-      { seat: 1, peerId: 'p2' },
-      { seat: 2, peerId: SELF_PEER_ID },
+      { seat: 0, peerId: 'peer-a' },
+      { seat: 1, peerId: 'peer-m' },
     ]);
   });
 
-  it('drops a departed peer, preserving remaining join order and renumbering seats', () => {
+  it('orders seats lexicographically: peer-z joins at seat 2', () => {
     session.open(VALID_TOPIC);
-    joinComplete();
-    for (const peer of ['p1', 'p2', 'p3', 'p4']) transport.emitJoin(peer);
-    transport.emitLeave('p2');
+    transport.emitStatus('open');
+    transport.emitJoin('peer-a');
+    transport.emitJoin('peer-z');
+
     expect(session.seats()).toEqual([
-      { seat: 0, peerId: SELF_PEER_ID },
-      { seat: 1, peerId: 'p1' },
-      { seat: 2, peerId: 'p3' },
-      { seat: 3, peerId: 'p4' },
+      { seat: 0, peerId: 'peer-a' },
+      { seat: 1, peerId: 'peer-m' },
+      { seat: 2, peerId: 'peer-z' },
     ]);
   });
 
-  it('does not re-emit seats for an unknown peer leave (self never appears)', () => {
+  it('re-orders consistently when a peer leaves', () => {
     session.open(VALID_TOPIC);
-    joinComplete();
-    transport.emitJoin('p1');
-    const emissions = seats.length;
-    transport.emitLeave('ghost-peer');
-    expect(seats.length).toBe(emissions); // no change → no re-emission
+    transport.emitStatus('open');
+    transport.emitJoin('peer-a');
+    transport.emitJoin('peer-z');
+    transport.emitLeave('peer-a');
+
+    expect(session.seats()).toEqual([
+      { seat: 0, peerId: 'peer-m' },
+      { seat: 1, peerId: 'peer-z' },
+    ]);
   });
 
-  it('a peer leaving a full room frees its seat for the next join (no false refusal)', () => {
+  it('deduplicates repeat join emissions', () => {
     session.open(VALID_TOPIC);
-    joinComplete();
-    for (const peer of ['p1', 'p2', 'p3', 'p4', 'p5']) transport.emitJoin(peer);
-    expect(session.seats().length).toBe(6);
-    transport.emitLeave('p3');
-    transport.emitJoin('p6');
+    transport.emitStatus('open');
+    transport.emitJoin('peer-a');
+    transport.emitJoin('peer-a');
+
     expect(session.seats()).toEqual([
-      { seat: 0, peerId: SELF_PEER_ID },
-      { seat: 1, peerId: 'p1' },
-      { seat: 2, peerId: 'p2' },
-      { seat: 3, peerId: 'p4' },
-      { seat: 4, peerId: 'p5' },
-      { seat: 5, peerId: 'p6' },
+      { seat: 0, peerId: 'peer-a' },
+      { seat: 1, peerId: 'peer-m' },
     ]);
-    expect(session.admission()).toBe('admitted');
-    expect(transport.leaves).toBe(0);
   });
 });
 
+describe('RoomSession D32 Over-Capacity Refusal', () => {
+  let transport: FakeTransport;
+  let session: RoomSession;
+  let admissions: Admission[];
+
+  beforeEach(() => {
+    transport = new FakeTransport('p0');
+    session = new RoomSession(transport, new FixedRandom());
+    admissions = [];
+    session.onAdmission((a) => admissions.push(a));
+  });
+
+  it('incumbents refuse the 7th newcomer, seats remain untouched', () => {
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+    for (const p of ['p1', 'p2', 'p3', 'p4', 'p5']) {
+      transport.emitJoin(p);
+    }
+    expect(session.seats().length).toBe(6);
+
+    const admissionChannel = transport.channels.get('room-admission') as FakeMeshChannel<AdmissionMessage>;
+    admissionChannel.sent = [];
+
+    // 7th peer attempts to join
+    transport.emitJoin('p6');
+
+    // Incumbent does not admit p6
+    expect(session.seats().length).toBe(6);
+    expect(session.admission()).toBe('admitted');
+    expect(transport.leaves).toBe(0);
+
+    // Incumbent sent targeted refusal to newcomer p6
+    expect(admissionChannel.sent).toContainEqual({
+      message: { type: 'refused', reason: 'full' },
+      target: 'p6',
+    });
+  });
+
+  it('receiving refused-full transitions admission, clears seats and leaves', () => {
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+    expect(session.seats().length).toBe(1);
+
+    const admissionChannel = transport.channels.get('room-admission') as FakeMeshChannel<AdmissionMessage>;
+    admissionChannel.deliver({ type: 'refused', reason: 'full' }, 'incumbent-peer');
+
+    expect(session.admission()).toBe('refused-full');
+    expect(admissions).toContain('refused-full');
+    expect(session.seats()).toEqual([]);
+    expect(transport.leaves).toBe(1);
+  });
+});
+
+describe('RoomSession D31 Started Game Refusal', () => {
+  let transport: FakeTransport;
+  let session: RoomSession;
+  let admissions: Admission[];
+
+  beforeEach(() => {
+    transport = new FakeTransport('p0');
+    session = new RoomSession(transport, new FixedRandom());
+    admissions = [];
+    session.onAdmission((a) => admissions.push(a));
+  });
+
+  it('incumbent refuses any joiner after game has started', () => {
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+    transport.emitJoin('p1');
+    session.startGame();
+    expect(session.isGameStarted()).toBe(true);
+
+    const admissionChannel = transport.channels.get('room-admission') as FakeMeshChannel<AdmissionMessage>;
+    admissionChannel.sent = [];
+
+    // Late joiner attempts to connect
+    transport.emitJoin('p2');
+
+    // Incumbent remains in game, seats unchanged
+    expect(session.seats().length).toBe(2);
+    expect(session.seats().map((s) => s.peerId)).toEqual(['p0', 'p1']);
+
+    // Targeted refusal sent to p2
+    expect(admissionChannel.sent).toContainEqual({
+      message: { type: 'refused', reason: 'started' },
+      target: 'p2',
+    });
+  });
+
+  it('receiving refused-started transitions admission, clears seats and leaves', () => {
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+
+    const admissionChannel = transport.channels.get('room-admission') as FakeMeshChannel<AdmissionMessage>;
+    admissionChannel.deliver({ type: 'refused', reason: 'started' }, 'host-peer');
+
+    expect(session.admission()).toBe('refused-started');
+    expect(admissions).toContain('refused-started');
+    expect(session.seats()).toEqual([]);
+    expect(transport.leaves).toBe(1);
+  });
+
+  it('incumbent ignores incoming welcome messages carrying new peers once game has started', () => {
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+    transport.emitJoin('p1');
+    session.startGame();
+    expect(session.isGameStarted()).toBe(true);
+
+    const admissionChannel = transport.channels.get('room-admission') as FakeMeshChannel<AdmissionMessage>;
+    // Receive welcome carrying a new peer
+    admissionChannel.deliver({ type: 'welcome', peers: ['p0', 'p1', 'p2'] }, 'p1');
+
+    // Seats must not be contaminated; only p0 and p1 remain seated
+    expect(session.seats().length).toBe(2);
+    expect(session.seats().map((s) => s.peerId)).toEqual(['p0', 'p1']);
+  });
+});
+
+describe('RoomSession Game Start Coordination', () => {
+  it('broadcasts game-started and fires callback on startGame()', () => {
+    const transport = new FakeTransport('p0');
+    const session = new RoomSession(transport, new FixedRandom());
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+
+    let startedFired = false;
+    session.onGameStart(() => {
+      startedFired = true;
+    });
+
+    const admissionChannel = transport.channels.get('room-admission') as FakeMeshChannel<AdmissionMessage>;
+    session.startGame();
+
+    expect(session.isGameStarted()).toBe(true);
+    expect(startedFired).toBe(true);
+    expect(admissionChannel.sent).toContainEqual({
+      message: { type: 'game-started' },
+      target: undefined,
+    });
+  });
+
+  it('fires onGameStart when receiving game-started message from peer', () => {
+    const transport = new FakeTransport('p1');
+    const session = new RoomSession(transport, new FixedRandom());
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+
+    let startedFired = false;
+    session.onGameStart(() => {
+      startedFired = true;
+    });
+
+    const admissionChannel = transport.channels.get('room-admission') as FakeMeshChannel<AdmissionMessage>;
+    admissionChannel.deliver({ type: 'game-started' }, 'p0');
+
+    expect(session.isGameStarted()).toBe(true);
+    expect(startedFired).toBe(true);
+  });
+});

@@ -32,6 +32,7 @@ export class WaitingLobby {
   private readonly gameStart = inject(GAME_START);
 
   protected readonly seats = computed(() => this.room.seats());
+  protected readonly isAdmitted = computed(() => this.room.admission() === 'admitted');
   protected readonly canStart = computed(() => this.seats().length >= MIN_PLAYERS);
   protected readonly gateReason = START_GATE_REASON;
 
@@ -50,11 +51,12 @@ export class WaitingLobby {
   }
 
   protected isSelf(peerId: string): boolean {
-    return peerId === SELF_PEER_ID;
+    return peerId === this.room.selfPeerId() || peerId === SELF_PEER_ID;
   }
 
-  /** Presses Start — the composition-root closure does the derivation. */
+  /** Presses Start — initiates cross-peer start and derives initial game state. */
   protected startGame(): void {
+    this.room.startGame();
     this.gameStart.start();
   }
 }

@@ -201,7 +201,7 @@ a valid implementation order — use the waves below. No renumbering.
 | F11.4 | F11.2, F10.3, F8.4 | lift/keep-mortgaged choices; stock accounting |
 | F11.5 | F11.3/F11.4, F1.1 | last-standing; close room |
 | F11.6 | F11.2/F11.3, F12.2 | elimination; sequencer rotation |
-| F12.1 | F1.1/F1.2, F2.4 | mesh traffic + deterministic log; cross-peer seat-number agreement (2026-10-23 re-scope) |
+| F12.1 | F1.1/F1.2, F2.4 | mesh traffic + deterministic log; cross-peer seat-number agreement via deterministic peer-id ordering + `refused-started`/newcomer-refused admission (2026-10-23 re-scope; D29–D33 2026-10-25); Done 2026-10-25 |
 | F12.2 | F12.1, F1.2 | seq numbering on a full-log mesh |
 | F13.1–F13.4 | — | Done 2026-10-20/21 |
 | F13.5 | F10.1, F10.2, F8.2 | mortgage actions + whitelist pattern |
@@ -215,7 +215,7 @@ a valid implementation order — use the waves below. No renumbering.
 | Wave | Theme | Stories | Status |
 |---|---|---|---|
 | 0 | Done already | [[f00-app-init]] (all) · [[f13-game-screen]] US-F13.1–F13.4 | ✅ Done |
-| 1 | Core loop + mesh backbone | [[f01-create-share-room]] F1.1, F1.2 · [[f02-setup-first-turn]] F2.1–F2.4 (done 2026-10-23) · [[f03-turn-movement]] F3.1 (done 2026-10-23), F3.2 (done 2026-10-23), F3.3 (done 2026-10-24), F3.4 · [[f12-connection-robustness]] F12.1, F12.2 | Ready |
+| 1 | Core loop + mesh backbone | [[f01-create-share-room]] F1.1, F1.2 · [[f02-setup-first-turn]] F2.1–F2.4 (done 2026-10-23) · [[f03-turn-movement]] F3.1 (done 2026-10-23), F3.2 (done 2026-10-23), F3.3 (done 2026-10-24), F3.4 · [[f12-connection-robustness]] F12.1 (done 2026-10-25), F12.2 | Ready |
 | 2 | Landing economy | [[f15-localization]] F15.1 · [[f04-buying-auctions]] F4.1–F4.2 · [[f05-rent]] F5.1–F5.3 · [[f06-cards]] F6.1, F6.2, F6.4, F6.5 · [[f07-taxes-free-parking-jail]] F7.2, F7.3 · [[f08-building-selling]] F8.1, F8.2, F8.4, F8.6 · [[f03-turn-movement]] F3.5 · [[f01-create-share-room]] F1.3, F1.4 · [[f14-design-typography]] F14.1 | Ready |
 | 3 | Asset transactions | [[f10-mortgages]] F10.1, F10.2 · [[f09-trading]] F9.1 · [[f05-rent]] F5.4 · [[f11-debt-bankruptcy-win]] F11.1 · then [[f14-design-typography]] F14.2, F14.3 | Ready |
 | 4 | Completing dependent flows | [[f05-rent]] F5.5 · [[f06-cards]] F6.3 · [[f07-taxes-free-parking-jail]] F7.1, F7.4, F7.5 · [[f09-trading]] F9.2, F9.3 ⇄ F10.3 pair · [[f08-building-selling]] F8.3 · [[f10-mortgages]] F10.4 · [[f11-debt-bankruptcy-win]] F11.2 | Ready |
@@ -353,3 +353,25 @@ are recorded in [[decisions]] (D8–D11 and D13–D14 for the OQs, D15 for A1 �
   carry the D24 limitation ([[us-f12.1-state-hash-self-heal]]); those halves
   were covered by reviewer-verified automated tests (green 2026-10-24). No
   open questions added.
+- **F12.1 design session (2026-10-25, architect questions via ba):** during
+  US-F12.1 design the architect raised seven requirement questions; all
+  answered by user Q&A and recorded as [[decisions]] **D29–D33** —
+  (1) FR-C4/assumption A3 amended: seat order is the deterministic
+  **lexicographic peer-id ordering**; temporal join order is not
+  transport-derivable and no longer promised (D29). (2) D23 name carriage in
+  F12.1 is **enabling-only** — no name-entry UI in v1, placeholders persist
+  until a future story (D30). (3) A join into a started room gets a new
+  admission outcome **`refused-started`** with its own extracted English
+  banner (D31). (4) Over-capacity admission: the **newcomer is always the
+  refused party** (not the highest-sorted id), excluded from seat ordering —
+  the admission protocol itself is the architect's design decision (D32).
+  (5) Feedback posture: v1 stays **silent** for rejected intents and for the
+  repairing state; unrepairable divergence shows the F1 failure state with
+  no auto-leave; minimal cues are a **v2 feature**
+  ([[f12-connection-robustness]]); the interim **sequencer-stall
+  limitation** ("sequencer tab closed mid-game blocks further rolls until
+  US-F12.2") is recorded D26-style (D33). US-F12.1 stays `Ready`; the
+  story's context/ACs/TCs were amended to match (deterministic-order
+  phrasing, enabling-only parenthetical, new admission ACs, sequencer-stall
+  note). No open questions remain.
+- **F12.1 close-out (2026-10-25, reviewer APPROVE):** US-F12.1 implemented and reviewed (verdict APPROVE with 378 unit tests passing) → **Done (reviewed 2026-10-25)**; manual checks TC-F12.1.1, TC-F12.1.2, TC-F12.1.3 pending user verification. Delivers pure-TS FNV-1a 64-bit state hashing, symmetric admission protocol with D29 lexicographic peer-id ordering, D31 refused-started banner, D32 newcomer over-capacity refusal, and D33 silent consistency posture with log segment replay.

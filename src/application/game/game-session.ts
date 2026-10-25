@@ -42,6 +42,7 @@ export class GameSession implements GameStateSource, CommandSink {
   private started = false;
   /** The acting seat for local submissions; assigned at start (D24). */
   private viewerId: PlayerId | null = null;
+  private commandInterceptor: ((command: GameCommand) => void) | null = null;
 
   constructor(private readonly diceSource: DiceSource) {}
 
@@ -57,6 +58,22 @@ export class GameSession implements GameStateSource, CommandSink {
   /** The NFR-3 command ledger: the applied rolls in submission order (AC-3). */
   commands(): readonly GameCommand[] {
     return this.applied;
+  }
+
+  /** Configures an interceptor for outgoing command submissions (used by MeshSync). */
+  setCommandInterceptor(interceptor: ((command: GameCommand) => void) | null): void {
+    this.commandInterceptor = interceptor;
+  }
+
+  /**
+   * Directly applies an engine-validated command to the current snapshot,
+   * records it in the command log, and pushes the snapshot to listeners.
+   */
+  apply(command: GameCommand): void {
+    const next = applyCommand(this.current, command);
+    this.applied.push(command);
+    this.current = next;
+    for (const listener of this.listeners) listener(this.current);
   }
 
   /**
@@ -110,10 +127,10 @@ export class GameSession implements GameStateSource, CommandSink {
       playerId: me, // the acting seat is this peer's own (D24 local derivation)
       dice,
     };
-    // The dispatcher validates and, when accepted, derives the new snapshot.
-    const next = applyCommand(this.current, command);
-    this.applied.push(command); // recorded only after acceptance
-    this.current = next;
-    for (const listener of this.listeners) listener(this.current);
+    if (this.commandInterceptor) {
+      this.commandInterceptor(command);
+    } else {
+      this.apply(command);
+    }
   }
 }

@@ -128,4 +128,23 @@ describe('WaitingLobby (US-F2.2)', () => {
     expect(startButton().disabled).toBe(true);
     expect(gameStart.starts).toBe(0);
   });
+
+  it('hides roster and start button when not admitted (D31, D32)', () => {
+    room.emitSeats(ledger(2));
+    room.emitAdmission('refused-started');
+    render();
+
+    expect(el().querySelector('.lobby__seats')).toBeNull();
+    expect(el().querySelector('.lobby__start')).toBeNull();
+    // Invite card is still rendered with refusal banner
+    expect(el().querySelector('app-invite-card')).toBeTruthy();
+  });
+
+  it('pressing start initiates room.startGame() across peers', () => {
+    room.emitSeats(ledger(2));
+    render();
+    startButton().click();
+    expect(room.isGameStarted()).toBe(true);
+    expect(gameStart.starts).toBe(1);
+  });
 });

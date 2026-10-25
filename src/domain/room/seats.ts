@@ -28,3 +28,14 @@ export interface Seat {
 export function isCapacityExceeded(seatedCount: number): boolean {
   return seatedCount > MAX_PLAYERS;
 }
+
+/**
+ * US-F12.1 / D29: Deterministic lexicographic peer-id seat ordering (`[...admitted].sort()`).
+ * Maps sorted unique peer IDs to 0-based consecutive Seats.
+ */
+export function sortPeersLexicographically(peerIds: readonly string[]): readonly Seat[] {
+  return [...new Set(peerIds)]
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+    .map((peerId, seat) => ({ seat, peerId }));
+}
+

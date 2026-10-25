@@ -18,15 +18,23 @@ export type PeerListener = (peerId: string) => void;
 export type Unsubscribe = () => void;
 
 /**
- * Port: room mesh presence (US-F1.1). F1.1 covers join/leave/status/peers
- * only — this port deliberately has no message-carrying surface yet; in
- * F12.1 it becomes the carrier of the command/message relay (adr-0001:
- * gameplay rides WebRTC data channels, never a server).
- *
+ * Port: a typed messaging channel over WebRTC data channels (US-F12.1).
+ * Supports broadcasting to all peers or targeted send to a specific peer.
+ */
+export interface MeshChannel<T> {
+  send(message: T, targetPeerId?: string): void;
+  onMessage(listener: (message: T, peerId: string) => void): Unsubscribe;
+}
+
+/**
+ * Port: room mesh presence (US-F1.1, US-F12.1).
  * Implementations are Infrastructure adapters (e.g. Trystero); Application
  * and Domain code may not depend on the concrete library (eslint boundary).
  */
 export interface RoomTransport {
+  /** The local peer's unique mesh id. */
+  readonly selfPeerId: string;
+
   /**
    * Joins the mesh for `topic`. Repeated calls with the current topic are
    * no-ops; a different topic first leaves the previous mesh.
@@ -36,7 +44,11 @@ export interface RoomTransport {
   /** Leaves the current mesh and clears listeners' peer state. */
   leave(): void;
 
+  /** Creates or retrieves a named mesh channel for typed communication. */
+  createChannel<T>(name: string): MeshChannel<T>;
+
   onStatus(listener: StatusListener): Unsubscribe;
   onPeerJoin(listener: PeerListener): Unsubscribe;
   onPeerLeave(listener: PeerListener): Unsubscribe;
 }
+

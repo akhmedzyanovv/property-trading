@@ -18,7 +18,14 @@ const TEST_URL = `https://test.example/game/${TOPIC}`;
 
 /** Fake session: records opens and lets specs push status/peer/seat events. */
 class FakeRoomSession {
+  readonly selfPeerId = SELF_PEER_ID;
   opens: string[] = [];
+  startGame(): void {
+    void 0;
+  }
+  onGameStart(): Unsubscribe {
+    return () => undefined;
+  }
   private readonly statusListeners = new Set<StatusListener>();
   private readonly joinListeners = new Set<(peerId: string) => void>();
   private readonly leaveListeners = new Set<(peerId: string) => void>();
@@ -301,6 +308,20 @@ describe('InviteCard seat strip (US-F1.2)', () => {
     expect(banner?.getAttribute('aria-live')).toBe('polite');
     // Banner persists while the idle state would otherwise hide the room line.
     expect(el().querySelector('.invite')).not.toBeNull();
+  });
+
+  it('renders the refused-started banner when admission is refused-started (D31)', async () => {
+    await openRoom();
+
+    session.emitAdmission('refused-started');
+    session.emitSeats([]);
+    session.emitStatus('idle');
+    fixture.detectChanges();
+
+    const banner = el().querySelector('.invite__refused');
+    expect(banner?.textContent?.trim()).toBe(
+      'This game has already started. You left the room.',
+    );
   });
 
   it('shows no seat strip and no banner for a plain room open', async () => {

@@ -1,8 +1,8 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { buildShareText, type Invite } from '../../../domain/room/invite';
 import { parseTopic, type Topic } from '../../../domain/room/topic';
-import { SELF_PEER_ID, type Admission } from '../../../application/room/room-session';
-import type { RoomStatus } from '../../../application/room/room-transport';
+import type { Admission } from '../../../application/room/room-session';
+import type { RoomStatus, Unsubscribe } from '../../../application/room/room-transport';
 import type { Seat } from '../../../domain/room/seats';
 import { INVITE_HANDOFF, ROOM_SESSION } from './room.token';
 
@@ -48,8 +48,11 @@ export class RoomSessionStore {
    * peer holds none. The composition root sources MY_PLAYER_ID from this.
    */
   readonly mySeat = computed<number | null>(
-    () => this.seats().find((seat) => seat.peerId === SELF_PEER_ID)?.seat ?? null,
+    () => this.seats().find((seat) => seat.peerId === this.session.selfPeerId)?.seat ?? null,
   );
+
+  /** Exposes the local peer's mesh ID (US-F12.1). */
+  readonly selfPeerId = computed<string>(() => this.session.selfPeerId);
 
   /** Absolute invite URL once a room exists or is open; null until then. */
   readonly inviteUrl = signal<string | null>(null);
@@ -122,6 +125,16 @@ export class RoomSessionStore {
     this.session.leave();
     this.status.set('idle');
     this.topic.set(null); // the room topic dies with the room
+  }
+
+  /** Initiates game start across all connected peers (US-F12.1). */
+  startGame(): void {
+    this.session.startGame();
+  }
+
+  /** Subscribes to cross-peer game-start coordination (US-F12.1). */
+  onGameStart(listener: () => void): Unsubscribe {
+    return this.session.onGameStart(listener);
   }
 
   /** Hands the invite to the browser Share sheet with the fixed copy. */

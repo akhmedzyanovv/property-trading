@@ -29,12 +29,15 @@ import type {
 
 /** Room presence stub for component specs: opens recorded, manual emits. */
 export class StubRoomSession {
+  readonly selfPeerId = 'self';
   opens: string[] = [];
   leaves = 0;
+  started = false;
   private ledger: readonly Seat[] = [];
   private readonly statusListeners = new Set<StatusListener>();
   private readonly seatsListeners = new Set<(seats: readonly Seat[]) => void>();
   private readonly admissionListeners = new Set<(admission: Admission) => void>();
+  private readonly startListeners = new Set<() => void>();
 
   open(topic: string): void {
     this.opens.push(topic);
@@ -56,6 +59,24 @@ export class StubRoomSession {
 
   admission(): Admission {
     return 'admitted';
+  }
+
+  emitAdmission(admission: Admission): void {
+    for (const listener of this.admissionListeners) listener(admission);
+  }
+
+  isGameStarted(): boolean {
+    return this.started;
+  }
+
+  startGame(): void {
+    this.started = true;
+    for (const listener of this.startListeners) listener();
+  }
+
+  onGameStart(listener: () => void): Unsubscribe {
+    this.startListeners.add(listener);
+    return () => this.startListeners.delete(listener);
   }
 
   emit(status: RoomStatus): void {
@@ -80,8 +101,9 @@ export class StubRoomSession {
     return () => this.seatsListeners.delete(listener);
   }
 
-  onAdmission(): Unsubscribe {
-    return () => undefined;
+  onAdmission(listener: (admission: Admission) => void): Unsubscribe {
+    this.admissionListeners.add(listener);
+    return () => this.admissionListeners.delete(listener);
   }
 }
 

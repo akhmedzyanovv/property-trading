@@ -13,8 +13,13 @@ const EXPECTED_TOPIC = createTopicFromBytes(FAKE_BYTES);
 
 /** Offline port-only fakes (adr-0002): no Infrastructure in component specs. */
 const NOOP_TRANSPORT: RoomTransport = {
+  selfPeerId: 'noop-self',
   join: () => undefined,
   leave: () => undefined,
+  createChannel: () => ({
+    send: () => undefined,
+    onMessage: () => () => undefined,
+  }),
   onStatus: () => () => undefined,
   onPeerJoin: () => () => undefined,
   onPeerLeave: () => () => undefined,

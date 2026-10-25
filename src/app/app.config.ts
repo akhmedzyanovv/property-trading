@@ -20,11 +20,14 @@ import { SettlementStub } from './game/overlays/situation-stubs/settlement-stub'
 import { InsolvencyStub } from './game/overlays/situation-stubs/insolvency-stub';
 import { SITUATION_OVERLAYS } from './core/game/overlay/situation-overlay.token';
 import { RoomSession } from '../application/room/room-session';
+import { MeshSync } from '../application/game/mesh-sync';
 import { TrysteroRoomTransport } from '../infrastructure/room/trystero-room.transport';
 import { BrowserRandomSource } from '../infrastructure/room/browser-random.source';
+import { BrowserTimerSource } from '../infrastructure/common/browser-timer.source';
 import { CryptoDiceSource } from '../infrastructure/game/crypto-dice.source';
 import { BrowserInviteSharer } from '../infrastructure/room/browser-invite-sharer';
-import { INVITE_HANDOFF, ROOM_SESSION } from './core/room/room.token';
+import { INVITE_HANDOFF, ROOM_SESSION, ROOM_TRANSPORT, MESH_SYNC } from './core/room/room.token';
+import { TIMER_SOURCE } from './core/common/timer.token';
 
 import type { SituationKind } from '../domain/game/game-snapshot';
 
@@ -63,21 +66,37 @@ export const appConfig: ApplicationConfig = {
       useFactory: (): GameStart => {
         const session = inject(GAME_STATE_SOURCE) as GameSession;
         const room = inject(RoomSessionStore);
-        return {
-          start: () => {
-            const topic = room.topic(); // US-F2.4: the deck-seed source
-            if (topic === null) {
-              throw new Error(
-                'the game cannot start without the room topic (US-F2.4/ADR-0005)',
-              );
-            }
-            const seats = room.seats();
-            session.start(
-              defaultRoster(seats.length),
-              room.mySeat() ?? -1, // -1 intentionally fails the seat guard
-              topic,
+        const roomSession = inject(ROOM_SESSION);
+        // Eagerly instantiate MeshSync so it hooks into GameSession and starts heartbeat
+        inject(MESH_SYNC);
+
+        const doStart = () => {
+          if (session.snapshot().players.length > 0) return;
+          const topic = room.topic(); // US-F2.4: the deck-seed source
+          if (topic === null) {
+            throw new Error(
+              'the game cannot start without the room topic (US-F2.4/ADR-0005)',
             );
-          },
+          }
+          const seats = room.seats();
+          session.start(
+            defaultRoster(seats.length),
+            room.mySeat() ?? -1, // -1 intentionally fails the seat guard
+            topic,
+          );
+        };
+
+        // When receiving game-start coordination from another peer:
+        roomSession.onGameStart(() => {
+          try {
+            doStart();
+          } catch {
+            // Already started or invalid
+          }
+        });
+
+        return {
+          start: doStart,
         } satisfies GameStart;
       },
     },
@@ -101,12 +120,31 @@ export const appConfig: ApplicationConfig = {
         'insolvency': InsolvencyStub,
       } satisfies Record<SituationKind, unknown>,
     },
-    // US-F1.1: room presence + invite handoff. The Trystero adapter
-    // lazy-loads the library inside join(); nothing else names it.
+    // US-F12.1: shared mesh transport and timer port
+    {
+      provide: ROOM_TRANSPORT,
+      useFactory: () => new TrysteroRoomTransport(),
+    },
+    {
+      provide: TIMER_SOURCE,
+      useClass: BrowserTimerSource,
+    },
+    // US-F1.1: room presence + invite handoff.
     {
       provide: ROOM_SESSION,
       useFactory: () =>
-        new RoomSession(new TrysteroRoomTransport(), new BrowserRandomSource()),
+        new RoomSession(inject(ROOM_TRANSPORT), new BrowserRandomSource()),
+    },
+    // US-F12.1: mesh sync sequenced command execution and heartbeat consistency
+    {
+      provide: MESH_SYNC,
+      useFactory: () =>
+        new MeshSync(
+          inject(GAME_STATE_SOURCE) as GameSession,
+          inject(ROOM_SESSION),
+          inject(ROOM_TRANSPORT),
+          inject(TIMER_SOURCE),
+        ),
     },
     { provide: INVITE_HANDOFF, useClass: BrowserInviteSharer },
   ],

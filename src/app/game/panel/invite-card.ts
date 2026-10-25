@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RoomSessionStore } from '../../core/room/room-session-store';
 import { SELF_PEER_ID } from '../../../application/room/room-session';
 import { MAX_PLAYERS, type Seat } from '../../../domain/room/seats';
+import { REFUSED_FULL_BANNER, REFUSED_STARTED_BANNER } from '../../../domain/room/admission';
 
 /**
  * US-F1.1/F1.2 invite card (side panel, above the roster): link + Share/Copy
@@ -42,12 +43,22 @@ export class InviteCard {
     }
   });
 
-  /** Sticky refused-full banner (user-confirmed copy; remove with F2 lobby). */
-  protected readonly refused = computed(() => this.store.admission() === 'refused-full');
+  /** Banner copy for refusal outcomes (D31, D32). */
+  protected readonly refusedBanner = computed<string | null>(() => {
+    const admission = this.store.admission();
+    if (admission === 'refused-full') return REFUSED_FULL_BANNER;
+    if (admission === 'refused-started') return REFUSED_STARTED_BANNER;
+    return null;
+  });
+
+  /** Sticky refused banner condition. */
+  protected readonly refused = computed(() => this.refusedBanner() !== null);
 
   /** "You" for the local seat, else a short truncated peer-id label. */
   protected seatLabel(seat: Seat): string {
-    return seat.peerId === SELF_PEER_ID
+    return seat.seat === this.store.mySeat() ||
+      seat.peerId === this.store.selfPeerId() ||
+      seat.peerId === SELF_PEER_ID
       ? `You (seat ${seat.seat + 1})`
       : `Seat ${seat.seat + 1} · peer ••${seat.peerId.slice(-4)}`;
   }

@@ -37,6 +37,11 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-22 | Deck seed visibility & restart: raw hex seed values stay player-visible in the plain-text `setup` log line (structured ids at F15) — confirmed by user Q&A; same-room restart deck-identity consequence accepted for the record, no v1 action (a future restart flow seeds fresh seeds via the then-existing message surface) | [[us-f02.4-seeded-decks]], [[adr-0005-deck-seed-provenance]] (D27) |
 | 2026-10-22 | Deck shuffle seed provenance: seeds derive deterministically from the room topic (splitmix64 expansion of the 80-bit topic value; two independent 64-bit seeds for Chance / Community Chest), recorded in the initial state; deck order is a pure Fisher–Yates projection, never stored; no runtime RNG in replay; dice stay per-command | [[adr-0005-deck-seed-provenance]] |
 | 2026-10-23 | F3.3 log wording: v1 emits the uniform "{name} is sent to Jail." jail-family entry for all three jail causes and keeps the standard roll entry on the jailing roll; cause-specific jail text and an explicit seizure wording on the roll entry are v2 plans (user request) | [[us-f03.3-third-doubles-jail]] (D28) |
+| 2026-10-25 | Seat order amended: deterministic lexicographic peer-id ordering; literal temporal join order is not transport-derivable and no longer promised (amends FR-C4/A3) | [[business-requirements]] FR-C4, §8 A3 (D29) |
+| 2026-10-25 | D23 name carriage in F12.1 is enabling-only: name-carrying message surface ships, no name-entry UI in v1 — placeholders persist until a future name-entry story | [[us-f12.1-state-hash-self-heal]] (D30) |
+| 2026-10-25 | New admission outcome `refused-started`: a join to a room whose game already started gets its own extracted English banner, not the "room is full" text | [[us-f12.1-state-hash-self-heal]], NFR-9 (D31) |
+| 2026-10-25 | Over-capacity admission: the newcomer is always the refused party — the refused joiner is excluded from seat ordering and seated members' numbering is unaffected | [[us-f12.1-state-hash-self-heal]], FR-C1 (D32) |
+| 2026-10-25 | Consistency feedback posture: v1 stays silent — rejected intents drop consistently with no cue, repairing state invisible, unrepairable divergence shows the F1 failure state with no auto-leave; sequencer-stall interim limitation recorded; minimal cues are a v2 feature | [[us-f12.1-state-hash-self-heal]], NFR-6 (D33) |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -313,7 +318,80 @@ referenced from [[business-requirements]].
   seizure wording on the roll entry. Both land as typed
   [[f15-localization]]/US-F15.1 catalog variants (D20,
   [[adr-0004-i18n-strategy]]). No automated test pins depend on the v1
-  wording. Traces: [[us-f03.3-third-doubles-jail]].
+   wording. Traces: [[us-f03.3-third-doubles-jail]].
+
+- **D29 — Seat order amended: deterministic peer-id ordering (user decision
+  2026-10-25).** Architect-raised during US-F12.1 design: the transport
+  delivers no literal temporal join order (trystero join events carry no
+  join-time fact; no peer can know it), so no mechanism can promise "turn
+  order = the order players joined in time". User amended FR-C4 / assumption
+  A3 (2026-10-25): the substantive requirement is a **deterministic seat
+  order agreed by all peers**, fixed as **lexicographic peer-id ordering**;
+  literal temporal join order is not transport-derivable and is no longer
+  promised. Visible consequence, accepted: "Player 1" is not guaranteed to
+  be the room creator or the first tab that joined, and joining a member
+  with a low-sorted id can renumber existing members' seat labels
+  (renumbering is global and agreed, never divergent). FR-C4 and §8 A3
+  amended; the cross-peer agreement duty itself stays on the F12.1 message
+  surface (FR-C4/D23). Traces: [[us-f12.1-state-hash-self-heal]],
+  [[business-requirements]] FR-C4/§8 A3.
+
+- **D30 — D23 name carriage is enabling-only in F12.1 (user decision
+  2026-10-25).** Architect asked whether US-F12.1 also ships a name-entry UI
+  and per-peer name messages, or only the enabling surface. User answer:
+  **enabling-only** — F12.1 ships the message surface that *can* carry names
+  (AC-5's parenthetical now reads accordingly); the D23 auto placeholders
+  "Player 1…6" persist in v1 until a future name-entry story lands on that
+  surface. No v1 name entry, no name prompt at join (the D23/F1.2
+  no-name-prompt posture is unchanged). Traces:
+  [[us-f12.1-state-hash-self-heal]], [[us-f02.2-start-game]] (D23).
+
+- **D31 — New admission outcome `refused-started` (user decision
+  2026-10-25).** A player opening the invite link into a room whose game has
+  already started cannot be given an active view (a fresh replica does not
+  reconverge; durable resume is [[us-f01.3-reconnect-resume]]'s story).
+  Instead of mislabelling them "room is full" (`refused-full`), F12.1 adds a
+  distinct durable admission outcome **`refused-started`** with its **own v1
+  English banner text** (extracted string — NFR-9 catalog-prep rule applies;
+  no hard-coded text). `refused-full` semantics remain exactly as shipped
+  ([[us-f01.2-join-room]]). Traces: [[us-f12.1-state-hash-self-heal]],
+  [[business-requirements]] NFR-9.
+
+- **D32 — Over-capacity admission: the newcomer is always refused (user
+  decision 2026-10-25).** With lexicographic peer-id seat ordering (D29) a
+  plain "eject the highest sorted id beyond position 6" rule could eject a
+  seated member instead of the newcomer; the architect flagged that keeping
+  the newcomer off requires a regime beyond bare id sorting. User answer:
+  the **newcomer is always the refused party** — requirement in force, not
+  the sorted-eject consequence. Required outcomes on an over-capacity join:
+  (a) the refused joiner gets the `refused-full` outcome; (b) the refused
+  joiner is **excluded from the seat ordering**, so seated members' numbers
+  and the D24 initial-state derivation are **unaffected**; (c) every peer
+  computes the same refusal. How incumbents distinguish a knocking peer from
+  a seated one on the message surface (the admission protocol, e.g.
+  incumbent-roster confirmation before renumbering) is the **architect's
+  design decision**; the requirement fixes only the outcomes above. Traces:
+  [[us-f12.1-state-hash-self-heal]], [[business-requirements]] FR-C1, FR-A1;
+  supersedes the interim self-eject/dissolve posture of
+  [[us-f01.2-join-room]] at the durable protocol layer.
+
+- **D33 — Consistency feedback posture: v1 silent; minimal cues v2 (user
+  decision 2026-10-25).** Three folded architect questions, one posture
+  answer: (a) command intents rejected by the sequencer's engine on a race
+  (e.g. two seats roll at the same instant) are **dropped silently and
+  consistently on all peers** — no rejection toast or log entry in v1;
+  (b) the transient `repairing` state is **player-invisible** unless it
+  escalates to the F1 connection-failure state (NFR-6 minimal posture);
+  (c) on unrepairable divergence peers **stay connected showing the F1
+  connection-failure state** ([[us-f01.4-connection-retry]]) — no auto-leave;
+  retry remains US-F1.4's story. *Minimal player-visible cues (rejection
+  toast/log per UI-2 conventions; subtle repairing indicator) are recorded
+  as a **v2 feature** — see [[f12-connection-robustness]].* *Recorded
+  interim limitation (D26/D27 pattern):* until
+  [[us-f12.2-sequencer-rotation]] rotation lands, a **sequencer tab closed
+  mid-game blocks further rolls** for the remaining peers; accepted as a
+  known v1 limitation, no recovery built now. Traces:
+  [[us-f12.1-state-hash-self-heal]], [[business-requirements]] NFR-6, UI-2.
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

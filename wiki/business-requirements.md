@@ -79,7 +79,7 @@ GOOJF, Mortgage, Settlement, Bankruptcy, Sequencer, Command log, …).
 | FR-C1 | The app SHALL allow 2–6 players to join a room, each starting on GO with £1,500. [Rules: Setup] | [[adr-0001-network-architecture]] (2–6) |
 | FR-C2 | The app SHALL determine the first player by highest combined dice roll, re-rolling ties between players whose rolls are equal. [Rules: Setup] | D6 |
 | FR-C3 | The app SHALL define the initial game state deterministically and record the deck shuffle seed(s) for Chance and Community Chest in the initial state so that every peer reproduces the same deck order. | [[adr-0001-network-architecture]] (commands carry randomness) |
-| FR-C4 | The app SHALL fix turn order clockwise (seat order as players joined the room). [Rules: Setup] | — |
+| FR-C4 | The app SHALL fix turn order clockwise in a deterministic seat order agreed by all peers (lexicographic peer-id order; literal temporal join order is not transport-derivable from the transport's join events and is not promised). [Rules: Setup] | D29 |
 
 ### 4.4 D — Turn & movement
 
@@ -274,6 +274,13 @@ All traceable to [[adr-0001-network-architecture]] (NFR-9 traces to
   is not interruptible by other "any time" actions (building/trading are
   paused until the auction resolves).
 - **A3 (seat order).** Turn order = join order of the room (FR-C4).
+  ✅ **Amended 2026-10-25** (user confirmed via orchestrator Q&A; recorded as
+  [[decisions]] D29): the substantive requirement is a **deterministic seat
+  order agreed by all peers** — fixed as lexicographic peer-id ordering, since
+  the transport's join events carry no join-time fact and expose no self peer
+  id, so literal temporal join order is not derivable and no longer promised
+  ("Player 1" is not guaranteed to be the room creator). Cross-peer agreement
+  itself is the delivery duty of the F12.1 message surface (FR-C4/D23).
 
 ## 9. Deferred variants
 

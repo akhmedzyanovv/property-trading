@@ -27,14 +27,27 @@ const TEST_URL = `https://test.example/game/${TOPIC}`;
 
 /** Fake session: records calls; specs only need create/open/leave here. */
 class FakeRoomSession {
+  readonly selfPeerId = 'fake-self';
   creates = 0;
   opens: string[] = [];
   leaves = 0;
+  started = false;
   private readonly statusListeners = new Set<StatusListener>();
   private readonly joinListeners = new Set<(peerId: string) => void>();
   private readonly leaveListeners = new Set<(peerId: string) => void>();
   private readonly seatsListeners = new Set<(seats: readonly Seat[]) => void>();
   private readonly admissionListeners = new Set<(admission: Admission) => void>();
+  private readonly startListeners = new Set<() => void>();
+
+  startGame(): void {
+    this.started = true;
+    for (const listener of this.startListeners) listener();
+  }
+
+  onGameStart(listener: () => void): Unsubscribe {
+    this.startListeners.add(listener);
+    return () => this.startListeners.delete(listener);
+  }
 
   create(): Invite {
     this.creates += 1;

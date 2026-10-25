@@ -5,9 +5,9 @@
       <span class="invite__status">{{ statusLine() }}</span>
     </div>
 
-    @if (refused()) {
+    @if (refusedBanner(); as banner) {
       <p class="invite__refused" role="status" aria-live="polite">
-        This room is full — 6 players max. You left the room.
+        {{ banner }}
       </p>
     }
 

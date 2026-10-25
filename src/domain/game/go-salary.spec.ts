@@ -3,7 +3,7 @@ import { applyGoSalary } from './go-salary';
 import { createInitialGameState } from './start/initial-state';
 import { defaultRoster } from './start/roster';
 import type { GameSnapshot } from './game-snapshot';
-import type { SpaceId } from '../../board/space';
+import type { SpaceId } from '../board/space';
 
 /** Pinned valid topic (US-F2.4 derivation input). */
 const TOPIC_A = '0123456789abcdef';

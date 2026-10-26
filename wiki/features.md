@@ -1,6 +1,6 @@
 # Features — v1 "Property Trading"
 
-Feature index for v1. Each feature page below is an overview with a story
+Feature index for v1. Future roadmap and backlogs are tracked in [[roadmap]]. Each feature page below is an overview with a story
 table; **one file per story** lives in `wiki/features/stories/`
 (`us-fNN.M-<slug>.md`), authored from [[business-requirements]] (FR/UI/NFR),
 [[decisions]] D1–D27, [[adr-0001-network-architecture]] and

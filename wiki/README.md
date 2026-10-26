@@ -9,6 +9,7 @@ Suggested structure (adjust as the project grows):
 
 - `glossary.md` — domain terms and definitions
 - `decisions.md` — requirement decisions and their rationale
+- `roadmap.md` — Version 2 plan and future versions backlog (source for v3+ planning)
 - one page per domain area / feature (`features/fNN-<slug>.md`) — purpose,
   traces, cross-story context and a story table
 - one file per user story (`features/stories/us-fNN.M-<slug>.md`) — the

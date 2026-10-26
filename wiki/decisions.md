@@ -42,6 +42,7 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-25 | New admission outcome `refused-started`: a join to a room whose game already started gets its own extracted English banner, not the "room is full" text | [[us-f12.1-state-hash-self-heal]], NFR-9 (D31) |
 | 2026-10-25 | Over-capacity admission: the newcomer is always the refused party — the refused joiner is excluded from seat ordering and seated members' numbering is unaffected | [[us-f12.1-state-hash-self-heal]], FR-C1 (D32) |
 | 2026-10-25 | Consistency feedback posture: v1 stays silent — rejected intents drop consistently with no cue, repairing state invisible, unrepairable divergence shows the F1 failure state with no auto-leave; sequencer-stall interim limitation recorded; minimal cues are a v2 feature | [[us-f12.1-state-hash-self-heal]], NFR-6 (D33) |
+| 2026-10-26 | Version 2 Scope: 3 pillars (Russian UI, House Rules, Game Modes); v3+ backlog deferred | [[roadmap]], [[features]] (D34) |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -392,6 +393,16 @@ referenced from [[business-requirements]].
   mid-game blocks further rolls** for the remaining peers; accepted as a
   known v1 limitation, no recovery built now. Traces:
   [[us-f12.1-state-hash-self-heal]], [[business-requirements]] NFR-6, UI-2.
+
+- **D34 — Version 2 Scope & Future Versions Backlog (user decision 2026-10-26).**
+  Version 2 scope is confirmed around three pillars: (1) Russian UI Enablement
+  ([[f15-localization]]); (2) Configurable House Rules & Toggles (Free Parking pot,
+  double GO salary, decline auction skip, jail rent freeze); (3) Alternative Game
+  Modes (Short Game, Time Limit Game). All other candidate proposals (same-room
+  restart, custom player names, spectator mode, all-tabs persistence, AI bots,
+  audio, chat, custom board editor, anti-cheat, dark mode) are cataloged into
+  the future versions backlog in [[roadmap]] to serve as the planning pool for
+  Version 3. Traces: [[roadmap]], [[features]].
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

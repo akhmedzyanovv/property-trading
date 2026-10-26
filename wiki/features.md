@@ -37,7 +37,7 @@ any point after F0 (see "Story dependencies" below).
 | F12 | Connection robustness | State-hash consistency check, self-heal via log-tail requests, sequencer continuity | NFR-2, NFR-8, NFR-4 | Done | [[f12-connection-robustness]] |
 | F13 | Game screen: layout, board, notifications, controls | Cross-cutting screen: board centre + roster/log side panel + controls bar, vector board, token animation, deed views, event log + toasts, state→controls mapping, mortgage whitelisting | §5.1 UI-9–UI-14, NFR-2/3/5/6/7, D16, D17, D19 | Ready | [[f13-game-screen]] |
 | F14 | Design system & typography | Cross-cutting presentation restyle: "Paper / Warm Editorial" tokens, self-hosted Fraunces/Inter/IBM Plex Mono, figures in mono, three-token depth model — no behaviour change | [[adr-0003-visual-design-typography]], D4, D16 | Ready | [[f14-design-typography]] |
-| F15 | Localization: v1 i18n prep & ru UI (v2) | Typed runtime catalogs, structured engine output (no UI prose in read models), bilingual static-data plumbing, fixed `formatGBP` — ru enablement is v2 (F15.2, deferred) | NFR-9, FR-B1 (£), NFR-2, NFR-7, D19, D20, D21, D22, [[adr-0004-i18n-strategy]] | Done (US-F15.1; F15.2 = v2) | [[f15-localization]] |
+| F15 | Localization: v1 i18n prep & ru UI enablement (v2) | Typed runtime catalogs, structured engine output, bilingual static data, fixed formatGBP; Russian UI enablement with full parity, user-approved card/board prose, Playfair Display Cyrillic headings, and auto-detect/manual locale switch | NFR-9, FR-B1 (£), NFR-2, NFR-7, D19, D20, D21, D22, D35, D36, [[adr-0004-i18n-strategy]] | In progress (US-F15.1 Done, US-F15.2 Ready) | [[f15-localization]] |
 
 ---
 
@@ -127,7 +127,7 @@ NFR-9 ([[adr-0004-i18n-strategy]]); its F15.2 ru-UI bullet is v2 scope
 | NFR-6 | F1 US-F1.2, F13 US-F13.1 |
 | NFR-7 | F1 US-F1.1, F13 US-F13.1, US-F13.2 |
 | NFR-8 | F12 US-F12.1 |
-| NFR-9 | F15 US-F15.1 (prep); bilingual data authored by F2 US-F2.1; F15.2 = v2 |
+| NFR-9 | F15 US-F15.1 (prep); bilingual data authored by F2 US-F2.1; F15 US-F15.2 (ru UI enablement) |
 
 **Result: no unmapped requirements.** FR-L3 is covered once (in F5, where the
 behaviour naturally lives) and referenced from F10's mortgage pages. §5.1
@@ -167,7 +167,7 @@ a valid implementation order — use the waves below. No renumbering.
 | F4.1 | F2.1, F3.1 | deed data + landing |
 | F4.2 | F4.1 | decline triggers the auction |
 | F5.1 | F2.1, F3.1 | rent schedules + landing; Done 2026-10-26 |
-| F5.2 | F2.1, F3.1 | ibid |
+| F5.2 | F2.1, F3.1 | ibid; Done 2026-10-26 |
 | F5.3 | F2.1, F3.1 | "last roll that moved the payer" is movement state |
 | F5.4 | F10.1 | zero rent only exists for a mortgaged deed (F10 is numbered after F5) |
 | F5.5 | F5.1–F5.3, F11.1 | insufficient-cash handover to the settlement dialog |
@@ -209,6 +209,7 @@ a valid implementation order — use the waves below. No renumbering.
 | F14.2 | F14.1 | tokens/families must exist; all surfaces live since F13.4 ✅ |
 | F14.3 | F14.1 | shadow tokens applied to existing surfaces |
 | F15.1 | F2.1 | localized static-data shape for name selection |
+| F15.2 | F15.1 | typed catalogs and bilingual static data infrastructure in place |
 
 ### Suggested implementation order (waves)
 
@@ -216,7 +217,7 @@ a valid implementation order — use the waves below. No renumbering.
 |---|---|---|---|
 | 0 | Done already | [[f00-app-init]] (all) · [[f13-game-screen]] US-F13.1–F13.4 | ✅ Done |
 | 1 | Core loop + mesh backbone | [[f01-create-share-room]] F1.1, F1.2 · [[f02-setup-first-turn]] F2.1–F2.4 (done 2026-10-23) · [[f03-turn-movement]] F3.1 (done 2026-10-23), F3.2 (done 2026-10-23), F3.3 (done 2026-10-24), F3.4 (done 2026-10-24) · [[f12-connection-robustness]] F12.1 (done 2026-10-25), F12.2 (done 2026-10-25) | ✅ Done |
-| 2 | Landing economy | [[f15-localization]] F15.1 (done 2026-10-25) · [[f04-buying-auctions]] F4.1 (done 2026-10-25), F4.2 (done 2026-10-26) · [[f05-rent]] F5.1 (done 2026-10-26), F5.2, F5.3 · [[f06-cards]] F6.1, F6.2, F6.4, F6.5 · [[f07-taxes-free-parking-jail]] F7.2, F7.3 · [[f08-building-selling]] F8.1, F8.2, F8.4, F8.6 · [[f03-turn-movement]] F3.5 · [[f01-create-share-room]] F1.3, F1.4 · [[f14-design-typography]] F14.1 | Ready |
+| 2 | Landing economy | [[f15-localization]] F15.1 (done 2026-10-25) · [[f04-buying-auctions]] F4.1 (done 2026-10-25), F4.2 (done 2026-10-26) · [[f05-rent]] F5.1 (done 2026-10-26), F5.2 (done 2026-10-26), F5.3 · [[f06-cards]] F6.1, F6.2, F6.4, F6.5 · [[f07-taxes-free-parking-jail]] F7.2, F7.3 · [[f08-building-selling]] F8.1, F8.2, F8.4, F8.6 · [[f03-turn-movement]] F3.5 · [[f01-create-share-room]] F1.3, F1.4 · [[f14-design-typography]] F14.1 | Ready |
 | 3 | Asset transactions | [[f10-mortgages]] F10.1, F10.2 · [[f09-trading]] F9.1 · [[f05-rent]] F5.4 · [[f11-debt-bankruptcy-win]] F11.1 · then [[f14-design-typography]] F14.2, F14.3 | Ready |
 | 4 | Completing dependent flows | [[f05-rent]] F5.5 · [[f06-cards]] F6.3 · [[f07-taxes-free-parking-jail]] F7.1, F7.4, F7.5 · [[f09-trading]] F9.2, F9.3 ⇄ F10.3 pair · [[f08-building-selling]] F8.3 · [[f10-mortgages]] F10.4 · [[f11-debt-bankruptcy-win]] F11.2 | Ready |
 | 5 | Elimination & P2 | [[f08-building-selling]] F8.5 (P2 per D7) · [[f11-debt-bankruptcy-win]] F11.3–F11.6 | Ready |
@@ -380,3 +381,4 @@ are recorded in [[decisions]] (D8–D11 and D13–D14 for the OQs, D15 for A1 �
 - **F4.1 close-out (2026-10-25, reviewer APPROVE):** US-F4.1 implemented and reviewed (verdict APPROVE with unit and Angular tests green) → **Done (reviewed 2026-10-25)**; manual checks TC-F4.1.1 and TC-F4.1.2 passed 2026-10-25. Delivers buy offer at printed price for landing player, atomic debit to Bank, deed ownership transfer, and decline transition triggering mandatory auction (with `AuctionStub` placeholder prior to US-F4.2).
 - **F4.2 close-out (2026-10-26, reviewer APPROVE):** US-F4.2 implemented and reviewed (verdict APPROVE with unit, component, lint, and build checks green) → **Done (reviewed 2026-10-26)**; manual checks TC-F4.2.1, TC-F4.2.2, TC-F4.2.3 passed 2026-10-26. Delivers shared auction UI (`AuctionComponent`) replacing interim `AuctionStub`, strict turn order with £1 minimum quantum and no price ceiling, fast-play default (`max(1, currentBid + 10)` clamped to cash) with +£10/+£50 shortcuts and free numeric input, decliner bidding eligibility (D2), automatic Bank debit and deed transfer upon one standing bidder, zero-bid Bank retention on universal pass with standard `concludeLanding` progression, "any time" action suspension during open auction, and deterministic replay of logged `bid` and `pass` commands. Feature F4 is now **Done**.
 - **F5.1 close-out (2026-10-26, reviewer APPROVE):** US-F5.1 implemented and reviewed (verdict APPROVE with unit and engine tests green) → **Done (reviewed 2026-10-26)**; manual check TC-F5.1.1 passed 2026-10-26. Delivers pure Site rent calculation (`calculateSiteRent`) from Title Deed schedules, unimproved doubling for complete colour groups, suppression of doubling if any site in the colour group is mortgaged, invariant preservation on constructed partial-build states, pure landing rent reducer `applySiteRentLanding` transferring cash and logging structured `rent` event, and catalog translation.
+- **F5.2 close-out (2026-10-26, reviewer APPROVE):** US-F5.2 implemented and reviewed (verdict APPROVE with unit and engine tests green) → **Done (reviewed 2026-10-26)**; manual check TC-F5.2.1 passed 2026-10-26. Delivers pure Station rent calculation (`calculateStationRent`) scaling with landlord's total station count (1→£25, 2→£50, 3→£100, 4→£200), D14 inclusion of mortgaged stations in landlord scale count while mortgaged station earns £0, pure landing rent reducer `applyStationRentLanding` transferring cash, appending structured `rent` log event, and preserving doubles extra roll, and dispatcher wiring in `turn-roll.ts`.

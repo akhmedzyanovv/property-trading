@@ -8,6 +8,7 @@ import { dieFace } from '../roll-dice';
 import { applyDirectJail } from '../jail/direct-jail';
 import { applyGoSalary } from '../go-salary';
 import { applySiteRentLanding } from '../rent/site-rent';
+import { applyStationRentLanding } from '../rent/station-rent';
 import { concludeLanding } from './conclude-landing';
 
 /**
@@ -201,6 +202,10 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
 
   if (BOARD_SPACES[dest].kind === 'site' && stateWithSalary.ownership[dest] !== undefined) {
     return applySiteRentLanding(stateWithSalary, dest, dieA === dieB);
+  }
+
+  if (BOARD_SPACES[dest].kind === 'station' && stateWithSalary.ownership[dest] !== undefined) {
+    return applyStationRentLanding(stateWithSalary, dest, dieA === dieB);
   }
 
   return concludeLanding(stateWithSalary, dieA === dieB);

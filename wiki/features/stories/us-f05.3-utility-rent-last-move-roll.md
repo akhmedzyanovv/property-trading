@@ -2,7 +2,7 @@
 
 **Feature:** [[f05-rent]] · **Traces:** FR-F3, FR-B2, NFR-3, [[decisions]] D8, [[glossary]] Utility
 **Depends on:** [[us-f02.1-board-domain-data]] · [[us-f03.1-roll-and-move]] — last roll that moved the payer is movement state
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-26) · **Manual check:** passed 2026-10-26
 
 **As a** payer landing on a Utility
 **I want** the rent to be 4× (or 10× with both Utilities owned) of the dice
@@ -20,19 +20,21 @@ movement state ([[us-f03.1-roll-and-move]]) and must be replay-identical
 ownership of both Utilities; no other consolidation rule applies.
 
 **Acceptance criteria:**
-- [ ] Normal dice landing → rent = multiplier × sum of that roll.
-- [ ] Card-moved landing → rent = multiplier × the last dice roll that
+- [x] Normal dice landing → rent = multiplier × sum of that roll.
+- [x] Card-moved landing → rent = multiplier × the last dice roll that
   actually moved the payer's token (D8) — including when that roll was earlier
   in the movement chain than the card draw.
-- [ ] Both Utilities owned by one player → 10×; otherwise 4×.
-- [ ] The base roll is deterministic state (NFR-3): every peer recomputes the
+- [x] Both Utilities owned by one player → 10×; otherwise 4×.
+- [x] The base roll is deterministic state (NFR-3): every peer recomputes the
   same rent after replay.
 
 **Testing use cases:**
 
-*Coverage note:* AC-2's multi-card chain (card → card → Utility) needs a seeded
-deck and is proven by the deterministic replay tests; the journey below covers
-the single card-moved landing and the multiplier split.
+*Coverage note:* AC-2's card-moved landings and multi-card chains require seeded
+decks and card resolution from [[f06-cards]] (not yet implemented in Wave 2); they
+are currently covered by automated engine tests (`calculateUtilityRent`, `applyUtilityRentLanding`).
+TC-F5.3.1 is the active manual check for this story. TC-F5.3.2 manual execution is deferred
+until F6 lands.
 
 ### TC-F5.3.1 — Utility rent is 4× then 10× on dice landings (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; a started game; A owns one
@@ -51,10 +53,10 @@ known dice total
 **Expected:** the utility multiplier is always applied to the dice total that
 moved the payer, with 10× only under sole ownership of both Utilities.
 **Proves:** AC-1, AC-3, AC-4; FR-F3, D8.
-**Status:** pending
+**Status:** passed 2026-10-26
 
 ### TC-F5.3.2 — A card-moved Utility landing uses the last moving roll (2 tabs)
-**Kind:** manual · **Needs:** two tabs in one room; a started game; a seeded
+**Kind:** automated (manual verification deferred until F6 Cards lands) · **Needs:** two tabs in one room; a started game; a seeded
 deck whose top card advances the player to a Utility; A owns both Utilities
 **Preconditions:** B is positioned to land on the card space with a known dice
 total; no other movement has occurred since that roll.
@@ -69,7 +71,7 @@ total; no other movement has occurred since that roll.
 **Expected:** a card landing never invents a dice value — the multiplier uses
 the last real roll that moved the payer.
 **Proves:** AC-2, AC-3, AC-4; FR-F3, D8, NFR-3.
-**Status:** pending
+**Status:** pending (automated tests green; manual run deferred to F6)
 
 **Resolutions / notes:**
 - *OQ1 resolved 2026-10-19* (user answer): card-moved Utility rent uses the

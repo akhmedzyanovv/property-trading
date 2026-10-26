@@ -9,6 +9,7 @@ import { applyDirectJail } from '../jail/direct-jail';
 import { applyGoSalary } from '../go-salary';
 import { applySiteRentLanding } from '../rent/site-rent';
 import { applyStationRentLanding } from '../rent/station-rent';
+import { applyUtilityRentLanding } from '../rent/utility-rent';
 import { concludeLanding } from './conclude-landing';
 
 /**
@@ -206,6 +207,10 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
 
   if (BOARD_SPACES[dest].kind === 'station' && stateWithSalary.ownership[dest] !== undefined) {
     return applyStationRentLanding(stateWithSalary, dest, dieA === dieB);
+  }
+
+  if (BOARD_SPACES[dest].kind === 'utility' && stateWithSalary.ownership[dest] !== undefined) {
+    return applyUtilityRentLanding(stateWithSalary, dest, dieA === dieB, total);
   }
 
   return concludeLanding(stateWithSalary, dieA === dieB);

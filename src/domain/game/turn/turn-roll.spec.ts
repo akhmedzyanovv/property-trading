@@ -783,6 +783,135 @@ describe('US-F5.2 turn roll — Station rent on landing', () => {
   });
 });
 
+describe('US-F5.3 turn roll — Utility rent on landing', () => {
+  it('charges 4× dice total when landlord owns one utility (AC-1, AC-3)', () => {
+    const base = replay([...rollOffFor(3)]);
+    // Seat 0 parked on space 5, seat 1 owns space 12 (Electric Company)
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      positions: { ...base.positions, 0: 5 as SpaceId },
+      ownership: { 12: 1 },
+    };
+    // Seat 0 rolls 3+4 = 7 -> lands on space 12 -> 4 × 7 = £28 rent
+    const final = applyTurnRoll(stateWithOwnership, roll(0, 3, 4));
+
+    expect(final.positions[0]).toBe(12 as SpaceId);
+    expect(final.players[0].cash).toBe(1472); // 1500 - 28
+    expect(final.players[1].cash).toBe(1528); // 1500 + 28
+    expect(final.log.at(-1)?.payload).toEqual({
+      kind: 'rent',
+      payerId: 0,
+      recipientId: 1,
+      amount: 28,
+    });
+  });
+
+  it('charges 10× dice total when landlord owns both utilities (AC-3)', () => {
+    const base = replay([...rollOffFor(3)]);
+    // Seat 1 owns both utilities (12 and 28)
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      positions: { ...base.positions, 0: 5 as SpaceId },
+      ownership: { 12: 1, 28: 1 },
+    };
+    // Seat 0 rolls 3+4 = 7 -> lands on space 12 -> 10 × 7 = £70 rent
+    const final = applyTurnRoll(stateWithOwnership, roll(0, 3, 4));
+
+    expect(final.positions[0]).toBe(12 as SpaceId);
+    expect(final.players[0].cash).toBe(1430); // 1500 - 70
+    expect(final.players[1].cash).toBe(1570); // 1500 + 70
+    expect(final.log.at(-1)?.payload).toEqual({
+      kind: 'rent',
+      payerId: 0,
+      recipientId: 1,
+      amount: 70,
+    });
+  });
+
+  it('preserves the extra roll on doubles while collecting utility rent (D9)', () => {
+    const base = replay([...rollOffFor(3)]);
+    // Seat 0 on space 4, seat 1 owns space 12
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      positions: { ...base.positions, 0: 4 as SpaceId },
+      ownership: { 12: 1 },
+    };
+    // Seat 0 rolls doubles 4+4 = 8 -> lands on space 12 -> 4 × 8 = £32 rent
+    const final = applyTurnRoll(stateWithOwnership, roll(0, 4, 4));
+
+    expect(final.positions[0]).toBe(12 as SpaceId);
+    expect(final.players[0].cash).toBe(1468); // 1500 - 32
+    expect(final.players[1].cash).toBe(1532); // 1500 + 32
+    // Retains turn and grants extra roll
+    expect(final.turn?.player).toBe(0);
+    expect(final.turn?.doublesRollAgain).toBe(true);
+    expect(final.turn?.doublesCount).toBe(1);
+  });
+
+  it('counts mortgaged utility in landlord total for unmortgaged utility multiplier (10×) (D14)', () => {
+    const base = replay([...rollOffFor(3)]);
+    // Seat 1 owns both utilities 12 and 28, but space 28 is mortgaged
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      positions: { ...base.positions, 0: 5 as SpaceId },
+      ownership: { 12: 1, 28: 1 },
+      mortgaged: { 28: true },
+    };
+    // Seat 0 rolls 3+4 = 7 -> lands on space 12 (unmortgaged, landlord owns 2 total -> 10 × 7 = £70)
+    const final = applyTurnRoll(stateWithOwnership, roll(0, 3, 4));
+
+    expect(final.players[0].cash).toBe(1430);
+    expect(final.players[1].cash).toBe(1570);
+    expect(final.log.at(-1)?.payload).toEqual({
+      kind: 'rent',
+      payerId: 0,
+      recipientId: 1,
+      amount: 70,
+    });
+  });
+
+  it('charges £0 and appends no rent log when landed utility is mortgaged', () => {
+    const base = replay([...rollOffFor(3)]);
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      positions: { ...base.positions, 0: 5 as SpaceId },
+      ownership: { 12: 1, 28: 1 },
+      mortgaged: { 12: true }, // landed space 12 is mortgaged
+    };
+    const final = applyTurnRoll(stateWithOwnership, roll(0, 3, 4));
+
+    expect(final.players[0].cash).toBe(1500);
+    expect(final.players[1].cash).toBe(1500);
+    expect(final.log.some((e) => e.kind === 'rent')).toBe(false);
+  });
+
+  it('does not charge rent when landing on own utility', () => {
+    const base = replay([...rollOffFor(3)]);
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      positions: { ...base.positions, 0: 5 as SpaceId },
+      ownership: { 12: 0 }, // seat 0 owns space 12
+    };
+    const final = applyTurnRoll(stateWithOwnership, roll(0, 3, 4));
+
+    expect(final.players[0].cash).toBe(1500);
+    expect(final.log.some((e) => e.kind === 'rent')).toBe(false);
+  });
+
+  it('throws pre-F5.5 solvency error if active player cannot afford utility rent', () => {
+    const base = replay([...rollOffFor(3)]);
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      positions: { ...base.positions, 0: 5 as SpaceId },
+      ownership: { 12: 1 },
+      players: base.players.map((p) => (p.id === 0 ? { ...p, cash: 10 } : p)),
+    };
+    expect(() => applyTurnRoll(stateWithOwnership, roll(0, 3, 4))).toThrowError(
+      'player 0 cannot pay rent — debt flows lift with F5.5/F11 (D13)',
+    );
+  });
+});
+
 /** Recursively freezes (strict-mode violation detector for accidental mutation). */
 function deepFreeze<T>(value: T): T {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {

@@ -36,8 +36,7 @@ We follow **Clean Architecture**:
 ## Input contract
 
 Your **primary input is a user story file** from
-`wiki/features/stories/us-fNN.M-<slug>.md` (path passed by the orchestrator
-along with any updated status or notes). A `Ready` story is self-contained —
+`wiki/features/stories/us-fNN.M-<slug>.md` (for new features) or a **structured bug report** from the BA (for bug fixes). A `Ready` story is self-contained —
 including its testing use cases — so design from it without re-litigating
 requirements. You may read the wiki (requirements, decisions, ADRs) to
 understand *why*, but you do not redefine behaviour.
@@ -63,6 +62,16 @@ understand *why*, but you do not redefine behaviour.
    - **Testability:** how each testing use case's preconditions are reachable — dev seed/reset, fixtures, multi-tab setup — or why a scenario needs a dev-only helper. A manual scenario nobody can reach is not verifiable.
    - **Behaviour beyond the story:** use cases the design necessarily introduces (edge/error/empty states). These are requirement gaps — list them in "Requirement questions for BA"; do not invent them.
    - **Risks / open questions:** anything that might change the design later.
+
+3. **Root-cause analysis (RCA) and bug fix plan.** When assigned a bug report:
+   - Trace the failure through the Clean Architecture layers:
+     - Pure Domain reducer/logic (`src/domain`)
+     - Application orchestration/ports (`src/application`)
+     - Infrastructure adapters (`src/infrastructure`)
+     - Angular presentation / components (`src/app`)
+   - Identify the exact root cause and why it occurred.
+   - Design a minimal, clean fix that preserves layer boundaries (dependencies point inward; no leaks into domain).
+   - Produce a fix plan that explicitly requires the developer to **write a failing regression test first**, followed by the step-by-step fix and verification steps.
 
 ## Rules
 

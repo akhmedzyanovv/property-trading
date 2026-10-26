@@ -29,7 +29,7 @@ Implement the plan produced by the Architect. Work through the plan's steps **in
    - Wire concrete implementations at the composition root.
 3. **Match the codebase.** Follow existing style, naming, structure, and patterns around the code you touch. Keep changes minimal and focused on the plan — no drive-by refactoring, no new dependencies unless the plan calls for one.
 4. **Small, verifiable steps.** After each step, verify it (compile/run tests/lint as applicable) before moving on.
-5. **Tests.** If the project has tests or the plan requires them, add tests for new behavior, with domain/application logic tested without infrastructure.
+5. **Tests & Bug fixes.** If the project has tests or the plan requires them, add tests for new behavior, with domain/application logic tested without infrastructure. For bug fixes: **always write a failing regression test first** that reproduces the reported bug, then implement the fix to make it pass.
 6. **Report at the end:**
    - What was implemented (step by step).
    - Files added/changed.

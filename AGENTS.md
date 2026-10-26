@@ -10,6 +10,15 @@ Guidance for all agents working in this repository.
   gaps it finds go back to ba via the orchestrator) → developer (implementation)
   → reviewer (validation) → ba (mark `Done`, refresh testing use cases) →
   orchestrator (hand the manual test list to the user).
+- **Bug fixing workflow:**
+  - **ba** triages every reported bug: verifies against `wiki/` (specs, ADRs, existing acceptance criteria) and asks clarifying questions to classify:
+    1. *Not implemented yet / requirement gap*: author or update a user story in `wiki/features/stories/` and route through standard feature pipeline.
+    2. *As designed*: explain the domain rule from the wiki to the user.
+    3. *Confirmed bug*: document reproduction steps, expected behavior, affected story/AC, and define a test case (`TC-FN.M.K`).
+  - **architect** performs root-cause analysis (RCA): traces the issue through Clean Architecture layers (Domain reducer vs Application vs Infrastructure vs Presentation), preserves the dependency rule, and outputs a fix plan requiring a failing regression test first.
+  - **developer** writes a failing regression test reproducing the bug first, then implements the fix per the architect's plan.
+  - **reviewer** validates that the bug is fixed, Clean Architecture boundaries are intact, and regression tests pass without side effects.
+  - **ba** updates testing use cases / verification status; **orchestrator** hands verification to user.
 - **ba** owns `wiki/` and `docs/` — only the BA (or the user) writes documentation there. This includes the feature index
   `wiki/features.md`, the per-feature overview pages `wiki/features/fNN-<slug>.md`, and the per-story files
   `wiki/features/stories/us-fNN.M-<slug>.md`. Each story file is self-contained, carries its acceptance criteria **and**

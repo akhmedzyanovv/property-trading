@@ -521,6 +521,136 @@ describe('US-F3.3 turn roll — third consecutive doubles jails directly (FR-D3/
   });
 });
 
+describe('US-F5.1 turn roll — Site rent on landing', () => {
+  it('charges single unimproved rent when landing on an opponent’s partially owned site', () => {
+    const base = replay([...rollOffFor(3)]);
+    // Seat 1 owns space 3 (Pivo Microbrewery, deed unimproved rent £4), space 1 is unowned
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      ownership: { 3: 1 },
+    };
+    // Seat 0 starts at 0, rolls 1+2 = 3 -> lands on space 3
+    const final = applyTurnRoll(stateWithOwnership, roll(0, 1, 2));
+
+    expect(final.positions[0]).toBe(3 as SpaceId);
+    expect(final.players[0].cash).toBe(1496); // 1500 - 4
+    expect(final.players[1].cash).toBe(1504); // 1500 + 4
+    expect(final.log.at(-1)).toEqual({
+      id: `rent-${stateWithOwnership.log.length + 1}-p0`,
+      kind: 'rent',
+      players: [0, 1],
+      payload: {
+        kind: 'rent',
+        payerId: 0,
+        recipientId: 1,
+        amount: 4,
+      },
+    });
+    // Non-doubles rotates to seat 1
+    expect(final.turn?.player).toBe(1);
+    expect(final.turn?.doublesRollAgain).toBe(false);
+  });
+
+  it('charges doubled unimproved rent when owner holds complete unmortgaged colour group', () => {
+    const base = replay([...rollOffFor(3)]);
+    // Seat 1 owns spaces 1 and 3 (full brown group)
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      ownership: { 1: 1, 3: 1 },
+    };
+    // Seat 0 rolls 1+2 = 3 -> lands on space 3 (doubled rent = 2 * 4 = £8)
+    const final = applyTurnRoll(stateWithOwnership, roll(0, 1, 2));
+
+    expect(final.players[0].cash).toBe(1492); // 1500 - 8
+    expect(final.players[1].cash).toBe(1508); // 1500 + 8
+    expect(final.log.at(-1)?.payload).toEqual({
+      kind: 'rent',
+      payerId: 0,
+      recipientId: 1,
+      amount: 8,
+    });
+  });
+
+  it('preserves the extra roll on doubles while collecting rent (D9)', () => {
+    const base = replay([...rollOffFor(3)]);
+    // Set seat 0 position to 39, seat 1 owns spaces 1 and 3
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      positions: { ...base.positions, 0: 39 as SpaceId },
+      ownership: { 1: 1, 3: 1 },
+    };
+    // Seat 0 rolls doubles 2+2 = 4 -> lands on (39 + 4) % 40 = 3 (crossing GO pays £200 salary)
+    const final = applyTurnRoll(stateWithOwnership, roll(0, 2, 2));
+
+    expect(final.positions[0]).toBe(3 as SpaceId);
+    // 1500 + 200 (GO salary) - 8 (doubled rent) = 1692
+    expect(final.players[0].cash).toBe(1692);
+    expect(final.players[1].cash).toBe(1508);
+    // Retains turn and grants extra roll
+    expect(final.turn?.player).toBe(0);
+    expect(final.turn?.doublesRollAgain).toBe(true);
+    expect(final.turn?.doublesCount).toBe(1);
+  });
+
+  it('suppresses doubling if any site in the colour group is mortgaged', () => {
+    const base = replay([...rollOffFor(3)]);
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      ownership: { 1: 1, 3: 1 },
+      mortgaged: { 1: true }, // space 1 mortgaged -> suppresses doubling on space 3
+    };
+    // Seat 0 rolls 1+2 = 3 -> lands on space 3 (charges plain £4, not £8)
+    const final = applyTurnRoll(stateWithOwnership, roll(0, 1, 2));
+
+    expect(final.players[0].cash).toBe(1496); // 1500 - 4
+    expect(final.players[1].cash).toBe(1504); // 1500 + 4
+    expect(final.log.at(-1)?.payload).toEqual({
+      kind: 'rent',
+      payerId: 0,
+      recipientId: 1,
+      amount: 4,
+    });
+  });
+
+  it('charges £0 and appends no rent log when landed site is mortgaged', () => {
+    const base = replay([...rollOffFor(3)]);
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      ownership: { 1: 1, 3: 1 },
+      mortgaged: { 3: true }, // landed space 3 is mortgaged
+    };
+    const final = applyTurnRoll(stateWithOwnership, roll(0, 1, 2));
+
+    expect(final.players[0].cash).toBe(1500);
+    expect(final.players[1].cash).toBe(1500);
+    expect(final.log.some((e) => e.kind === 'rent')).toBe(false);
+  });
+
+  it('does not charge rent when landing on own site', () => {
+    const base = replay([...rollOffFor(3)]);
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      ownership: { 3: 0 }, // seat 0 owns space 3
+    };
+    const final = applyTurnRoll(stateWithOwnership, roll(0, 1, 2));
+
+    expect(final.players[0].cash).toBe(1500);
+    expect(final.log.some((e) => e.kind === 'rent')).toBe(false);
+  });
+
+  it('throws pre-F5.5 solvency error if active player cannot afford rent', () => {
+    const base = replay([...rollOffFor(3)]);
+    const stateWithOwnership: GameSnapshot = {
+      ...base,
+      ownership: { 3: 1 },
+      players: base.players.map((p) => (p.id === 0 ? { ...p, cash: 2 } : p)),
+    };
+    expect(() => applyTurnRoll(stateWithOwnership, roll(0, 1, 2))).toThrowError(
+      'player 0 cannot pay rent — debt flows lift with F5.5/F11 (D13)',
+    );
+  });
+});
+
 /** Recursively freezes (strict-mode violation detector for accidental mutation). */
 function deepFreeze<T>(value: T): T {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {

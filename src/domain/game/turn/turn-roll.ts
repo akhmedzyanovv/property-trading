@@ -1,5 +1,5 @@
 import type { SpaceId } from '../../board/space';
-import { TITLE_DEEDS } from '../../board/board-data';
+import { BOARD_SPACES, TITLE_DEEDS } from '../../board/board-data';
 import type { LogEntry } from '../log-entry';
 import type { GameSnapshot } from '../game-snapshot';
 import type { PlayerId } from '../player';
@@ -7,6 +7,7 @@ import type { RollCommand } from '../commands';
 import { dieFace } from '../roll-dice';
 import { applyDirectJail } from '../jail/direct-jail';
 import { applyGoSalary } from '../go-salary';
+import { applySiteRentLanding } from '../rent/site-rent';
 import { concludeLanding } from './conclude-landing';
 
 /**
@@ -196,6 +197,10 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
         space: dest,
       },
     };
+  }
+
+  if (BOARD_SPACES[dest].kind === 'site' && stateWithSalary.ownership[dest] !== undefined) {
+    return applySiteRentLanding(stateWithSalary, dest, dieA === dieB);
   }
 
   return concludeLanding(stateWithSalary, dieA === dieB);

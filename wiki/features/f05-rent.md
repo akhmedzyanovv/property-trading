@@ -26,7 +26,7 @@ One file per story under `wiki/features/stories/`.
 
 | Story | Behaviour | Status | Manual check |
 |---|---|---|---|
-| [[us-f05.1-site-rent-doubling\|US-F5.1]] | Site rent from the deed row; doubled unimproved rent for a full group; any mortgaged Site suppresses doubling | Ready | n/a |
+| [[us-f05.1-site-rent-doubling\|US-F5.1]] | Site rent from the deed row; doubled unimproved rent for a full group; any mortgaged Site suppresses doubling | Done (reviewed 2026-10-26) | passed 2026-10-26 |
 | [[us-f05.2-station-rent-scale\|US-F5.2]] | Station rent scales with total Stations owned (1–4); mortgaged Stations count, their own rent is zero | Ready | n/a |
 | [[us-f05.3-utility-rent-last-move-roll\|US-F5.3]] | Utility rent = 4×/10× the last dice roll that moved the payer, including card-moved landings (D8) | Ready | n/a |
 | [[us-f05.4-mortgaged-no-rent\|US-F5.4]] | No rent on a mortgaged property; only group effects suppressed; payer sees "mortgaged — no rent due" | Ready | n/a |

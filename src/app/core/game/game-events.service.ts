@@ -82,6 +82,15 @@ export class GameEventsService {
   }
 
   private onSnapshot(snapshot: GameSnapshot): void {
+    // Shared auction overlay: auto-open on all peers when auction is active, close when it ends
+    if (snapshot.flow?.kind === 'auction') {
+      if (this.overlay.kind() !== 'auction') {
+        this.overlay.open('auction');
+      }
+    } else if (this.overlay.kind() === 'auction') {
+      this.overlay.close();
+    }
+
     // Trigger 1: actionable-situation transitions only (null→K, K1→K2).
     const next = deriveActionableSituation(snapshot, this.me());
     if (next !== null && next !== this.lastSituation) this.onSituation(next, snapshot);

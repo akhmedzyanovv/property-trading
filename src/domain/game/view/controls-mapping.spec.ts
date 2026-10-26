@@ -311,8 +311,8 @@ describe('US-F13.3 controls mapping', () => {
       snapshot(),
       snapshot({ turn: { player: 0, phase: 'awaiting-roll', doublesRollAgain: true, doublesCount: 1 } }),
       snapshot({ flow: { kind: 'buy-decision', player: 0, space: 1 } }),
-      snapshot({ flow: { kind: 'auction', slot: 0, passed: [], currentBid: 0, cause: 'decline' } }),
-      snapshot({ flow: { kind: 'auction', slot: 2, passed: [0], currentBid: 10, cause: 'decline' } }),
+      snapshot({ flow: { kind: 'auction', slot: 0, highBidder: null, passed: [], currentBid: 0, cause: 'decline' } }),
+      snapshot({ flow: { kind: 'auction', slot: 2, highBidder: 2, passed: [0], currentBid: 10, cause: 'decline' } }),
       snapshot({ turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 } }),
       snapshot({ players: [{ ...ALICE, inJail: true, goojfCards: 1 }, CHIARA, DARIO] }),
       snapshot({

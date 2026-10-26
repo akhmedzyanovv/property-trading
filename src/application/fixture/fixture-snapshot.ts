@@ -249,7 +249,7 @@ function scenarioState(key: FixtureScenarioKey): {
       return {
         players,
         turn: turnFor(0),
-        flow: { kind: 'auction', slot: 0, passed: [], currentBid: 0, cause: 'decline' },
+        flow: { kind: 'auction', slot: 0, highBidder: null, passed: [], currentBid: 0, cause: 'decline' },
         outcome: null,
         log: [
           ...BASE_LOG,
@@ -262,7 +262,7 @@ function scenarioState(key: FixtureScenarioKey): {
       return {
         players,
         turn: turnFor(0),
-        flow: { kind: 'auction', slot: 2, passed: [], currentBid: 10, cause: 'decline' },
+        flow: { kind: 'auction', slot: 2, highBidder: 2, passed: [], currentBid: 10, cause: 'decline' },
         outcome: null,
         log: [
           ...BASE_LOG,
@@ -275,7 +275,7 @@ function scenarioState(key: FixtureScenarioKey): {
       return {
         players,
         turn: turnFor(0),
-        flow: { kind: 'auction', slot: 2, passed: [0], currentBid: 10, cause: 'decline' },
+        flow: { kind: 'auction', slot: 2, highBidder: 2, passed: [0], currentBid: 10, cause: 'decline' },
         outcome: null,
         log: [
           ...BASE_LOG,

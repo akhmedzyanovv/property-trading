@@ -105,6 +105,7 @@ describe('US-F4.1 — Buy offer (Domain)', () => {
     expect(afterDecline.flow).toEqual({
       kind: 'auction',
       space: 3,
+      highBidder: null,
       slot: 0,
       passed: [],
       currentBid: 0,

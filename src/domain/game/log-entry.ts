@@ -108,10 +108,17 @@ export interface AuctionPassAndBidPayload {
   readonly amount: number;
 }
 
+export interface AuctionPassPayload {
+  readonly kind: 'auction';
+  readonly event: 'pass';
+  readonly passerId: PlayerId;
+}
+
 export type AuctionLogPayload =
   | AuctionWonPayload
   | AuctionDeclinedPayload
   | AuctionBidPayload
+  | AuctionPassPayload
   | AuctionPassAndBidPayload;
 
 export interface TradeAcceptedPayload {

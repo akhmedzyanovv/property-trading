@@ -143,6 +143,11 @@ export function formatLogEntry(
           amount: formatGBP(payload.amount),
         });
       }
+      if (payload.event === 'pass') {
+        return t('log.auction_pass', {
+          name: nameOf(payload.passerId),
+        });
+      }
       if (payload.event === 'pass-and-bid') {
         return t('log.auction_pass_and_bid', {
           passer: nameOf(payload.passerId),

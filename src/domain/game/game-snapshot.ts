@@ -55,6 +55,8 @@ export type ActiveFlow =
   | {
       readonly kind: 'auction';
       readonly space?: SpaceId;
+      /** Current highest bidder; null if no bids placed yet. */
+      readonly highBidder?: PlayerId | null;
       /** Whose bidding slot is active (turn order enforced, A2). */
       readonly slot: PlayerId;
       /** Players who already passed. */

@@ -8,5 +8,5 @@ import type { ControlId } from '../domain/game/view/controls-mapping';
  * cross-peer transport (WebRTC mesh, F12.1) extends this to remote seats.
  */
 export interface CommandSink {
-  submit(controlId: ControlId): void;
+  submit(controlId: ControlId, payload?: { amount?: number }): void;
 }

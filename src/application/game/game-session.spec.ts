@@ -415,3 +415,57 @@ describe('GameSession doubles (US-F3.2/FR-D2 — controls row 4 end-to-end)', ()
     expect(session.commands()).toHaveLength(0);
   });
 });
+
+describe('GameSession auction submission (US-F4.2 / FR-E2)', () => {
+  let dice: FixedDiceSource;
+  let session: GameSession;
+
+  beforeEach(() => {
+    dice = new FixedDiceSource();
+    session = new GameSession(dice);
+  });
+
+  function auctionActiveState(): GameSnapshot {
+    const started = createInitialGameState(defaultRoster(2), TOPIC);
+    const cmds: readonly GameCommand[] = [
+      roll(0, 3, 2),
+      roll(1, 1, 1),
+      roll(0, 1, 2), // lands on space 3
+      { kind: 'decline-buy', playerId: 0 },
+    ];
+    return cmds.reduce(applyCommand, started);
+  }
+
+  it('submits bid command with payload and records it', () => {
+    rehydrate(session, auctionActiveState(), 0);
+    session.submit('bid', { amount: 15 });
+
+    expect(session.commands()).toEqual([{ kind: 'bid', playerId: 0, amount: 15 }]);
+    expect(session.snapshot().flow).toMatchObject({
+      kind: 'auction',
+      currentBid: 15,
+      highBidder: 0,
+      slot: 1,
+    });
+  });
+
+  it('rejects bid without positive integer amount', () => {
+    rehydrate(session, auctionActiveState(), 0);
+    expect(() => session.submit('bid')).toThrow(/bid command requires a positive integer amount/);
+    expect(() => session.submit('bid', { amount: 0 })).toThrow(/positive integer amount/);
+    expect(() => session.submit('bid', { amount: -10 })).toThrow(/positive integer amount/);
+    expect(() => session.submit('bid', { amount: 12.5 })).toThrow(/positive integer amount/);
+  });
+
+  it('submits pass command and records it', () => {
+    rehydrate(session, auctionActiveState(), 0);
+    session.submit('pass');
+
+    expect(session.commands()).toEqual([{ kind: 'pass', playerId: 0 }]);
+    expect(session.snapshot().flow).toMatchObject({
+      kind: 'auction',
+      passed: [0],
+      slot: 1,
+    });
+  });
+});

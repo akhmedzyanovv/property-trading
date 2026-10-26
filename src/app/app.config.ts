@@ -12,7 +12,7 @@ import { GAME_START } from './core/game/game-start.token';
 import { defaultRoster } from '../domain/game/start/roster';
 import { COMMAND_SINK, DICE_SOURCE, GAME_STATE_SOURCE, MY_PLAYER_ID } from './core/game/game-state.token';
 import { RoomSessionStore } from './core/room/room-session-store';
-import { AuctionStub } from './game/overlays/situation-stubs/auction-stub';
+import { AuctionComponent } from './game/overlays/auction/auction.component';
 import { BuyOfferComponent } from './game/overlays/buy-offer/buy-offer.component';
 import { JailStub } from './game/overlays/situation-stubs/jail-stub';
 import { TradeStub } from './game/overlays/situation-stubs/trade-stub';
@@ -112,7 +112,7 @@ export const appConfig: ApplicationConfig = {
     {
       provide: SITUATION_OVERLAYS,
       useValue: {
-        'auction': AuctionStub,
+        'auction': AuctionComponent,
         'buy-offer': BuyOfferComponent,
         'jail': JailStub,
         'trade': TradeStub,

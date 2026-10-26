@@ -115,6 +115,7 @@ export function applyDeclineBuy(state: GameSnapshot, command: DeclineBuyCommand)
     flow: {
       kind: 'auction',
       space: spaceId,
+      highBidder: null,
       slot: command.playerId,
       passed: [],
       currentBid: 0,

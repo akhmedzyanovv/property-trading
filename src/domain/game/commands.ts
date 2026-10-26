@@ -25,9 +25,22 @@ export interface DeclineBuyCommand {
   readonly playerId: PlayerId;
 }
 
+/** US-F4.2 — placing a bid in an open auction (FR-E2, UI-1). */
+export interface BidCommand {
+  readonly kind: 'bid';
+  readonly playerId: PlayerId;
+  readonly amount: number;
+}
+
+/** US-F4.2 — passing one's slot in an open auction (FR-E2, UI-1). */
+export interface PassCommand {
+  readonly kind: 'pass';
+  readonly playerId: PlayerId;
+}
+
 /**
  * The full engine command family. Dispatch is state-based (`applyCommand`
  * inspects the snapshot, not the kind): the same 'roll' family already serves
  * the F2.3 roll-off and the F3.1 turn rolls, and stays valid as the game grows.
  */
-export type GameCommand = RollCommand | BuyCommand | DeclineBuyCommand;
+export type GameCommand = RollCommand | BuyCommand | DeclineBuyCommand | BidCommand | PassCommand;

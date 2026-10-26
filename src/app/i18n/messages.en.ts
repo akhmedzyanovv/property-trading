@@ -143,6 +143,20 @@ export const MESSAGES_EN = {
   'buy_offer.cost': 'Price',
   'buy_offer.decline_hint': 'Declining will immediately send this property to auction for all players.',
 
+  // Auction overlay
+  'auction.title': 'Auction',
+  'auction.space_price': 'Printed price: {price}',
+  'auction.highest_bid': 'Current highest bid: {amount}',
+  'auction.highest_bidder': 'Highest bidder: {name}',
+  'auction.no_bids': 'No bids placed yet (£0)',
+  'auction.your_turn': 'It is your turn to bid or pass.',
+  'auction.waiting_turn': 'Waiting for {name} to bid…',
+  'auction.you_passed': 'You have passed this auction.',
+  'auction.bid_label': 'Your bid',
+  'auction.place_bid': 'Place bid',
+  'auction.pass': 'Pass',
+  'auction.cash_available': 'Your cash: {cash}',
+
   // Message log
   'log.aria_label': 'Messages',
   'log.blocked_tag': 'Next roll blocked',
@@ -166,6 +180,7 @@ export const MESSAGES_EN = {
   'log.auction_won': 'Auction closed — {name} won {space} at {amount}.',
   'log.auction_declined': '{name} declined to buy {space} — auction opens.',
   'log.auction_bid': 'Auction open — {name} bids {amount}.',
+  'log.auction_pass': '{name} passed.',
   'log.auction_pass_and_bid': 'Auction open — {passer} passed, {bidder} bids {amount}.',
   'log.trade_accepted': 'A trade between {playerA} and {playerB} was accepted.',
   'log.trade_offered': '{from} offers a trade to {to}.',

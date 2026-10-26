@@ -89,19 +89,19 @@ const CASES: readonly { readonly name: string; readonly state: GameSnapshot; rea
   // 'auction-my-slot' (row 3): my bidding slot toasts; no auto-open (A2/F13.3).
   {
     name: 'auction-my-slot — my slot',
-    state: snapshot({ flow: { kind: 'auction', slot: 0, passed: [], currentBid: 0, cause: 'decline' } }),
+    state: snapshot({ flow: { kind: 'auction', slot: 0, highBidder: null, passed: [], currentBid: 0, cause: 'decline' } }),
     expected: 'auction',
   },
   // 'auction-waiting' (A2): waiting slot is not actionable.
   {
     name: 'auction-waiting — other bid slot',
-    state: snapshot({ flow: { kind: 'auction', slot: 2, passed: [], currentBid: 10, cause: 'decline' } }),
+    state: snapshot({ flow: { kind: 'auction', slot: 2, highBidder: 2, passed: [], currentBid: 10, cause: 'decline' } }),
     expected: null,
   },
   // 'auction-passed' (A2): a passed seat is not actionable either.
   {
     name: 'auction-passed — I already passed',
-    state: snapshot({ flow: { kind: 'auction', slot: 2, passed: [0], currentBid: 10, cause: 'decline' } }),
+    state: snapshot({ flow: { kind: 'auction', slot: 2, highBidder: 2, passed: [0], currentBid: 10, cause: 'decline' } }),
     expected: null,
   },
   // 'resolving' (row 5, UI-6/D9): auto-resolves, no dialog.

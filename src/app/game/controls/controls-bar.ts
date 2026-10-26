@@ -29,7 +29,7 @@ export class ControlsBar {
     'roll': { submits: true },
     'buy': { submits: true },
     'decline-buy': { submits: true },
-    'bid': { overlay: 'auction', submits: true },
+    'bid': { overlay: 'auction', submits: false },
     'pass': { overlay: 'auction', submits: true },
     'pay-jail': { overlay: 'jail', submits: true },
     'use-goojf': { overlay: 'jail', submits: true },

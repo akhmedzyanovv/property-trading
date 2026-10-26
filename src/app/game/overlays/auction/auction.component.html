@@ -1,0 +1,94 @@
+@if (space(); as sp) {
+  <div class="auction" [attr.data-group]="sp.groupId ?? 'stations-utilities'">
+    <div class="auction__header">
+      <span class="auction__eyebrow">{{ t('auction.title') }}</span>
+      <h2 class="auction__space-name">{{ spaceName(sp) }}</h2>
+      @if (deed(); as dd) {
+        <p class="auction__printed-price">{{ t('auction.space_price', { price: gbp(dd.price) }) }}</p>
+      }
+    </div>
+
+    <div class="auction__bid-status">
+      @if (highBidderId() !== null) {
+        <div class="auction__high-bid">
+          <span class="auction__high-bid-label">{{ t('auction.highest_bid', { amount: gbp(currentBid()) }) }}</span>
+          @if (highBidder(); as bidder) {
+            <span class="auction__high-bidder">{{ t('auction.highest_bidder', { name: bidder.name }) }}</span>
+          }
+        </div>
+      } @else {
+        <p class="auction__no-bids">{{ t('auction.no_bids') }}</p>
+      }
+    </div>
+
+    <div class="auction__slot-status">
+      @if (hasPassed()) {
+        <p class="auction__status-text auction__status-text--passed">{{ t('auction.you_passed') }}</p>
+      } @else if (isMyTurn()) {
+        <p class="auction__status-text auction__status-text--active">{{ t('auction.your_turn') }}</p>
+      } @else if (slotPlayer(); as slot) {
+        <p class="auction__status-text auction__status-text--waiting">{{ t('auction.waiting_turn', { name: slot.name }) }}</p>
+      }
+    </div>
+
+    <div class="auction__cash-row">
+      <span>{{ t('auction.cash_available', { cash: gbp(myCash()) }) }}</span>
+    </div>
+
+    @if (isMyTurn()) {
+      <div class="auction__controls">
+        <div class="auction__input-group">
+          <label class="auction__input-label" for="auction-bid-input">{{ t('auction.bid_label') }}</label>
+          <div class="auction__input-row">
+            <input
+              id="auction-bid-input"
+              type="number"
+              step="1"
+              class="auction__input"
+              [value]="bidAmount()"
+              [min]="currentBid() + 1"
+              [max]="myCash()"
+              (input)="onInput($event)"
+            />
+            <div class="auction__quick-buttons">
+              <button
+                type="button"
+                class="auction__btn-quick"
+                [disabled]="!canIncrement10()"
+                (click)="increment(10)"
+              >
+                +£10
+              </button>
+              <button
+                type="button"
+                class="auction__btn-quick"
+                [disabled]="!canIncrement50()"
+                (click)="increment(50)"
+              >
+                +£50
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="auction__actions">
+          <button
+            type="button"
+            class="auction__btn auction__btn--bid"
+            [disabled]="!canPlaceBid()"
+            (click)="placeBid()"
+          >
+            {{ t('auction.place_bid') }} ({{ gbp(bidAmount()) }})
+          </button>
+          <button
+            type="button"
+            class="auction__btn auction__btn--pass"
+            (click)="pass()"
+          >
+            {{ t('auction.pass') }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}

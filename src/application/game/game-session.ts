@@ -110,7 +110,7 @@ export class GameSession implements GameStateSource, CommandSink {
    * ineligible/duplicate roller per applyRollOffRoll; turn roll: wrong seat,
    * wrong phase, jailed/bankrupt actor per applyTurnRoll).
    */
-  submit(controlId: ControlId): void {
+  submit(controlId: ControlId, payload?: { amount?: number }): void {
     if (!this.started) {
       throw new Error(`command "${controlId}" cannot be submitted before the game starts`);
     }
@@ -127,6 +127,14 @@ export class GameSession implements GameStateSource, CommandSink {
       command = { kind: 'buy', playerId: me };
     } else if (controlId === 'decline-buy') {
       command = { kind: 'decline-buy', playerId: me };
+    } else if (controlId === 'bid') {
+      const amount = payload?.amount;
+      if (typeof amount !== 'number' || !Number.isInteger(amount) || amount < 1) {
+        throw new Error(`bid command requires a positive integer amount, got ${amount}`);
+      }
+      command = { kind: 'bid', playerId: me, amount };
+    } else if (controlId === 'pass') {
+      command = { kind: 'pass', playerId: me };
     } else {
       throw new Error(`command "${controlId}" is not implemented yet — it lands with its own story (F4/…)`);
     }

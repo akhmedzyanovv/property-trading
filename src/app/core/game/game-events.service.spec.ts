@@ -12,6 +12,7 @@ import {
 import { createFixtureSnapshot, type FixtureScenarioKey } from '../../../application/fixture/fixture-snapshot';
 import type { GameSnapshot } from '../../../domain/game/game-snapshot';
 import type { PlayerId } from '../../../domain/game/player';
+import type { SpaceId } from '../../../domain/board/space';
 
 /**
  * US-F13.4 — game-events watcher (Angular lane): the service derives
@@ -118,7 +119,7 @@ describe('GameEventsService', () => {
     expect(overlay.kind()).toBe('settlement'); // not re-opened either
   });
 
-  it('buy-offer toasts and auto-opens overlay; auction and trade toast without opening overlays', () => {
+  it('buy-offer and auction toast and auto-open overlay; trade toasts without opening overlay', () => {
     const { source, service, overlay } = setup();
     scenarioOf(source, 'buy-decision');
     expect(kinds(service.toasts())).toEqual(['buy-offer']);
@@ -126,7 +127,8 @@ describe('GameEventsService', () => {
     overlay.close();
     scenarioOf(source, 'auction-my-slot');
     expect(kinds(service.toasts())).toEqual(['buy-offer', 'auction']);
-    expect(overlay.kind()).toBeNull();
+    expect(overlay.kind()).toBe('auction');
+    overlay.close();
     scenarioOf(source, 'trade-offer');
     expect(kinds(service.toasts())).toEqual(['buy-offer', 'auction', 'trade']);
     expect(overlay.kind()).toBeNull();
@@ -223,5 +225,30 @@ describe('GameEventsService', () => {
     expect(service.toasts()).toEqual([]);
     scenarioOf(source, 'jailed-turn'); // jail transition + its delta
     expect(kinds(service.toasts())).toEqual(['jail', 'jail']);
+  });
+
+  it('automatically opens auction overlay when flow is auction, and closes when flow ends (AC-1)', () => {
+    const { source, overlay } = setup();
+    const auctionSnapshot: GameSnapshot = {
+      ...source.snapshot(),
+      flow: {
+        kind: 'auction',
+        space: 3 as SpaceId,
+        slot: 0,
+        currentBid: 0,
+        highBidder: null,
+        passed: [],
+        cause: 'decline',
+      },
+    };
+    source.publish(auctionSnapshot);
+    expect(overlay.kind()).toBe('auction');
+
+    const closedSnapshot: GameSnapshot = {
+      ...auctionSnapshot,
+      flow: null,
+    };
+    source.publish(closedSnapshot);
+    expect(overlay.kind()).toBeNull();
   });
 });

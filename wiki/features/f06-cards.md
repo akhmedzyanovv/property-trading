@@ -37,7 +37,7 @@ One file per story under `wiki/features/stories/`.
 | Story | Behaviour | Status | Manual check |
 |---|---|---|---|
 | [[us-f06.1-draw-resolve-return-card\|US-F6.1]] | Draw the seeded top card, resolve it fully, then return it to the same deck's bottom | Done (reviewed 2026-10-26) | passed 2026-10-26 |
-| [[us-f06.2-advance-to-space-cards\|US-F6.2]] | Advance-to-named-space cards move the token; GO salary only forward across/onto GO; no salary for jail/backwards | Ready | n/a |
+| [[us-f06.2-advance-to-space-cards|US-F6.2]] | Advance-to-named-space cards move the token; GO salary only forward across/onto GO; no salary for jail/backwards | Done (reviewed 2026-10-26) | passed 2026-10-26 |
 | [[us-f06.3-money-cards\|US-F6.3]] | Pay Bank / receive from Bank / collect from each (N mini-settlements); street-repair per building | Ready | n/a |
 | [[us-f06.4-go-to-jail-card\|US-F6.4]] | Go To Jail card: direct slide to Jail, no salary, turn ends, doubles cleared | Ready | n/a |
 | [[us-f06.5-goojf-holdings\|US-F6.5]] | GOOJF kept in holdings; used from Jail (returns to its deck) or sold via trade | Ready | n/a |

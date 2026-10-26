@@ -392,7 +392,7 @@ describe('GameSession doubles (US-F3.2/FR-D2 — controls row 4 end-to-end)', ()
     expect(session.commands()).toEqual([{ kind: 'roll', playerId: 0, dice: [1, 1] }]);
 
     // A further local roll applies the SECOND roll (NFR-3: dice on the command).
-    dice.scripted.push([2, 3]); // lands on space 7 (non-property)
+    dice.scripted.push([2, 6]); // lands on space 10 (Jail Just Visiting, non-property, non-card)
     session.submit('roll');
     const afterSecond = session.snapshot();
     expect(afterSecond.turn).toEqual({
@@ -401,9 +401,9 @@ describe('GameSession doubles (US-F3.2/FR-D2 — controls row 4 end-to-end)', ()
       doublesRollAgain: false,
       doublesCount: 0,
     });
-    expect(afterSecond.positions[0]).toBe(7 as SpaceId); // 2 on the doubles, then +5
+    expect(afterSecond.positions[0]).toBe(10 as SpaceId); // 2 on the doubles, then +8
     expect(session.commands()).toHaveLength(2);
-    expect(session.commands()[1]).toEqual({ kind: 'roll', playerId: 0, dice: [2, 3] });
+    expect(session.commands()[1]).toEqual({ kind: 'roll', playerId: 0, dice: [2, 6] });
   });
 
   it('while doubles hold the turn, a non-active viewer’s submit throws and changes nothing (NFR-5 application half)', () => {

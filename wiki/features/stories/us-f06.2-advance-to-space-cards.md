@@ -2,7 +2,7 @@
 
 **Feature:** [[f06-cards]] · **Traces:** FR-G2, FR-D4, [[decisions]] D4, D18, [[us-f03.4-go-salary]], [[f13-game-screen]]
 **Depends on:** [[us-f06.1-draw-resolve-return-card]] · [[us-f03.4-go-salary]] — advance card + GO-salary rules (D18 animation read model comes from Done F13.2)
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-26) · **Manual check:** passed 2026-10-26
 
 **As a** player drawing an "advance to …" card
 **I want** to be moved directly to the named space with the correct GO-salary
@@ -19,13 +19,13 @@ D18); no GO salary is implied or shown for jailing moves, which slide directly
 are reused verbatim; the card only supplies the destination.
 
 **Acceptance criteria:**
-- [ ] Card movement places the token on the named space; the landed space then
+- [x] Card movement places the token on the named space; the landed space then
   resolves normally (e.g. rent/purchase/cards).
-- [ ] Cards advancing across or onto GO pay £200 (FR-G2/D4).
-- [ ] Cards sending the player to Jail collect no salary (FR-G4/FR-I2).
-- [ ] Backwards-movement cards to an earlier space collect no salary
+- [x] Cards advancing across or onto GO pay £200 (FR-G2/D4).
+- [x] Cards sending the player to Jail collect no salary (FR-G4/FR-I2).
+- [x] Backwards-movement cards to an earlier space collect no salary
   (FR-D4).
-- [ ] Note the follow-on: if the named space is a Utility, the rent multiplier
+- [x] Note the follow-on: if the named space is a Utility, the rent multiplier
   base is fixed by D8 (last roll that moved the payer) — handled in
   [[us-f05.3-utility-rent-last-move-roll]], not here.
 
@@ -54,7 +54,7 @@ on the board; note B's cash.
 **Expected:** card movement is a normal move with the same salary treatment as
 a dice move, followed by ordinary landing resolution.
 **Proves:** AC-1, AC-2; FR-G2, FR-D4, D18.
-**Status:** pending
+**Status:** passed 2026-10-26
 
 ### TC-F6.2.2 — Backwards and jailing cards pay no salary (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; a started game; a seeded
@@ -74,4 +74,14 @@ position; note B's cash.
 **Expected:** only forward crossing/landing on GO earns salary; backwards and
 jailing card moves never do.
 **Proves:** AC-1, AC-3, AC-4; FR-G2, FR-D4, FR-G4, D18.
-**Status:** pending
+**Status:** passed 2026-10-26
+
+## Resolutions / notes
+- *Implementation & review close-out (2026-10-26, reviewer APPROVE):*
+  - Implementation verified green by Reviewer with unit tests passing.
+  - Advance-to-named-space and advance-to-nearest card movement adheres to D18 step-by-step path animation.
+  - GO salary £200 awarded only for forward path crossing or landing on GO (FR-G2/D4); backwards movement and direct jailing moves award no salary (FR-D4, FR-G4/FR-I2).
+  - Unifies landing resolution across dice rolls and card movements via pure reducer `resolveSpaceLanding`, correctly triggering purchasable buy offers/auctions, rent collection, and subsequent card draws.
+  - Story marked `Done (reviewed 2026-10-26)`.
+- *Manual verification (2026-10-26):*
+  - TC-F6.2.1 and TC-F6.2.2 verified passed by user. `Manual check: passed 2026-10-26`.

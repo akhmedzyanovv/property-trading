@@ -1,0 +1,132 @@
+import type { CardDeckId, CardNumber } from '../../board/cards';
+import type { SpaceId } from '../../board/space';
+import { JAIL_SPACE_ID } from '../../board/board-data';
+
+/**
+ * Domain card effect modelling for Chance and Community Chest (US-F6.2).
+ */
+export type CardEffect =
+  | { readonly kind: 'advance-to-space'; readonly destination: SpaceId }
+  | { readonly kind: 'advance-to-nearest'; readonly target: 'utility' | 'station' }
+  | { readonly kind: 'move-back'; readonly count: number }
+  | { readonly kind: 'go-to-jail' }
+  | { readonly kind: 'other' };
+
+export const CARD_STATION_SPACES: readonly SpaceId[] = [5, 15, 25, 35];
+export const CARD_UTILITY_SPACES: readonly SpaceId[] = [12, 28];
+
+/**
+ * Finds the nearest space from candidates in clockwise board order from `from`.
+ * Guarantees a forward move (distance > 0).
+ */
+export function findNearestClockwise(from: SpaceId, candidates: readonly SpaceId[]): SpaceId {
+  if (candidates.length === 0) {
+    throw new Error('cannot find nearest space from empty candidates');
+  }
+  let minDistance = Infinity;
+  let nearest = candidates[0];
+  for (const candidate of candidates) {
+    const distance = ((candidate - from + 40) % 40) || 40;
+    if (distance < minDistance) {
+      minDistance = distance;
+      nearest = candidate;
+    }
+  }
+  return nearest;
+}
+
+/**
+ * Static mapping of Chance and Community Chest cards to their pure domain effects (US-F6.2).
+ * Unimplemented effects (money, repairs, GOOJF) return 'other' and auto-resolve until future stories.
+ */
+export function getCardEffect(deck: CardDeckId, cardNumber: CardNumber): CardEffect {
+  if (deck === 'chance') {
+    switch (cardNumber) {
+      case 1:
+        return { kind: 'advance-to-space', destination: 0 }; // GO
+      case 2:
+        return { kind: 'advance-to-space', destination: 24 }; // Vkusno & tochka
+      case 3:
+        return { kind: 'advance-to-space', destination: 11 }; // Canyon
+      case 4:
+        return { kind: 'advance-to-nearest', target: 'utility' };
+      case 5:
+        return { kind: 'advance-to-nearest', target: 'station' };
+      case 8:
+        return { kind: 'move-back', count: 3 };
+      case 9:
+        return { kind: 'go-to-jail' };
+      case 12:
+        return { kind: 'advance-to-space', destination: 5 }; // Baltiysky
+      case 13:
+        return { kind: 'advance-to-space', destination: 39 }; // Apple
+      default:
+        return { kind: 'other' };
+    }
+  }
+
+  if (deck === 'chest') {
+    switch (cardNumber) {
+      case 1:
+        return { kind: 'advance-to-space', destination: 0 }; // GO
+      case 6:
+        return { kind: 'go-to-jail' };
+      default:
+        return { kind: 'other' };
+    }
+  }
+
+  return { kind: 'other' };
+}
+
+/**
+ * Computes destination, full animation path, and direction for a card effect.
+ */
+export function resolveCardMovement(
+  effect: CardEffect,
+  from: SpaceId,
+): { dest: SpaceId; path: readonly SpaceId[]; isBackwards: boolean } {
+  switch (effect.kind) {
+    case 'advance-to-space': {
+      const dest = effect.destination;
+      const path: SpaceId[] = [];
+      for (let s = from; ; s = ((s + 1) % 40) as SpaceId) {
+        path.push(s);
+        if (s === dest) break;
+      }
+      return { dest, path, isBackwards: false };
+    }
+    case 'advance-to-nearest': {
+      const candidates = effect.target === 'utility' ? CARD_UTILITY_SPACES : CARD_STATION_SPACES;
+      const dest = findNearestClockwise(from, candidates);
+      const path: SpaceId[] = [];
+      for (let s = from; ; s = ((s + 1) % 40) as SpaceId) {
+        path.push(s);
+        if (s === dest) break;
+      }
+      return { dest, path, isBackwards: false };
+    }
+    case 'move-back': {
+      const dest = ((from - effect.count + 40) % 40) as SpaceId;
+      const path: SpaceId[] = [];
+      for (let step = 0; step <= effect.count; step += 1) {
+        path.push(((from - step + 40) % 40) as SpaceId);
+      }
+      return { dest, path, isBackwards: true };
+    }
+    case 'go-to-jail': {
+      return {
+        dest: JAIL_SPACE_ID,
+        path: [from, JAIL_SPACE_ID],
+        isBackwards: false,
+      };
+    }
+    case 'other': {
+      return {
+        dest: from,
+        path: [from],
+        isBackwards: false,
+      };
+    }
+  }
+}

@@ -1,5 +1,4 @@
 import type { SpaceId } from '../../board/space';
-import { BOARD_SPACES, TITLE_DEEDS } from '../../board/board-data';
 import type { LogEntry } from '../log-entry';
 import type { GameSnapshot } from '../game-snapshot';
 import type { PlayerId } from '../player';
@@ -7,11 +6,8 @@ import type { RollCommand } from '../commands';
 import { dieFace } from '../roll-dice';
 import { applyDirectJail } from '../jail/direct-jail';
 import { applyGoSalary } from '../go-salary';
-import { applySiteRentLanding } from '../rent/site-rent';
-import { applyStationRentLanding } from '../rent/station-rent';
-import { applyUtilityRentLanding } from '../rent/utility-rent';
-import { applyCardLanding } from './card-landing';
 import { concludeLanding } from './conclude-landing';
+import { resolveSpaceLanding } from './landing-resolution';
 
 /**
  * US-F3.1 — the turn roll reducer (FR-D1/FR-B3): the active player rolls 2d6
@@ -189,39 +185,5 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
     log: [...state.log, rollLog],
   };
   const stateWithSalary = applyGoSalary(stateAfterAppend, movement, playerId);
-  const isPurchasable = TITLE_DEEDS[dest] !== undefined;
-  if (isPurchasable && stateWithSalary.ownership[dest] === undefined) {
-    return {
-      ...stateWithSalary,
-      turn: {
-        player: turn.player,
-        phase: 'awaiting-roll',
-        doublesRollAgain: dieA === dieB,
-        doublesCount: turn.doublesCount,
-      },
-      flow: {
-        kind: 'buy-decision',
-        player: playerId,
-        space: dest,
-      },
-    };
-  }
-
-  if (BOARD_SPACES[dest].kind === 'site' && stateWithSalary.ownership[dest] !== undefined) {
-    return applySiteRentLanding(stateWithSalary, dest, dieA === dieB);
-  }
-
-  if (BOARD_SPACES[dest].kind === 'station' && stateWithSalary.ownership[dest] !== undefined) {
-    return applyStationRentLanding(stateWithSalary, dest, dieA === dieB);
-  }
-
-  if (BOARD_SPACES[dest].kind === 'utility' && stateWithSalary.ownership[dest] !== undefined) {
-    return applyUtilityRentLanding(stateWithSalary, dest, dieA === dieB, total);
-  }
-
-  if (BOARD_SPACES[dest].kind === 'chance' || BOARD_SPACES[dest].kind === 'chest') {
-    return applyCardLanding(stateWithSalary, dest, dieA === dieB);
-  }
-
-  return concludeLanding(stateWithSalary, dieA === dieB);
+  return resolveSpaceLanding(stateWithSalary, dest, dieA === dieB, total);
 }

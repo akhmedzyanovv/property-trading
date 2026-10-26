@@ -33,8 +33,8 @@ function started(count: number): GameSnapshot {
 }
 
 /** Applies commands left-to-right; assumes all are valid for the sequence. */
-function replay(commands: readonly GameCommand[], count = 3): GameSnapshot {
-  return commands.reduce(applyCommand, started(count));
+function replay(commands: readonly GameCommand[], count = 3, base?: GameSnapshot): GameSnapshot {
+  return commands.reduce(applyCommand, base ?? started(count));
 }
 
 /**
@@ -80,7 +80,7 @@ describe('US-F3.1 turn roll — AC-1 (command carries dice; replay is RNG-free)'
   it('replaying the same script from an independent derivation deep-equals it incl. ids (TC-4, NFR-3)', () => {
     const script: readonly GameCommand[] = [
       ...rollOffFor(3),
-      roll(0, 5, 2),
+      roll(0, 1, 3), // -> space 4 (Income Tax, neutral)
       roll(1, 5, 4),
       { kind: 'buy', playerId: 1 },
       roll(2, 1, 4),
@@ -136,24 +136,35 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
 
   it('wraps past GO with no skipped or repeated space, and pays £200 salary once (US-F3.4 AC-1)', () => {
     // Seat 0 takes every third turn: 11 + 11 + 11 lands it on space 33.
-    const prep = replay([
-      ...rollOffFor(3),
-      roll(0, 6, 5), // → 11 (Canyon, Site)
-      { kind: 'buy', playerId: 0 },
-      roll(1, 1, 2), // → 3 (Pivo, Site)
-      { kind: 'buy', playerId: 1 },
-      roll(2, 2, 3), // → 5 (Baltiysky, Station)
-      { kind: 'buy', playerId: 2 },
-      roll(0, 6, 5), // → 22 (Chance, no buy)
-      roll(1, 1, 2), // → 6 (Pyunkang Yul, Site)
-      { kind: 'buy', playerId: 1 },
-      roll(2, 2, 3), // → 10 (Just Visiting, no buy)
-      roll(0, 6, 5), // → 33 (Community Chest, no buy)
-      roll(1, 1, 2), // → 9 (COSRX, Site)
-      { kind: 'buy', playerId: 1 },
-      roll(2, 2, 3), // → 15 (Finlyandsky, Station)
-      { kind: 'buy', playerId: 2 },
-    ]);
+    const nonMovingBase: GameSnapshot = {
+      ...started(3),
+      decks: {
+        chance: [6, 10, 16, 7, 11, 14, 15, 1, 2, 3, 4, 5, 8, 9, 12, 13],
+        chest: [2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 1, 5, 6],
+      },
+    };
+    const prep = replay(
+      [
+        ...rollOffFor(3),
+        roll(0, 6, 5), // → 11 (Canyon, Site)
+        { kind: 'buy', playerId: 0 },
+        roll(1, 1, 2), // → 3 (Pivo, Site)
+        { kind: 'buy', playerId: 1 },
+        roll(2, 2, 3), // → 5 (Baltiysky, Station)
+        { kind: 'buy', playerId: 2 },
+        roll(0, 6, 5), // → 22 (Chance, no buy)
+        roll(1, 1, 2), // → 6 (Pyunkang Yul, Site)
+        { kind: 'buy', playerId: 1 },
+        roll(2, 2, 3), // → 10 (Just Visiting, no buy)
+        roll(0, 6, 5), // → 33 (Community Chest, no buy)
+        roll(1, 1, 2), // → 9 (COSRX, Site)
+        { kind: 'buy', playerId: 1 },
+        roll(2, 2, 3), // → 15 (Finlyandsky, Station)
+        { kind: 'buy', playerId: 2 },
+      ],
+      3,
+      nonMovingBase,
+    );
     expect(prep.positions[0]).toBe(33 as SpaceId);
     const final = applyCommand(prep, roll(0, 3, 5)); // 33 + 8 → 1 past GO
     expect(final.positions[0]).toBe(1 as SpaceId);
@@ -174,24 +185,35 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
 
   it('a doubles wrap past GO still moves by the sum and grants the extra roll — and pays £200 salary once (US-F3.4 AC-1)', () => {
     // Walk seat 0 to 33 (3 × non-doubles 11), then a doubles 12 wraps past GO.
-    const prep = replay([
-      ...rollOffFor(3),
-      roll(0, 6, 5), // → 11
-      { kind: 'buy', playerId: 0 },
-      roll(1, 1, 2), // → 3
-      { kind: 'buy', playerId: 1 },
-      roll(2, 2, 3), // → 5
-      { kind: 'buy', playerId: 2 },
-      roll(0, 6, 5), // → 22 (Chance, no buy)
-      roll(1, 1, 2), // → 6
-      { kind: 'buy', playerId: 1 },
-      roll(2, 2, 3), // → 10 (Just Visiting, no buy)
-      roll(0, 6, 5), // → 33 (Community Chest, no buy)
-      roll(1, 1, 2), // → 9
-      { kind: 'buy', playerId: 1 },
-      roll(2, 2, 3), // → 15
-      { kind: 'buy', playerId: 2 },
-    ]);
+    const nonMovingBase: GameSnapshot = {
+      ...started(3),
+      decks: {
+        chance: [6, 10, 16, 7, 11, 14, 15, 1, 2, 3, 4, 5, 8, 9, 12, 13],
+        chest: [2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 1, 5, 6],
+      },
+    };
+    const prep = replay(
+      [
+        ...rollOffFor(3),
+        roll(0, 6, 5), // → 11
+        { kind: 'buy', playerId: 0 },
+        roll(1, 1, 2), // → 3
+        { kind: 'buy', playerId: 1 },
+        roll(2, 2, 3), // → 5
+        { kind: 'buy', playerId: 2 },
+        roll(0, 6, 5), // → 22 (Chance, no buy)
+        roll(1, 1, 2), // → 6
+        { kind: 'buy', playerId: 1 },
+        roll(2, 2, 3), // → 10 (Just Visiting, no buy)
+        roll(0, 6, 5), // → 33 (Community Chest, no buy)
+        roll(1, 1, 2), // → 9
+        { kind: 'buy', playerId: 1 },
+        roll(2, 2, 3), // → 15
+        { kind: 'buy', playerId: 2 },
+      ],
+      3,
+      nonMovingBase,
+    );
     expect(prep.positions[0]).toBe(33 as SpaceId);
     const final = applyCommand(prep, roll(0, 6, 6)); // 33 + 12 → 45 → 5 (already owned by seat 2)
     expect(final.positions[0]).toBe(5 as SpaceId);
@@ -213,12 +235,12 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
 
 describe('US-F3.1 turn roll — AC-3 (tokens share a space, no displacement/merge)', () => {
   it('seat 1 lands exactly on seat 0’s space; both stay, others untouched (TC-5)', () => {
-    const script: readonly GameCommand[] = [...rollOffFor(3), roll(0, 1, 6)];
+    const script: readonly GameCommand[] = [...rollOffFor(3), roll(0, 1, 3)];
     const intermediate = replay(script);
-    expect(intermediate.positions[0]).toBe(7 as SpaceId); // seat 0 parked on 7
-    const final = replay([...script, roll(1, 3, 4)]); // 3 + 4 = 7 — same space
-    expect(final.positions[0]).toBe(7 as SpaceId); // neither displaced …
-    expect(final.positions[1]).toBe(7 as SpaceId); // … nor merged away
+    expect(intermediate.positions[0]).toBe(4 as SpaceId); // seat 0 parked on 4 (Income Tax, neutral)
+    const final = replay([...script, roll(1, 1, 3)]); // 1 + 3 = 4 — same space
+    expect(final.positions[0]).toBe(4 as SpaceId); // neither displaced …
+    expect(final.positions[1]).toBe(4 as SpaceId); // … nor merged away
     expect(final.positions[2]).toBe(0 as SpaceId); // untouched seat keeps GO
     expect(final.ownership).toEqual({}); // arrival changes nothing else
   });
@@ -313,7 +335,7 @@ describe('US-F3.2 turn roll — doubles grant another roll (FR-D2)', () => {
 describe('US-F3.1 turn roll — rotation (non-doubles rounds end the turn)', () => {
   it('rotates round-robin: last seat wraps back to seat 0', () => {
     const after = replay(
-      [...rollOffFor(2), roll(0, 4, 3), roll(1, 2, 3), { kind: 'buy', playerId: 1 }],
+      [...rollOffFor(2), roll(0, 1, 3), roll(1, 2, 3), { kind: 'buy', playerId: 1 }],
       2,
     );
     expect(after.turn).toEqual({ player: 0, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 });
@@ -919,9 +941,15 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
       const drawn: number[] = [];
 
       for (let i = 0; i < 16; i++) {
-        state = { ...state, positions: { ...state.positions, [state.turn!.player]: 0 as SpaceId } };
-        state = applyTurnRoll(state, roll(state.turn!.player, 3, 4));
-        const cardLog = state.log.at(-1);
+        const actingPlayer = state.turn!.player;
+        state = {
+          ...state,
+          flow: null,
+          players: state.players.map((p) => ({ ...p, inJail: false })),
+          positions: { ...state.positions, [actingPlayer]: 0 as SpaceId },
+        };
+        state = applyTurnRoll(state, roll(actingPlayer, 3, 4));
+        const cardLog = [...state.log].reverse().find((l) => l.kind === 'card');
         expect(cardLog?.kind).toBe('card');
         const payload = cardLog?.payload as { cardNumber: number };
         drawn.push(payload.cardNumber);
@@ -931,9 +959,15 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
       expect(state.decks?.chance).toEqual(chanceOrder);
 
       // 17th draw returns the 1st card
-      state = { ...state, positions: { ...state.positions, [state.turn!.player]: 0 as SpaceId } };
-      state = applyTurnRoll(state, roll(state.turn!.player, 3, 4));
-      const cardLog17 = state.log.at(-1)?.payload as { cardNumber: number };
+      const actingPlayer = state.turn!.player;
+      state = {
+        ...state,
+        flow: null,
+        players: state.players.map((p) => ({ ...p, inJail: false })),
+        positions: { ...state.positions, [actingPlayer]: 0 as SpaceId },
+      };
+      state = applyTurnRoll(state, roll(actingPlayer, 3, 4));
+      const cardLog17 = [...state.log].reverse().find((l) => l.kind === 'card')?.payload as { cardNumber: number };
       expect(cardLog17.cardNumber).toBe(chanceOrder[0]);
     });
 
@@ -943,9 +977,15 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
       const drawn: number[] = [];
 
       for (let i = 0; i < 16; i++) {
-        state = { ...state, positions: { ...state.positions, [state.turn!.player]: 38 as SpaceId } };
-        state = applyTurnRoll(state, roll(state.turn!.player, 1, 3)); // 38 + 4 = 42 % 40 = 2 (Chest)
-        const cardLog = state.log.at(-1);
+        const actingPlayer = state.turn!.player;
+        state = {
+          ...state,
+          flow: null,
+          players: state.players.map((p) => ({ ...p, inJail: false })),
+          positions: { ...state.positions, [actingPlayer]: 38 as SpaceId },
+        };
+        state = applyTurnRoll(state, roll(actingPlayer, 1, 3)); // 38 + 4 = 42 % 40 = 2 (Chest)
+        const cardLog = [...state.log].reverse().find((l) => l.kind === 'card');
         expect(cardLog?.kind).toBe('card');
         const payload = cardLog?.payload as { cardNumber: number };
         drawn.push(payload.cardNumber);
@@ -955,9 +995,15 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
       expect(state.decks?.chest).toEqual(chestOrder);
 
       // 17th draw
-      state = { ...state, positions: { ...state.positions, [state.turn!.player]: 38 as SpaceId } };
-      state = applyTurnRoll(state, roll(state.turn!.player, 1, 3));
-      const cardLog17 = state.log.at(-1)?.payload as { cardNumber: number };
+      const actingPlayer = state.turn!.player;
+      state = {
+        ...state,
+        flow: null,
+        players: state.players.map((p) => ({ ...p, inJail: false })),
+        positions: { ...state.positions, [actingPlayer]: 38 as SpaceId },
+      };
+      state = applyTurnRoll(state, roll(actingPlayer, 1, 3));
+      const cardLog17 = [...state.log].reverse().find((l) => l.kind === 'card')?.payload as { cardNumber: number };
       expect(cardLog17.cardNumber).toBe(chestOrder[0]);
     });
 

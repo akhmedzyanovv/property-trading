@@ -1,10 +1,14 @@
 import { BOARD_SPACES } from '../../board/board-data';
 import type { SpaceId } from '../../board/space';
 import type { CardDeckId } from '../../board/cards';
-import type { GameSnapshot } from '../game-snapshot';
+import type { GameSnapshot, MovementEvent } from '../game-snapshot';
 import type { LogEntry } from '../log-entry';
 import { drawTopCard, returnCardToBottom, type ActiveCard } from '../cards/deck-state';
+import { getCardEffect, resolveCardMovement } from '../cards/card-effect';
+import { applyDirectJail } from '../jail/direct-jail';
+import { applyGoSalary } from '../go-salary';
 import { concludeLanding } from './conclude-landing';
+import { resolveSpaceLanding } from './landing-resolution';
 
 /**
  * Puts a card in flight (drawing top card and setting activeCard) without returning it yet.
@@ -46,7 +50,7 @@ export function drawCard(state: GameSnapshot, deckId: CardDeckId): GameSnapshot 
 
 /**
  * Concludes an active card in flight: returns the card to the bottom of the deck,
- * clears activeCard, and calls concludeLanding.
+ * clears activeCard, and resolves the card effect (US-F6.2).
  */
 export function resolveActiveCard(state: GameSnapshot, rolledDoubles: boolean): GameSnapshot {
   if (!state.activeCard) {
@@ -55,6 +59,11 @@ export function resolveActiveCard(state: GameSnapshot, rolledDoubles: boolean): 
   if (!state.decks) {
     throw new Error('cannot resolve card: game has no initialized decks');
   }
+  const turn = state.turn;
+  if (!turn) {
+    throw new Error('cannot resolve card: no active turn');
+  }
+  const playerId = turn.player;
   const { deck, cardNumber } = state.activeCard;
   const nextDecks = returnCardToBottom(state.decks, deck, cardNumber);
   const stateAfterReturn: GameSnapshot = {
@@ -62,11 +71,62 @@ export function resolveActiveCard(state: GameSnapshot, rolledDoubles: boolean): 
     decks: nextDecks,
     activeCard: null,
   };
+
+  const effect = getCardEffect(deck, cardNumber);
+
+  if (effect.kind === 'go-to-jail') {
+    const jailed = applyDirectJail(stateAfterReturn, playerId, null);
+    return concludeLanding(jailed, false);
+  }
+
+  if (effect.kind === 'advance-to-space' || effect.kind === 'advance-to-nearest') {
+    const from = stateAfterReturn.positions[playerId];
+    if (from === undefined) {
+      throw new Error(`corrupt state: player ${playerId} holds no token position`);
+    }
+    const { dest, path } = resolveCardMovement(effect, from);
+    const movement: MovementEvent = {
+      id: `mvt-card-${stateAfterReturn.log.length}-p${playerId}`,
+      kind: 'card',
+      playerId,
+      path,
+      dice: null,
+    };
+    const stateAfterMove: GameSnapshot = {
+      ...stateAfterReturn,
+      positions: { ...stateAfterReturn.positions, [playerId]: dest },
+      lastMovement: movement,
+    };
+    const stateWithSalary = applyGoSalary(stateAfterMove, movement, playerId);
+    return resolveSpaceLanding(stateWithSalary, dest, rolledDoubles);
+  }
+
+  if (effect.kind === 'move-back') {
+    const from = stateAfterReturn.positions[playerId];
+    if (from === undefined) {
+      throw new Error(`corrupt state: player ${playerId} holds no token position`);
+    }
+    const { dest, path } = resolveCardMovement(effect, from);
+    const movement: MovementEvent = {
+      id: `mvt-card-${stateAfterReturn.log.length}-p${playerId}`,
+      kind: 'card',
+      playerId,
+      path,
+      dice: null,
+    };
+    const stateAfterMove: GameSnapshot = {
+      ...stateAfterReturn,
+      positions: { ...stateAfterReturn.positions, [playerId]: dest },
+      lastMovement: movement,
+    };
+    // Backwards movement collects no salary (FR-D4)
+    return resolveSpaceLanding(stateAfterMove, dest, rolledDoubles);
+  }
+
   return concludeLanding(stateAfterReturn, rolledDoubles);
 }
 
 /**
- * US-F6.1 (Option A — Auto-resolve baseline):
  * Routine cards auto-resolve and return to the bottom immediately within the turn roll landing step.
  */
 export function applyCardLanding(

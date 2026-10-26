@@ -4,7 +4,6 @@ import { defaultRoster } from '../start/roster';
 import { applyCardLanding, drawCard, resolveActiveCard } from './card-landing';
 import type { GameSnapshot } from '../game-snapshot';
 import type { SpaceId } from '../../board/space';
-import { deckOrder } from '../deck-order';
 
 const TOPIC = '0123456789abcdef';
 
@@ -25,9 +24,16 @@ function testState(): GameSnapshot {
 describe('US-F6.1 card landing reducer', () => {
   it('landing on Chance (space 7) draws top card in seeded sequence, logs draw, returns card to bottom, and concludes landing', () => {
     const initial = testState();
-    const expectedFirstCard = deckOrder(initial.deckSeeds!.chance)[0];
+    const initialWithCard6: GameSnapshot = {
+      ...initial,
+      decks: {
+        ...initial.decks!,
+        chance: [6, ...initial.decks!.chance.filter((c) => c !== 6)],
+      },
+    };
+    const expectedFirstCard = initialWithCard6.decks!.chance[0];
 
-    const result = applyCardLanding(initial, 7 as SpaceId, false);
+    const result = applyCardLanding(initialWithCard6, 7 as SpaceId, false);
 
     // Active card cleared after routine resolution
     expect(result.activeCard).toBeNull();
@@ -53,9 +59,16 @@ describe('US-F6.1 card landing reducer', () => {
 
   it('landing on Community Chest (space 2) draws top card from chest deck in seeded sequence', () => {
     const initial = testState();
-    const expectedFirstCard = deckOrder(initial.deckSeeds!.chest)[0];
+    const initialWithCard2: GameSnapshot = {
+      ...initial,
+      decks: {
+        ...initial.decks!,
+        chest: [2, ...initial.decks!.chest.filter((c) => c !== 2)],
+      },
+    };
+    const expectedFirstCard = initialWithCard2.decks!.chest[0];
 
-    const result = applyCardLanding(initial, 2 as SpaceId, false);
+    const result = applyCardLanding(initialWithCard2, 2 as SpaceId, false);
 
     expect(result.activeCard).toBeNull();
     const cardLog = result.log.find((l) => l.kind === 'card');
@@ -71,8 +84,15 @@ describe('US-F6.1 card landing reducer', () => {
 
   it('second landing draws card 2 in seeded order', () => {
     const initial = testState();
-    const chanceOrder = deckOrder(initial.deckSeeds!.chance);
-    const firstDraw = applyCardLanding(initial, 7 as SpaceId, false);
+    const initialWithCard6: GameSnapshot = {
+      ...initial,
+      decks: {
+        ...initial.decks!,
+        chance: [6, ...initial.decks!.chance.filter((c) => c !== 6)],
+      },
+    };
+    const chanceOrder = initialWithCard6.decks!.chance;
+    const firstDraw = applyCardLanding(initialWithCard6, 7 as SpaceId, false);
 
     // Reset turn to player 1
     const secondLanding = applyCardLanding(firstDraw, 7 as SpaceId, false);
@@ -88,7 +108,14 @@ describe('US-F6.1 card landing reducer', () => {
 
   it('doubles roll keeps turn for active player (doublesRollAgain: true)', () => {
     const initial = testState();
-    const result = applyCardLanding(initial, 7 as SpaceId, true);
+    const initialWithCard6: GameSnapshot = {
+      ...initial,
+      decks: {
+        ...initial.decks!,
+        chance: [6, ...initial.decks!.chance.filter((c) => c !== 6)],
+      },
+    };
+    const result = applyCardLanding(initialWithCard6, 7 as SpaceId, true);
 
     expect(result.turn?.player).toBe(0);
     expect(result.turn?.doublesRollAgain).toBe(true);

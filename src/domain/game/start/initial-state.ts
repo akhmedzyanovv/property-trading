@@ -5,6 +5,7 @@ import type { LogEntry } from '../log-entry';
 import type { GameSnapshot, RollOffState } from '../game-snapshot';
 import type { PlayerId } from '../player';
 import { deriveDeckSeeds, formatDeckSeedHex } from '../deck-seed';
+import { initializeDecks } from '../cards/deck-state';
 import type { StartRosterEntry } from './roster';
 
 /**
@@ -37,6 +38,8 @@ const SETUP_LOG: readonly LogEntry[] = [
  */
 export const LOBBY_STATE: GameSnapshot = {
   deckSeeds: null, // the shuffle seeds are fixed at start, never in the lobby
+  decks: null, // US-F6.1: decks are initialized at start
+  activeCard: null,
   players: [],
   ownership: {},
   turn: null,
@@ -73,6 +76,7 @@ export function createInitialGameState(
   }
   // US-F2.4: the deck seeds hold for the whole game and never change.
   const deckSeeds = deriveDeckSeeds(topic);
+  const decks = initializeDecks(deckSeeds);
   const players = roster.map((entry, id) => ({
     id, // id = seat = turn order (FR-C4)
     name: entry.name,
@@ -94,6 +98,8 @@ export function createInitialGameState(
     // US-F2.4 (ADR-0005): seeds fixed at start from the room topic — deck
     // order projects purely from them and is never stored.
     deckSeeds,
+    decks,
+    activeCard: null,
     players,
     ownership: {}, // FR-A2: every Title Deed still with the Bank
     turn: null, // the first turn begins after F2.3's opening roll-off

@@ -1,5 +1,6 @@
 import type { LogEntry } from '../../domain/game/log-entry';
 import type { PlayerId } from '../../domain/game/player';
+import { CARD_DECKS } from '../../domain/board/cards';
 import type { TranslateService } from './translate.service';
 import { formatGBP } from './format-gbp';
 
@@ -106,10 +107,15 @@ export function formatLogEntry(
         amount: formatGBP(payload.amount),
       });
 
-    case 'card':
+    case 'card': {
+      const card = CARD_DECKS[payload.deck].find(
+        (c) => c.id === `${payload.deck}-${payload.cardNumber}`,
+      );
+      const title = card ? card.title.en : '';
       return payload.deck === 'chance'
-        ? t('log.card_chance', { name: nameOf(payload.playerId) })
-        : t('log.card_chest', { name: nameOf(payload.playerId) });
+        ? t('log.card_chance', { name: nameOf(payload.playerId), title })
+        : t('log.card_chest', { name: nameOf(payload.playerId), title });
+    }
 
     case 'debt':
       return payload.event === 'settled'

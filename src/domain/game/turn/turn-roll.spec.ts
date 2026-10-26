@@ -6,6 +6,7 @@ import { applyTurnRoll } from './turn-roll';
 import type { GameCommand, RollCommand } from '../commands';
 import type { GameSnapshot } from '../game-snapshot';
 import type { SpaceId } from '../../board/space';
+import { deckOrder } from '../deck-order';
 
 /**
  * US-F3.1/F3.2 — turn-roll engine tests (plain Node, NFR-2). ACs:
@@ -460,7 +461,7 @@ describe('US-F3.3 turn roll — third consecutive doubles jails directly (FR-D3/
     // The jailing batch logs only kinds the round already has: the jailing
     // pays nothing, grants nothing — no salary/rent/buy events exist (US-F3.4
     // owns the salary boundary; no `kind:'jail'` move may ever collect one).
-    const knownKinds = new Set(['setup', 'roll-off', 'decision', 'roll', 'jail', 'buy']);
+    const knownKinds = new Set(['setup', 'roll-off', 'decision', 'roll', 'jail', 'buy', 'card']);
     expect(final.log.every((e) => knownKinds.has(e.kind))).toBe(true);
   });
 
@@ -909,6 +910,72 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
     expect(() => applyTurnRoll(stateWithOwnership, roll(0, 3, 4))).toThrowError(
       'player 0 cannot pay rent — debt flows lift with F5.5/F11 (D13)',
     );
+  });
+
+  describe('US-F6.1 card circulation and replay', () => {
+    it('16 consecutive Chance draws circulate all 16 cards and draw the 1st card on the 17th draw (AC-1, AC-2)', () => {
+      let state = replay([...rollOffFor(3)]);
+      const chanceOrder = deckOrder(state.deckSeeds!.chance);
+      const drawn: number[] = [];
+
+      for (let i = 0; i < 16; i++) {
+        state = { ...state, positions: { ...state.positions, [state.turn!.player]: 0 as SpaceId } };
+        state = applyTurnRoll(state, roll(state.turn!.player, 3, 4));
+        const cardLog = state.log.at(-1);
+        expect(cardLog?.kind).toBe('card');
+        const payload = cardLog?.payload as { cardNumber: number };
+        drawn.push(payload.cardNumber);
+      }
+
+      expect(drawn).toEqual([...chanceOrder]);
+      expect(state.decks?.chance).toEqual(chanceOrder);
+
+      // 17th draw returns the 1st card
+      state = { ...state, positions: { ...state.positions, [state.turn!.player]: 0 as SpaceId } };
+      state = applyTurnRoll(state, roll(state.turn!.player, 3, 4));
+      const cardLog17 = state.log.at(-1)?.payload as { cardNumber: number };
+      expect(cardLog17.cardNumber).toBe(chanceOrder[0]);
+    });
+
+    it('16 consecutive Community Chest draws circulate all 16 cards and draw the 1st card on the 17th draw (AC-1, AC-2)', () => {
+      let state = replay([...rollOffFor(3)]);
+      const chestOrder = deckOrder(state.deckSeeds!.chest);
+      const drawn: number[] = [];
+
+      for (let i = 0; i < 16; i++) {
+        state = { ...state, positions: { ...state.positions, [state.turn!.player]: 38 as SpaceId } };
+        state = applyTurnRoll(state, roll(state.turn!.player, 1, 3)); // 38 + 4 = 42 % 40 = 2 (Chest)
+        const cardLog = state.log.at(-1);
+        expect(cardLog?.kind).toBe('card');
+        const payload = cardLog?.payload as { cardNumber: number };
+        drawn.push(payload.cardNumber);
+      }
+
+      expect(drawn).toEqual([...chestOrder]);
+      expect(state.decks?.chest).toEqual(chestOrder);
+
+      // 17th draw
+      state = { ...state, positions: { ...state.positions, [state.turn!.player]: 38 as SpaceId } };
+      state = applyTurnRoll(state, roll(state.turn!.player, 1, 3));
+      const cardLog17 = state.log.at(-1)?.payload as { cardNumber: number };
+      expect(cardLog17.cardNumber).toBe(chestOrder[0]);
+    });
+
+    it('turn roll is rejected if activeCard is not null (turn-end barrier FR-D5)', () => {
+      const base = replay([...rollOffFor(3)]);
+      const stateWithActiveCard: GameSnapshot = {
+        ...base,
+        activeCard: {
+          deck: 'chance',
+          cardNumber: 1,
+          cardId: 'chance-1',
+          drawer: 0,
+        },
+      };
+      expect(() => applyTurnRoll(stateWithActiveCard, roll(0, 1, 2))).toThrow(
+        /a turn roll is blocked while an active card/,
+      );
+    });
   });
 });
 

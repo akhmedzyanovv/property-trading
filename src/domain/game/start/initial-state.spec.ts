@@ -9,6 +9,7 @@ import { BUILDING_STOCK, START_CASH } from '../../board/board-data';
 import { MIN_PLAYERS, MAX_PLAYERS, type Seat } from '../../room/seats';
 import { InvalidTopicError } from '../../room/topic';
 import { deriveDeckSeeds } from '../deck-seed';
+import { deckOrder } from '../deck-order';
 import type { StartRosterEntry } from './roster';
 import type { GameSnapshot } from '../game-snapshot';
 
@@ -151,6 +152,22 @@ describe('createInitialGameState deck seeds (US-F2.4 / ADR-0005, AC-1)', () => {
 
   it('the lobby placeholder holds no seeds — they are fixed only at start', () => {
     expect(LOBBY_STATE.deckSeeds).toBeNull();
+  });
+
+  it('initializes decks with 16 cards each in seeded order before the first turn (US-F6.1)', () => {
+    const state = derive(2);
+    expect(state.decks).not.toBeNull();
+    expect(state.decks?.chance).toHaveLength(16);
+    expect(state.decks?.chest).toHaveLength(16);
+    const seeds = state.deckSeeds!;
+    expect(state.decks?.chance).toEqual(deckOrder(seeds.chance));
+    expect(state.decks?.chest).toEqual(deckOrder(seeds.chest));
+    expect(state.activeCard).toBeNull();
+  });
+
+  it('the lobby placeholder holds null decks and activeCard (US-F6.1)', () => {
+    expect(LOBBY_STATE.decks).toBeNull();
+    expect(LOBBY_STATE.activeCard).toBeNull();
   });
 });
 

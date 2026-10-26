@@ -304,6 +304,7 @@ function withoutSeeds(state: GameSnapshot): GameSnapshot {
   return {
     ...state,
     deckSeeds: { chance: 0n, chest: 0n },
+    decks: null,
     log: state.log.map((entry) =>
       entry.id === 'setup-2'
         ? {
@@ -333,15 +334,22 @@ function roll(id: number, faceA: number, faceB: number): RollCommand {
  * started/viewer/current internals so the doubles submit below can run for
  * real against the port dice.
  */
-function rehydrate(session: GameSession, snapshot: GameSnapshot, viewerId: number): void {
+function rehydrate(
+  session: GameSession,
+  snapshot: GameSnapshot,
+  viewerId: number,
+  additionalCommands: readonly GameCommand[] = [],
+): void {
   const internals = session as unknown as {
     current: GameSnapshot;
     started: boolean;
     viewerId: number | null;
+    applied: GameCommand[];
   };
   internals.current = snapshot;
   internals.started = true;
   internals.viewerId = viewerId;
+  internals.applied.push(...additionalCommands);
 }
 
 describe('GameSession doubles (US-F3.2/FR-D2 — controls row 4 end-to-end)', () => {
@@ -466,6 +474,43 @@ describe('GameSession auction submission (US-F4.2 / FR-E2)', () => {
       kind: 'auction',
       passed: [0],
       slot: 1,
+    });
+  });
+
+  describe('card circulation and replay (US-F6.1 / AC-1, AC-2, AC-3, NFR-3)', () => {
+    let diceA: FixedDiceSource;
+    let sessionA: GameSession;
+
+    beforeEach(() => {
+      diceA = new FixedDiceSource();
+      sessionA = new GameSession(diceA);
+    });
+
+    it('replaying Chance draw commands on independent session produces identical deck state and next draw (AC-3, NFR-3)', () => {
+      diceA.scripted.push([3, 2]); // roll-off seat 0
+      sessionA.start(defaultRoster(2), 0, TOPIC);
+      sessionA.submit('roll'); // seat 0 rolls 5
+
+      // Seed seat 1 roll-off via applyCommand on sessionA
+      const seat1Roll = roll(1, 1, 1);
+      rehydrate(sessionA, applyCommand(sessionA.snapshot(), seat1Roll), 0, [seat1Roll]);
+
+      // Now seat 0 takes turn roll: [3, 4] = 7 → lands on Chance (space 7)
+      diceA.scripted.push([3, 4]);
+      sessionA.submit('roll');
+
+      const snapA = sessionA.snapshot();
+      const cardLog = snapA.log.find((l) => l.kind === 'card');
+      expect(cardLog).toBeDefined();
+
+      // Independent session B replaying commands
+      const sessionB = new GameSession(new FixedDiceSource());
+      sessionB.start(defaultRoster(2), 0, TOPIC);
+      const replayState = sessionA.commands().reduce(applyCommand, sessionB.snapshot());
+
+      expect(replayState.decks).toEqual(snapA.decks);
+      expect(replayState.decks?.chance).toEqual(snapA.decks?.chance);
+      expect(replayState.activeCard).toBeNull();
     });
   });
 });

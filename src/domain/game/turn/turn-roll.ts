@@ -10,6 +10,7 @@ import { applyGoSalary } from '../go-salary';
 import { applySiteRentLanding } from '../rent/site-rent';
 import { applyStationRentLanding } from '../rent/station-rent';
 import { applyUtilityRentLanding } from '../rent/utility-rent';
+import { applyCardLanding } from './card-landing';
 import { concludeLanding } from './conclude-landing';
 
 /**
@@ -73,6 +74,11 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
   if (state.flow !== null) {
     throw new Error(
       `a turn roll is blocked while a resolution flow (${state.flow.kind}) is active (FR-D5)`,
+    );
+  }
+  if (state.activeCard !== null) {
+    throw new Error(
+      `a turn roll is blocked while an active card (${state.activeCard.cardId}) is resolving (FR-D5)`,
     );
   }
   if (state.players.length === 0) {
@@ -211,6 +217,10 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
 
   if (BOARD_SPACES[dest].kind === 'utility' && stateWithSalary.ownership[dest] !== undefined) {
     return applyUtilityRentLanding(stateWithSalary, dest, dieA === dieB, total);
+  }
+
+  if (BOARD_SPACES[dest].kind === 'chance' || BOARD_SPACES[dest].kind === 'chest') {
+    return applyCardLanding(stateWithSalary, dest, dieA === dieB);
   }
 
   return concludeLanding(stateWithSalary, dieA === dieB);

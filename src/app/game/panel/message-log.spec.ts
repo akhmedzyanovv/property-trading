@@ -90,6 +90,7 @@ describe('MessageLog', () => {
           kind: 'card',
           playerId: 5,
           deck: 'chance',
+          cardNumber: 1,
         },
       }],
     };
@@ -97,7 +98,7 @@ describe('MessageLog', () => {
     source.publish(appended);
     const items = entries();
     expect(items.length).toBe(base.log.length + 1);
-    expect(items.at(-1)?.textContent).toContain('Femi draws a Chance card.');
+    expect(items.at(-1)?.textContent).toContain('Femi draws a Chance card: "Head to GO".');
     expect(items.at(-1)?.getAttribute('data-log-kind')).toBe('card');
   });
 

@@ -50,6 +50,8 @@ function snapshot(over: Partial<GameSnapshot> = {}): GameSnapshot {
     // US-F2.4: started states carry the recorded seeds (fixed at start);
     // these view derivations never read them.
     deckSeeds: { chance: 0x5e82bb285714ece0n, chest: 0x110abc9f50f8ff0cn },
+    decks: null,
+    activeCard: null,
     rollOff: null, // the situation seeds stand inside a decided first turn
     ...over,
   };

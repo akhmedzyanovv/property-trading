@@ -1,5 +1,6 @@
 import type { PlayerId } from './player';
 import type { SpaceId } from '../board/space';
+import type { CardNumber } from '../board/cards';
 
 /**
  * US-F13.4: the engine-authored family of a log entry (UI-13). One kind per
@@ -69,6 +70,7 @@ export interface CardLogPayload {
   readonly kind: 'card';
   readonly playerId: PlayerId;
   readonly deck: 'chance' | 'chest';
+  readonly cardNumber: CardNumber;
 }
 
 export interface BuyLogPayload {

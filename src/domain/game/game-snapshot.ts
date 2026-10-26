@@ -1,6 +1,9 @@
 import type { SpaceId } from '../board/space';
 import type { PlayerId, PlayerState } from './player';
 import type { LogEntry } from './log-entry';
+import type { DecksState, ActiveCard } from './cards/deck-state';
+
+export type { DecksState, ActiveCard } from './cards/deck-state';
 
 /** The six situation flows that open as modal overlays (UI-1/FR-E1/UI-3/UI-5/UI-7/UI-8). */
 export type SituationKind = 'auction' | 'buy-offer' | 'trade' | 'settlement' | 'jail' | 'insolvency';
@@ -114,6 +117,10 @@ export interface DeckSeeds {
 export interface GameSnapshot {
   /** US-F2.4 — 64-bit deck shuffle seeds, one per deck (ADR-0005). */
   readonly deckSeeds: DeckSeeds | null;
+  /** US-F6.1 — Chance and Community Chest circulating deck states. */
+  readonly decks: DecksState | null;
+  /** US-F6.1 — Active card being resolved, null when no card is in-flight. */
+  readonly activeCard: ActiveCard | null;
   readonly players: readonly PlayerState[];
   /** Space id → owning player id for currently owned properties. */
   readonly ownership: Readonly<Partial<Record<SpaceId, PlayerId>>>;

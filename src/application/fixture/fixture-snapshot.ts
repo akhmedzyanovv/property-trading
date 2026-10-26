@@ -178,7 +178,7 @@ const BASE_LOG: readonly LogEntry[] = [
   { id: 'f-log-5', kind: 'buy', players: [1], payload: { kind: 'buy', playerId: 1, spaceName: 'Orange Site 1', amount: 180 } },
   { id: 'f-log-6', kind: 'rent', players: [2, 0], payload: { kind: 'rent', payerId: 2, recipientId: 0, amount: 20 } },
   { id: 'f-log-7', kind: 'tax', players: [3], payload: { kind: 'tax', playerId: 3, amount: 100 } },
-  { id: 'f-log-8', kind: 'card', players: [5], payload: { kind: 'card', playerId: 5, deck: 'chance' } },
+  { id: 'f-log-8', kind: 'card', players: [5], payload: { kind: 'card', playerId: 5, deck: 'chance', cardNumber: 1 } },
   { id: 'f-log-9', kind: 'debt', players: [1], payload: { kind: 'debt', event: 'settled', debtorId: 1, amount: 220 } },
   { id: 'f-log-10', kind: 'auction', players: [3], payload: { kind: 'auction', event: 'won', winnerId: 3, spaceName: 'Red Site 1', amount: 210 } },
   { id: 'f-log-11', kind: 'trade', players: [3, 4], payload: { kind: 'trade', event: 'accepted', playerA: 3, playerB: 4 } },
@@ -290,7 +290,7 @@ function scenarioState(key: FixtureScenarioKey): {
         turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 },
         flow: null,
         outcome: null,
-        log: [...BASE_LOG, { id: 'f-log-14', kind: 'card', players: [0], payload: { kind: 'card', playerId: 0, deck: 'chest' } }],
+        log: [...BASE_LOG, { id: 'f-log-14', kind: 'card', players: [0], payload: { kind: 'card', playerId: 0, deck: 'chest', cardNumber: 2 } }],
       };
     case 'jailed-turn':
       return {
@@ -389,6 +389,8 @@ export function createFixtureSnapshot(scenario: FixtureScenarioKey = 'ambient', 
   return {
     // US-F2.4 stand-in seeds (REPLACED-BY the engine read model).
     deckSeeds: { ...FIXTURE_DECK_SEEDS },
+    decks: null,
+    activeCard: null,
     players,
     ownership,
     turn: state.turn,

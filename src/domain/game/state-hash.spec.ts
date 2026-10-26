@@ -6,6 +6,8 @@ import type { GameCommand } from './commands';
 function createLobbySnapshot(): GameSnapshot {
   return {
     deckSeeds: null,
+    decks: null,
+    activeCard: null,
     players: [],
     ownership: {},
     turn: null,

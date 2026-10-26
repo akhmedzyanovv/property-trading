@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { formatLogEntry, type PlayerReference } from './format-log';
+import { TranslateService } from './translate.service';
+import type { LogEntry } from '../../domain/game/log-entry';
+
+describe('formatLogEntry (US-F15.1, US-F6.1)', () => {
+  const translate = new TranslateService();
+  const t = (id: Parameters<typeof translate.t>[0], params?: Parameters<typeof translate.t>[1]) =>
+    translate.t(id, params);
+  const players: readonly PlayerReference[] = [
+    { id: 0, name: 'Alice' },
+    { id: 1, name: 'Bob' },
+  ];
+
+  it('formats Chance card draw with card title (US-F6.1)', () => {
+    const entry: LogEntry = {
+      id: 'card-1-p0',
+      kind: 'card',
+      players: [0],
+      payload: {
+        kind: 'card',
+        playerId: 0,
+        deck: 'chance',
+        cardNumber: 1, // 'Head to GO'
+      },
+    };
+    expect(formatLogEntry(entry, players, t)).toBe('Alice draws a Chance card: "Head to GO".');
+  });
+
+  it('formats Community Chest card draw with card title (US-F6.1)', () => {
+    const entry: LogEntry = {
+      id: 'card-2-p1',
+      kind: 'card',
+      players: [1],
+      payload: {
+        kind: 'card',
+        playerId: 1,
+        deck: 'chest',
+        cardNumber: 2, // 'Bank refund'
+      },
+    };
+    expect(formatLogEntry(entry, players, t)).toBe(
+      'Bob draws a Community Chest card: "Bank refund".',
+    );
+  });
+
+  it('formats standard game setup and roll logs', () => {
+    const setupEntry: LogEntry = {
+      id: 'setup-1',
+      kind: 'setup',
+      payload: { kind: 'setup', event: 'started' },
+    };
+    expect(formatLogEntry(setupEntry, players, t)).toContain('Game started');
+
+    const rollEntry: LogEntry = {
+      id: 'roll-1-p0',
+      kind: 'roll',
+      players: [0],
+      payload: {
+        kind: 'roll',
+        event: 'turn-roll',
+        context: 'turn',
+        playerId: 0,
+        dice: [2, 3],
+        total: 5,
+      },
+    };
+    expect(formatLogEntry(rollEntry, players, t)).toBe('Alice rolled 2 + 3 = 5.');
+  });
+});

@@ -124,6 +124,9 @@ function suspensionReason(state: GameSnapshot): ReasonView | null {
 
 /** Blocks the next roll while landing/auction/debt resolution is outstanding (FR-D5, D13). */
 function rollBlockReason(state: GameSnapshot): ReasonView | null {
+  if (state.activeCard !== null) {
+    return { code: 'landing-not-resolved' };
+  }
   switch (state.flow?.kind) {
     case 'buy-decision':
       return { code: 'landing-not-resolved' };
@@ -173,6 +176,7 @@ function outcomeControls(state: GameSnapshot, outcome: Outcome, me: PlayerId): C
 /** Rows 1, 4, 6, 7: styles of the active player's own turn. */
 function awaitingRollControls(state: GameSnapshot, me: PlayerId, turn: TurnInfo): ControlsView {
   if (me === turn.player) {
+    const blocked = rollBlockReason(state);
     // Jailed turn start (UI-7, FR-I3): exactly Pay £50 / Use GOOJF / Roll.
     const mePlayer = state.players.find((p) => p.id === me);
     const jailed = mePlayer?.inJail ?? false;
@@ -183,11 +187,11 @@ function awaitingRollControls(state: GameSnapshot, me: PlayerId, turn: TurnInfo)
       ];
       // Hidden while no GOOJF card is owned (FR-I3); never shown disabled.
       if (cards > 0) controls.push(control('use-goojf'));
-      controls.push(control('roll'));
+      controls.push(control('roll', blocked ?? undefined));
       return { controls: [...controls, ...anyTimeControls(state, null)], status: null };
     }
     return {
-      controls: [control('roll'), ...anyTimeControls(state, null)],
+      controls: [control('roll', blocked ?? undefined), ...anyTimeControls(state, null)],
       status: null,
     };
   }

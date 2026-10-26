@@ -39,6 +39,8 @@ function snapshot(over: Partial<GameSnapshot> = {}): GameSnapshot {
     buildingStock: { houses: 32, hotels: 12 },
     lastMovement: null,
     deckSeeds: { chance: 0x5e82bb285714ece0n, chest: 0x110abc9f50f8ff0cn },
+    decks: null,
+    activeCard: null,
     rollOff: null,
     ...over,
   };
@@ -304,6 +306,20 @@ describe('US-F13.3 controls mapping', () => {
       disabled: true,
       reason: { code: 'roll-off-tied-only' },
     });
+  });
+
+  it('blocks Roll with reason "landing-not-resolved" while an active card is in flight (FR-D5, US-F6.1)', () => {
+    const state = snapshot({
+      activeCard: {
+        deck: 'chance',
+        cardNumber: 1,
+        cardId: 'chance-1',
+        drawer: 0,
+      },
+    });
+    const roll = controlOf(state, 'roll');
+    expect(roll?.disabled).toBe(true);
+    expect(roll?.reason?.code).toBe('landing-not-resolved');
   });
 
   it('every disabled control carries a visible reason code; every enabled one claims none (UI-14)', () => {

@@ -2,7 +2,7 @@
 
 **Feature:** [[f13-game-screen]] · **Traces:** UI-9, UI-12, NFR-6, FR-B2, NFR-7, [[decisions]] D4, D16, [[adr-0001-network-architecture]]
 **Depends on:** — (F13 container story; see the story-dependency table in [[features]])
-**Status:** Done (reviewed 2026-10-20) · **Manual check:** pending
+**Status:** Done (reviewed 2026-10-20) · **Manual check:** passed 2026-10-26
 
 **As a** player on desktop or mobile
 **I want** one fixed screen with the board centre, a side panel (roster +
@@ -128,6 +128,20 @@ DevTools viewport at 360 × 640 px and the same in landscape
 orientations, with balances and controls always at hand.
 **Proves:** AC-5; NFR-6, UI-9, D16(8).
 **Status:** pending
+
+### TC-F13.1.5 — Deed card modal close restores document interactivity
+**Kind:** manual · **Needs:** single tab or two tabs; started game (≥2 seated players)
+**Preconditions:** Game started, board and controls active.
+**Steps:**
+1. Tap any property space on the board → Title Deed modal card opens (AC-3, UI-12).
+2. Click the close button ('×') in the upper right corner of the deed card → the deed modal closes completely (AC-3).
+3. Hover over and click another property space on the board → hover cursor changes to pointer and clicking successfully opens the Title Deed card for the second property (AC-1, AC-3, UI-9, UI-12).
+4. Click outside the deed card on the backdrop area → the deed modal closes completely (AC-3).
+5. Hover over controls and other board spaces → cursor changes to pointer, board spaces and active controls remain fully clickable and interactive (AC-1, UI-9, UI-14).
+6. Open deed card again, press Escape key → modal closes, page remains interactive.
+**Expected:** Closing a Title Deed card via close button, backdrop click, or ESC key dismisses the native dialog, removes top-layer inertness, and restores full pointer and click interactivity to the game layout.
+**Proves:** AC-1, AC-3; UI-9, UI-12.
+**Status:** passed 2026-10-26
 
 **Resolutions / notes:**
 - *Clarification (2026-10-20, all five via user Q&A — defaults confirmed):*

@@ -44,7 +44,7 @@ One file per story under `wiki/features/stories/`.
 
 | Story | Behaviour | Status | Manual check |
 |---|---|---|---|
-| [[us-f13.1-layout-roster-deeds\|US-F13.1]] | Three fixed regions (board / roster+log / controls bar); roster with name, token, cash, Jail/GOOJF/bankrupt; deed views by tap and from the deed list; six modal overlays; 360 px mobile collapse | Done | pending |
+| [[us-f13.1-layout-roster-deeds\|US-F13.1]] | Three fixed regions (board / roster+log / controls bar); roster with name, token, cash, Jail/GOOJF/bankrupt; deed views by tap and from the deed list; six modal overlays; 360 px mobile collapse | Done | passed 2026-10-26 |
 | [[us-f13.2-board-token-animation\|US-F13.2]] | Flat vector 40-space board reflecting ownership, mortgage, buildings, jail/visiting; step-by-step token movement for dice and cards, direct slide for jailing; bankrupt token removed; animation never delays commands | Done | pending |
 | [[us-f13.3-state-controls-mapping\|US-F13.3]] | Binding 13-state → controls table: disabled-with-reason vs hidden, any-time whitelisting, no End-turn button, D9/D13 roll gating | Done | pending |
 | [[us-f13.4-notifications-messages\|US-F13.4]] | Persistent log of every event on all peers (survives resume), participant-only toasts for action, blocking entries marked | Done | pending |

@@ -51,8 +51,13 @@ export class DeedCard {
   }
 
   protected close(): void {
+    const el = this.dialog().nativeElement;
+    if (typeof el.close === 'function') {
+      el.close();
+    } else {
+      el.open = false;
+    }
     this.store.closeDeed();
-    this.dialog().nativeElement.open = false;
     this.restoreFocus();
   }
 
@@ -63,7 +68,6 @@ export class DeedCard {
   /** Native dialog close (ESC in real browsers fires cancel; keep in sync). */
   protected onNativeClose(): void {
     this.store.closeDeed();
-    this.dialog().nativeElement.open = false;
     this.restoreFocus();
   }
 

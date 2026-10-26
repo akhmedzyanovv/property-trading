@@ -82,6 +82,50 @@ describe('DeedCard', () => {
     expect(harness.store.selectedDeedSpaceId()).toBeNull();
   });
 
+  it('calls native dialog.close() and cleans up selection when closing via close button, backdrop, or ESC', async () => {
+    const harness = await setupDeedCard();
+    const dlg = deedDialog(harness);
+    const closeSpy = vi.fn(function (this: HTMLDialogElement) {
+      this.open = false;
+      this.dispatchEvent(new Event('close'));
+    });
+    dlg.close = closeSpy;
+
+    // 1. Close via button
+    harness.store.openDeed(1);
+    harness.fixture.detectChanges();
+    expect(dlg.open).toBe(true);
+
+    const closeBtn = dlg.querySelector('[aria-label="Close deed card"]') as HTMLButtonElement;
+    expect(closeBtn).toBeTruthy();
+    closeBtn.click();
+    harness.fixture.detectChanges();
+
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+    expect(dlg.open).toBe(false);
+    expect(harness.store.selectedDeedSpaceId()).toBeNull();
+
+    // 2. Close via backdrop click
+    harness.store.openDeed(1);
+    harness.fixture.detectChanges();
+    expect(dlg.open).toBe(true);
+    dlg.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    harness.fixture.detectChanges();
+
+    expect(closeSpy).toHaveBeenCalledTimes(2);
+    expect(dlg.open).toBe(false);
+    expect(harness.store.selectedDeedSpaceId()).toBeNull();
+
+    // 3. Close via native close event (e.g. ESC key)
+    harness.store.openDeed(1);
+    harness.fixture.detectChanges();
+    expect(dlg.open).toBe(true);
+    dlg.dispatchEvent(new Event('close'));
+    harness.fixture.detectChanges();
+
+    expect(harness.store.selectedDeedSpaceId()).toBeNull();
+  });
+
   it('ignores tap on spaces without a Title Deed', async () => {
     const harness = await setupDeedCard();
     harness.store.openDeed(20); // free parking has no deed

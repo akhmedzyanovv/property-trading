@@ -6,6 +6,12 @@
 
   <app-invite-card />
 
+  @if (!room.hasOtherPeers()) {
+    <p class="lobby__notice" data-test="abandoned-notice" role="status">
+      {{ t('lobby.abandoned_notice') }}
+    </p>
+  }
+
   @if (isAdmitted()) {
     <ul class="lobby__seats" [attr.aria-label]="t('lobby.seats_aria_label')">
       @for (seat of seats(); track seat.seat) {

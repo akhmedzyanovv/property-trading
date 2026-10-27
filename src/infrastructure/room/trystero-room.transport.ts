@@ -42,13 +42,24 @@ export class TrysteroRoomTransport implements RoomTransport {
 
   private epoch = 0;
   private relay: RelayRoom | null = null;
+  private currentTopic: Topic | null = null;
 
   join(topic: Topic): void {
+    this.currentTopic = topic;
     const epoch = (this.epoch += 1);
     void this.openRelay(topic, epoch);
   }
 
+  retry(): void {
+    if (this.currentTopic === null) return;
+    const epoch = (this.epoch += 1);
+    const topic = this.currentTopic;
+    this.teardown(epoch - 1);
+    void this.openRelay(topic, epoch);
+  }
+
   leave(): void {
+    this.currentTopic = null;
     const epoch = (this.epoch += 1);
     this.emitStatus('idle');
     for (const reg of this.channels.values()) {

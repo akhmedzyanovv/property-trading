@@ -2,7 +2,7 @@
 
 **Feature:** [[f01-create-share-room]] · **Traces:** NFR-1, [[adr-0001-network-architecture]]
 **Depends on:** [[us-f01.1-create-room-share-link]] · [[us-f01.2-join-room]] — retry on initial join and mid-game reconnect
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed 2026-10-27
 
 **As a** player attempting to join or reconnect
 **I want** a clear "connection failed" screen with a retry action
@@ -17,11 +17,11 @@ recreate the room ([[glossary]] Topic / room). The path must work both on the
 initial join and on a mid-game reconnect (NFR-4).
 
 **Acceptance criteria:**
-- [ ] When the handshake (relay/SDP) fails, the player sees an explicit
+- [x] When the handshake (relay/SDP) fails, the player sees an explicit
   connection-failed state, not a silent hang.
-- [ ] The retry action re-attempts the handshake against the same room topic
+- [x] The retry action re-attempts the handshake against the same room topic
   without recreating the room (identity preserved).
-- [ ] The retry path works both on initial join and mid-game reconnect.
+- [x] The retry path works both on initial join and mid-game reconnect.
 
 **Testing use cases:**
 
@@ -43,7 +43,7 @@ the relay/signaling endpoint blocked.
 **Expected:** a NAT failure reads as a connection problem with an obvious
 recovery, and the recovery keeps the same room identity.
 **Proves:** AC-1, AC-2; NFR-1, [[adr-0001-network-architecture]].
-**Status:** pending
+**Status:** passed 2026-10-27
 
 ### TC-F1.4.2 — Mid-game drop offers the same retry path (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room with a running game; a way
@@ -60,4 +60,4 @@ to cut one tab's connectivity (DevTools offline / network reset)
 **Expected:** a transient drop mid-game yields the same clear failure and
 retry experience as an initial join, and recovery lands in the unchanged game.
 **Proves:** AC-1, AC-2, AC-3; NFR-1, NFR-4.
-**Status:** pending
+**Status:** passed 2026-10-27

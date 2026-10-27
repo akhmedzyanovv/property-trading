@@ -56,6 +56,9 @@ class FakeTransport implements RoomTransport {
   join(): void {
     void 0;
   }
+  retry(): void {
+    void 0;
+  }
   leave(): void {
     void 0;
   }

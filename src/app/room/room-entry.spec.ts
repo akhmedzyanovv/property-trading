@@ -15,6 +15,7 @@ const EXPECTED_TOPIC = createTopicFromBytes(FAKE_BYTES);
 const NOOP_TRANSPORT: RoomTransport = {
   selfPeerId: 'noop-self',
   join: () => undefined,
+  retry: () => undefined,
   leave: () => undefined,
   createChannel: () => ({
     send: () => undefined,

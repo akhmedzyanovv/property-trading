@@ -47,6 +47,15 @@ export class StubRoomSession {
     this.leaves += 1;
   }
 
+  retries = 0;
+  retry(): void {
+    this.retries += 1;
+  }
+
+  onGameResume(): Unsubscribe {
+    return () => undefined;
+  }
+
   seats(): readonly Seat[] {
     return this.ledger;
   }

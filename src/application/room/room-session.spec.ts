@@ -62,6 +62,11 @@ class FakeTransport implements RoomTransport {
     this.joins.push(topic);
   }
 
+  retries = 0;
+  retry(): void {
+    this.retries += 1;
+  }
+
   leave(): void {
     this.leaves += 1;
   }
@@ -478,5 +483,155 @@ describe('RoomSession Mid-Game Seat Invariance (US-F12.2)', () => {
       { seat: 0, peerId: 'p0' },
       { seat: 2, peerId: 'p2' },
     ]);
+  });
+});
+
+describe('RoomSession Reconnect & Retry (US-F1.3, US-F1.4)', () => {
+  class InMemorySessionStorage {
+    private readonly records = new Map<string, unknown>();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    save(record: any): void {
+      this.records.set(record.topic, record);
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    load(topic: string): any {
+      return this.records.get(topic) ?? null;
+    }
+    clear(topic?: string): void {
+      if (topic) this.records.delete(topic);
+      else this.records.clear();
+    }
+  }
+
+  class MockTimerSource {
+    timeouts: { callback: () => void; ms: number }[] = [];
+    setInterval() {
+      return () => undefined;
+    }
+    setTimeout(callback: () => void, ms: number) {
+      const entry = { callback, ms };
+      this.timeouts.push(entry);
+      return () => {
+        const idx = this.timeouts.indexOf(entry);
+        if (idx >= 0) this.timeouts.splice(idx, 1);
+      };
+    }
+    fireAllTimeouts(): void {
+      const copy = [...this.timeouts];
+      this.timeouts = [];
+      for (const t of copy) t.callback();
+    }
+  }
+
+  it('delegates retry() to transport', () => {
+    const transport = new FakeTransport('p1');
+    const session = new RoomSession(transport, new FixedRandom());
+    session.open(VALID_TOPIC);
+    expect(transport.retries).toBe(0);
+    session.retry();
+    expect(transport.retries).toBe(1);
+  });
+
+  it('saves session and broadcasts token on startGame', () => {
+    const transport = new FakeTransport('p1');
+    const storage = new InMemorySessionStorage();
+    const session = new RoomSession(transport, new FixedRandom(), storage);
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+    transport.emitJoin('p0');
+
+    session.startGame();
+
+    const saved = storage.load(VALID_TOPIC);
+    expect(saved).not.toBeNull();
+    expect(saved.seat).toBe(1); // p1 is seat 1 after p0
+    expect(saved.totalPlayers).toBe(2);
+
+    const admissionChannel = transport.channels.get('room-admission') as FakeMeshChannel<AdmissionMessage>;
+    expect(admissionChannel.sent).toContainEqual(
+      expect.objectContaining({
+        message: expect.objectContaining({
+          type: 'register-reconnect-token',
+          seat: 1,
+        }),
+      }),
+    );
+  });
+
+  it('approves a reconnecting peer with matching token back into its seat', () => {
+    const transport = new FakeTransport('p0');
+    const storage = new InMemorySessionStorage();
+    const session = new RoomSession(transport, new FixedRandom(), storage);
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+    transport.emitJoin('p1');
+    session.startGame();
+
+    const admissionChannel = transport.channels.get('room-admission') as FakeMeshChannel<AdmissionMessage>;
+    // p1 registered token
+    admissionChannel.deliver(
+      { type: 'register-reconnect-token', seat: 1, token: '0123456789abcdef' },
+      'p1',
+    );
+
+    // p1 leaves
+    transport.emitLeave('p1');
+    expect(session.seats()).toEqual([{ seat: 0, peerId: 'p0' }]);
+
+    // p1 reconnects as new peer id 'p1-reconnected' and sends reconnect-request
+    transport.emitJoin('p1-reconnected');
+    admissionChannel.deliver(
+      { type: 'reconnect-request', token: '0123456789abcdef' },
+      'p1-reconnected',
+    );
+
+    // p0 should approve and assign seat 1 to p1-reconnected
+    expect(admissionChannel.sent).toContainEqual({
+      message: { type: 'reconnect-approved', seat: 1, totalPlayers: 2 },
+      target: 'p1-reconnected',
+    });
+    expect(session.seats()).toEqual([
+      { seat: 0, peerId: 'p0' },
+      { seat: 1, peerId: 'p1-reconnected' },
+    ]);
+  });
+
+  it('transitions to ended when reconnecting session finds 0 peers after discovery timeout', () => {
+    const transport = new FakeTransport('p1-reconnecting');
+    const storage = new InMemorySessionStorage();
+    const timers = new MockTimerSource();
+    storage.save({
+      topic: VALID_TOPIC,
+      seat: 1,
+      totalPlayers: 2,
+      token: '0123456789abcdef',
+      peerId: 'p1-old',
+    });
+
+    const session = new RoomSession(transport, new FixedRandom(), storage, timers);
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+
+    expect(session.admission()).toBe('admitted');
+    // Fire discovery timeout
+    timers.fireAllTimeouts();
+
+    expect(session.admission()).toBe('ended');
+    expect(storage.load(VALID_TOPIC)).toBeNull();
+  });
+
+  it('does NOT transition clean tab to ended when 0 peers are online', () => {
+    const transport = new FakeTransport('p1-clean');
+    const storage = new InMemorySessionStorage();
+    const timers = new MockTimerSource();
+
+    const session = new RoomSession(transport, new FixedRandom(), storage, timers);
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+
+    expect(session.admission()).toBe('admitted');
+    timers.fireAllTimeouts();
+
+    expect(session.admission()).toBe('admitted');
   });
 });

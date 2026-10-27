@@ -12,6 +12,8 @@ import { BoardSurface } from './board/board-surface';
 import { DeedCard } from './deeds/deed-card';
 import { BuildSellPanel } from './panel/build-sell-panel';
 import { WaitingLobby } from './lobby/waiting-lobby';
+import { ConnectionFailed } from './connection/connection-failed';
+import { GameEnded } from './connection/game-ended';
 import { GameScreenStore } from '../core/game/game-screen-store';
 import { TokenAnimationService } from '../core/game/token-animation.service';
 import { GameEventsService } from '../core/game/game-events.service';
@@ -34,10 +36,24 @@ import { RoomSessionStore } from '../core/room/room-session-store';
  * US-F2.2: pre-start the screen shows the waiting lobby (D24/D25) instead of
  * the started board; the branch is engine-derived from GameScreenStore.started
  * (isGameStarted, no client-side hidden state, NFR-2).
+ *
+ * US-F1.3 / US-F1.4: displays ConnectionFailed on error or GameEnded when all
+ * players have left.
  */
 @Component({
   selector: 'app-game-screen',
-  imports: [OverlayHost, SidePanel, ControlsBar, BoardSurface, DeedCard, BuildSellPanel, Toasts, WaitingLobby],
+  imports: [
+    OverlayHost,
+    SidePanel,
+    ControlsBar,
+    BoardSurface,
+    DeedCard,
+    BuildSellPanel,
+    Toasts,
+    WaitingLobby,
+    ConnectionFailed,
+    GameEnded,
+  ],
   templateUrl: './game-screen.html',
   styleUrl: './game-screen.css',
 })

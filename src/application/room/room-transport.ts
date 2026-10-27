@@ -41,6 +41,9 @@ export interface RoomTransport {
    */
   join(topic: Topic): void;
 
+  /** Re-attempts connection to the current topic after an error (US-F1.4). */
+  retry(): void;
+
   /** Leaves the current mesh and clears listeners' peer state. */
   leave(): void;
 

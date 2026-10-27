@@ -63,7 +63,6 @@ describe('US-F3.5 Turn-end barrier (FR-D5, FR-F6, NFR-5, D9, D13)', () => {
           kind: 'debt-resolution',
           debtor: 0,
           creditor: 1,
-          amount: 200,
         },
       };
       const cmd: RollCommand = { kind: 'roll', playerId: 0, dice: [1, 2] };

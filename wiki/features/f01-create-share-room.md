@@ -26,5 +26,5 @@ One file per story under `wiki/features/stories/`.
 |---|---|---|---|
 | [[us-f01.1-create-room-share-link\|US-F1.1]] | Create a room in one action; `…/game/{topic}` invite link via Share API or copy | Done | pending |
 | [[us-f01.2-join-room\|US-F1.2]] | Open the link on any device and join as the next seat; 2–6 capacity; join-order roster; mobile usable | Done | pending |
-| [[us-f01.3-reconnect-resume\|US-F1.3]] | Reload/drop resume via snapshot + log tail; state-hash agreement; all-tabs-closed limitation surfaced | Ready | n/a |
-| [[us-f01.4-connection-retry\|US-F1.4]] | Explicit connection-failed screen with retry against the same room topic, on join and mid-game | Ready | n/a |
+| [[us-f01.3-reconnect-resume\|US-F1.3]] | Reload/drop resume via snapshot + log tail; state-hash agreement; all-tabs-closed limitation surfaced | Done | passed |
+| [[us-f01.4-connection-retry\|US-F1.4]] | Explicit connection-failed screen with retry against the same room topic, on join and mid-game | Done | passed |

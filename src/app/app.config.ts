@@ -26,8 +26,10 @@ import { BrowserRandomSource } from '../infrastructure/room/browser-random.sourc
 import { BrowserTimerSource } from '../infrastructure/common/browser-timer.source';
 import { CryptoDiceSource } from '../infrastructure/game/crypto-dice.source';
 import { BrowserInviteSharer } from '../infrastructure/room/browser-invite-sharer';
+import { BrowserPlayerSessionStorage } from '../infrastructure/room/browser-player-session.storage';
 import { INVITE_HANDOFF, ROOM_SESSION, ROOM_TRANSPORT, MESH_SYNC } from './core/room/room.token';
 import { TIMER_SOURCE } from './core/common/timer.token';
+import { PLAYER_SESSION_STORAGE } from './core/room/player-session-storage.token';
 
 import type { SituationKind } from '../domain/game/game-snapshot';
 
@@ -95,6 +97,23 @@ export const appConfig: ApplicationConfig = {
           }
         });
 
+        // Mid-game reconnect resumption (US-F1.3)
+        roomSession.onGameResume((info) => {
+          try {
+            if (session.snapshot().players.length > 0) return;
+            const topic = room.topic();
+            if (topic !== null) {
+              session.start(
+                defaultRoster(info.totalPlayers),
+                info.seat,
+                topic,
+              );
+            }
+          } catch {
+            // Already started or invalid
+          }
+        });
+
         return {
           start: doStart,
         } satisfies GameStart;
@@ -129,11 +148,20 @@ export const appConfig: ApplicationConfig = {
       provide: TIMER_SOURCE,
       useClass: BrowserTimerSource,
     },
-    // US-F1.1: room presence + invite handoff.
+    {
+      provide: PLAYER_SESSION_STORAGE,
+      useClass: BrowserPlayerSessionStorage,
+    },
+    // US-F1.1: room presence + invite handoff + session persistence.
     {
       provide: ROOM_SESSION,
       useFactory: () =>
-        new RoomSession(inject(ROOM_TRANSPORT), new BrowserRandomSource()),
+        new RoomSession(
+          inject(ROOM_TRANSPORT),
+          new BrowserRandomSource(),
+          inject(PLAYER_SESSION_STORAGE),
+          inject(TIMER_SOURCE),
+        ),
     },
     // US-F12.1: mesh sync sequenced command execution and heartbeat consistency
     {

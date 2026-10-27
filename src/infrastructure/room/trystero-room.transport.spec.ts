@@ -226,4 +226,22 @@ describe('TrysteroRoomTransport selfPeerId & createChannel', () => {
     action?.handler?.({ val: 2 }, { peerId: 'p1' });
     expect(received).toEqual([1]);
   });
+
+  it('retries join for the same topic on retry()', async () => {
+    const statuses: string[] = [];
+    const transport = new TrysteroRoomTransport();
+    transport.onStatus((status) => statuses.push(status));
+    transport.join(TOPIC);
+    await settleJoin();
+    expect(statuses).toEqual(['connecting', 'open']);
+
+    transport.retry();
+    expect(statuses).toContain('connecting');
+    await vi.waitFor(() => expect(hoisted.joinRoom).toHaveBeenCalledTimes(2));
+    expect(hoisted.joinRoom).toHaveBeenLastCalledWith(
+      { appId: 'property-trading' },
+      TOPIC,
+      { onJoinError: expect.any(Function) },
+    );
+  });
 });

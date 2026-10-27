@@ -328,4 +328,21 @@ describe('GameScreen', () => {
     // No deed is owned at start — the Bank holds all 28 (AC-2 view).
     expect(TestBed.inject(GameScreenStore).ownerColourBySpace().size).toBe(0);
   });
+
+  it('US-F1.4: displays connection failed screen when room status is error and retries on click', () => {
+    room.emit('error');
+    const el = render().nativeElement as HTMLElement;
+    expect(el.querySelector('[data-test="connection-failed-screen"]')).toBeTruthy();
+    const retryBtn = el.querySelector<HTMLButtonElement>('[data-test="retry-connection"]');
+    expect(retryBtn).toBeTruthy();
+    retryBtn?.click();
+    expect(room.retries).toBe(1);
+  });
+
+  it('US-F1.3: displays game ended screen when room admission is ended', () => {
+    room.emitAdmission('ended');
+    const el = render().nativeElement as HTMLElement;
+    expect(el.querySelector('[data-test="game-ended-screen"]')).toBeTruthy();
+    expect(el.querySelector('[data-test="return-home"]')).toBeTruthy();
+  });
 });

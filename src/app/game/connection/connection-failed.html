@@ -1,0 +1,14 @@
+<section class="conn-failed" role="alert" data-test="connection-failed">
+  <div class="conn-failed__card">
+    <h2 class="conn-failed__title">{{ translate.t('connection.failed_title') }}</h2>
+    <p class="conn-failed__desc">{{ translate.t('connection.failed_message') }}</p>
+    <button
+      type="button"
+      class="conn-failed__retry-btn"
+      data-test="retry-connection"
+      (click)="retry()"
+    >
+      {{ translate.t('connection.retry') }}
+    </button>
+  </div>
+</section>

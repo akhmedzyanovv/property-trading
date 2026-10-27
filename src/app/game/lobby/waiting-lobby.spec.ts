@@ -147,4 +147,14 @@ describe('WaitingLobby (US-F2.2)', () => {
     expect(room.isGameStarted()).toBe(true);
     expect(gameStart.starts).toBe(1);
   });
+
+  it('US-F1.3: renders abandoned room notice when no other peers are online', () => {
+    room.emitSeats(ledger(1));
+    render();
+    expect(el().querySelector('[data-test="abandoned-notice"]')).toBeTruthy();
+
+    room.emitSeats(ledger(2));
+    render();
+    expect(el().querySelector('[data-test="abandoned-notice"]')).toBeNull();
+  });
 });

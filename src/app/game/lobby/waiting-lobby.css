@@ -17,6 +17,17 @@
   color: var(--color-ink-muted, #6b6b6b);
 }
 
+.lobby__notice {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  background: var(--color-surface-sunken, #f8f9fa);
+  border: 1px solid var(--color-line, #e2e8f0);
+  color: var(--color-ink-muted, #4a5568);
+}
+
 /* Join-order seat strip (roster-style rows for a legible turn order). */
 .lobby__seats {
   margin: 0;

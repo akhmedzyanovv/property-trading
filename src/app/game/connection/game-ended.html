@@ -1,0 +1,14 @@
+<section class="game-ended" role="status" data-test="game-ended">
+  <div class="game-ended__card">
+    <h2 class="game-ended__title">{{ translate.t('connection.game_ended_title') }}</h2>
+    <p class="game-ended__desc">{{ translate.t('connection.game_ended_message') }}</p>
+    <button
+      type="button"
+      class="game-ended__home-btn"
+      data-test="return-home"
+      (click)="returnHome()"
+    >
+      {{ translate.t('connection.return_home') }}
+    </button>
+  </div>
+</section>

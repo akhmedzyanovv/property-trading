@@ -1,4 +1,8 @@
-@if (store.started()) {
+@if (room.status() === 'error') {
+  <app-connection-failed data-test="connection-failed-screen" />
+} @else if (room.admission() === 'ended') {
+  <app-game-ended data-test="game-ended-screen" />
+} @else if (store.started()) {
 <div class="screen" data-test="started-screen">
 <app-board-surface
   class="screen__board"

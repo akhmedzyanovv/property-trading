@@ -54,6 +54,11 @@ export class RoomSessionStore {
   /** Exposes the local peer's mesh ID (US-F12.1). */
   readonly selfPeerId = computed<string>(() => this.session.selfPeerId);
 
+  /** Whether other players are connected in the room (for abandoned room notice). */
+  readonly hasOtherPeers = computed<boolean>(() =>
+    this.seats().some((s) => s.peerId !== this.session.selfPeerId && s.peerId !== 'self'),
+  );
+
   /** Absolute invite URL once a room exists or is open; null until then. */
   readonly inviteUrl = signal<string | null>(null);
 
@@ -118,6 +123,16 @@ export class RoomSessionStore {
     this.topic.set(topic);
     this.session.open(topic);
     this.inviteUrl.set(this.handoff.urlOf(topic));
+  }
+
+  /** Re-attempts connection on the existing topic (US-F1.4). */
+  retry(): void {
+    this.session.retry();
+  }
+
+  /** Subscribes to mid-game reconnect resumption (US-F1.3). */
+  onGameResume(listener: (info: { seat: number; totalPlayers: number }) => void): Unsubscribe {
+    return this.session.onGameResume(listener);
   }
 
   /** Leaves the mesh (game-screen teardown). */

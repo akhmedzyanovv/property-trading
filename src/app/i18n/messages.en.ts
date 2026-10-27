@@ -84,6 +84,15 @@ export const MESSAGES_EN = {
   'lobby.aria_label': 'Waiting for the game to start',
   'lobby.seats_aria_label': 'Seats in join order',
   'lobby.token_aria_label': 'Token {mark} for seat {seat}',
+  'lobby.abandoned_notice': 'No other players are currently online. Note: Property Trading games run purely peer-to-peer and end permanently when all players leave.',
+
+  // Connection & Game Ended
+  'connection.failed_title': 'Connection failed',
+  'connection.failed_message': 'Could not connect to the room mesh. An expected STUN/relay failure occurred.',
+  'connection.retry': 'Retry connection',
+  'connection.game_ended_title': 'Game ended',
+  'connection.game_ended_message': 'This game has ended because all players left. Property Trading games run purely peer-to-peer and cannot be resumed once all tabs close.',
+  'connection.return_home': 'Return to Home',
 
   // Invite card
   'invite.aria_label': 'Room invite',

@@ -2,7 +2,7 @@
 
 **Feature:** [[f07-taxes-free-parking-jail]] · **Traces:** FR-I1, [[decisions]] D3, [[glossary]] Free Parking
 **Depends on:** [[us-f03.1-roll-and-move]] — landing
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed 2026-10-27
 
 **As a** player landing on Free Parking
 **I want** nothing to happen there while all normal transactions remain
@@ -18,11 +18,11 @@ house-rule toggle exists anywhere in the UI or engine ([[decisions]] D3) — thi
 is a strict-classic product posture, not a configurable choice.
 
 **Acceptance criteria:**
-- [ ] Landing on Free Parking triggers no automatic cash movement, in either
+- [x] Landing on Free Parking triggers no automatic cash movement, in either
   direction.
-- [ ] Buying/selling/building, rent collection and trading remain fully
+- [x] Buying/selling/building, rent collection and trading remain fully
   available while a token is there (FR-I1).
-- [ ] No jackpot or house-rule toggle exists anywhere in the UI (D3).
+- [x] No jackpot or house-rule toggle exists anywhere in the UI (D3).
 
 **Testing use cases:**
 
@@ -48,4 +48,7 @@ an unmortgaged property.
 **Expected:** the space is inert in both directions, while every transaction
 rule behaves exactly as elsewhere on the board.
 **Proves:** AC-1, AC-2, AC-3; FR-I1, D3.
-**Status:** pending
+**Status:** passed 2026-10-27
+
+**Resolutions / notes:**
+- **2026-10-27 Implementation close-out (Reviewer APPROVE):** Implemented in `resolveSpaceLanding` as an inert landing space that concludes landing without cash transfer, popups, or state side effects (FR-I1). UI-2 / NFR-5 any-time actions remain active for all players while on Free Parking. UI confirms no jackpot pool or house-rule toggle exists (D3). Automated engine and component tests verify inertness and transaction availability.

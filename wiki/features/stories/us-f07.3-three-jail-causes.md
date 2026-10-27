@@ -2,7 +2,7 @@
 
 **Feature:** [[f07-taxes-free-parking-jail]] · **Traces:** FR-I2, FR-D3, FR-G4, [[us-f03.3-third-doubles-jail]], [[us-f06.4-go-to-jail-card]], [[decisions]] D18
 **Depends on:** [[us-f03.3-third-doubles-jail]] · [[us-f06.4-go-to-jail-card]] — third-doubles cause + Go-To-Jail card cause
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed 2026-10-27
 
 **As a** player
 **I want** to be jailed only by the three defined causes **so that** jailing is
@@ -20,11 +20,11 @@ on the Jail corner while free is Just Visiting, not a jailing
 ([[us-f07.6-jail-privileges-visiting]], FR-I6).
 
 **Acceptance criteria:**
-- [ ] The player is sent to Jail when: landing on the Go To Jail corner;
+- [x] The player is sent to Jail when: landing on the Go To Jail corner;
   drawing a Go To Jail card; rolling the third consecutive doubles.
-- [ ] In each cause the current turn ends immediately and no GO salary is paid
+- [x] In each cause the current turn ends immediately and no GO salary is paid
   for the jailing move (FR-I2).
-- [ ] No other event jails a player.
+- [x] No other event jails a player.
 
 **Testing use cases:**
 
@@ -49,4 +49,7 @@ doubles can be rolled repeatedly; a notepad for cash
 **Expected:** the cause list is exactly three, each with an immediate turn end
 and no salary, and no other board event can imprison a player.
 **Proves:** AC-1, AC-2, AC-3; FR-I2, FR-D3, FR-G4, D18.
-**Status:** pending
+**Status:** passed 2026-10-27
+
+**Resolutions / notes:**
+- **2026-10-27 Implementation close-out (Reviewer APPROVE):** Implemented cause closure across all three triggers: landing on Go To Jail corner (`resolveSpaceLanding`), drawing Go To Jail card (`US-F6.4`), and rolling 3 consecutive doubles (`US-F3.3`). In all causes, `applyDirectJail` directly slides token to Jail (index 10), sets `inJail = true`, awards £0 GO salary, and immediately terminates the turn with no further actions. Normal landing on index 10 remains Just Visiting (`inJail = false`). Automated tests verify closure against unexpected jailing causes.

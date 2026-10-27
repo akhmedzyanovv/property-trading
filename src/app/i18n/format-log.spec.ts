@@ -82,6 +82,20 @@ describe('formatLogEntry (US-F15.1, US-F6.1)', () => {
     expect(formatLogEntry(jailEntry, players, t)).toBe('Alice is sent to Jail.');
   });
 
+  it('formats Go To Jail corner log as uniform jail sent entry (US-F7.3 / D28)', () => {
+    const jailEntry: LogEntry = {
+      id: 'jail-1-p0',
+      kind: 'jail',
+      players: [0],
+      payload: {
+        kind: 'jail',
+        playerId: 0,
+        source: 'go-to-jail',
+      },
+    };
+    expect(formatLogEntry(jailEntry, players, t)).toBe('Alice is sent to Jail.');
+  });
+
   it('formats use-goojf log (US-F6.5)', () => {
     const goojfEntry: LogEntry = {
       id: 'jail-2-p1',

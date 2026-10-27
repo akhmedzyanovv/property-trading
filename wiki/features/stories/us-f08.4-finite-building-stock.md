@@ -2,7 +2,7 @@
 
 **Feature:** [[f08-building-selling]] · **Traces:** FR-J5, FR-B3, [[decisions]] D7, [[us-f08.2-build-sell-panel-any-time]], [[glossary]] House / Hotel
 **Depends on:** [[us-f02.2-start-game]] · [[us-f08.1-even-build-complete-group]] — stock counters; refusals
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed 2026-10-27
 
 **As a** building player
 **I want** to be refused building when the Bank's 32 House / 12 Hotel stock is
@@ -20,10 +20,10 @@ panel (UI-2, [[us-f08.2-build-sell-panel-any-time]]). The shortage-auction
 escalation is a separate story ([[us-f08.5-shortage-auction]], D7 P2, D10).
 
 **Acceptance criteria:**
-- [ ] The Bank tracks finite stock: 32 Houses, 12 Hotels (FR-B3/D7).
-- [ ] When the requested unit is not in stock the build is refused with a
+- [x] The Bank tracks finite stock: 32 Houses, 12 Hotels (FR-B3/D7).
+- [x] When the requested unit is not in stock the build is refused with a
   visible "stock exhausted" state, not a queue.
-- [ ] Returned units (selling to Bank, hotel breakdown, bankruptcy to a
+- [x] Returned units (selling to Bank, hotel breakdown, bankruptcy to a
   player) re-enter the stock and immediately become available.
 
 **Testing use cases:**
@@ -48,4 +48,4 @@ legal next build; B owns at least one house.
 **Expected:** scarcity is real and immediate in both directions — no phantom
 stock, no queue, and a returned unit is usable the moment it returns.
 **Proves:** AC-1, AC-2, AC-3; FR-J5, FR-B3, D7.
-**Status:** pending
+**Status:** passed

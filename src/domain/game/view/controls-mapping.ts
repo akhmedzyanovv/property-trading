@@ -23,6 +23,8 @@ export type ControlId =
   | 'pay-jail'
   | 'use-goojf'
   | 'build-sell'
+  | 'build'
+  | 'sell'
   | 'trade'
   | 'mortgage-lift'
   | 'accept-trade'
@@ -94,7 +96,7 @@ export interface ControlsView {
 
 const ALL: ReadonlySet<ControlId> = new Set<ControlId>([
   'roll', 'buy', 'decline-buy', 'bid', 'pass', 'pay-jail', 'use-goojf',
-  'build-sell', 'trade', 'mortgage-lift', 'accept-trade', 'reject-trade',
+  'build-sell', 'build', 'sell', 'trade', 'mortgage-lift', 'accept-trade', 'reject-trade',
   'settlement', 'insolvency', 'accept-settlement', 'reject-settlement',
   'counter-settlement', 'winner-screen', 'close-room',
 ]);
@@ -146,7 +148,7 @@ function rollBlockReason(state: GameSnapshot): ReasonView | null {
  */
 function anyTimeControls(state: GameSnapshot, suspendedReason: ReasonView | null): ControlView[] {
   const result: ControlView[] = [
-    control('build-sell', suspendedReason ?? { code: 'building-panel-deferred' }),
+    control('build-sell', suspendedReason ?? undefined),
     control('trade', suspendedReason ?? undefined),
     control('mortgage-lift', suspendedReason ?? { code: 'mortgage-panel-deferred' }),
   ];

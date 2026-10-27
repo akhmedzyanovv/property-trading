@@ -111,4 +111,66 @@ describe('formatLogEntry (US-F15.1, US-F6.1)', () => {
       'Bob used a Get Out of Jail Free card and was released.',
     );
   });
+
+  it('formats build and sell log entries (US-F8.1, US-F8.6)', () => {
+    const buildEntry: LogEntry = {
+      id: 'build-1-p0',
+      kind: 'build',
+      players: [0],
+      payload: {
+        kind: 'build',
+        playerId: 0,
+        spaceId: 1,
+        spaceName: 'Old Kent Road',
+        level: 1,
+        amount: 50,
+      },
+    };
+    expect(formatLogEntry(buildEntry, players, t)).toBe('Alice built a house on Old Kent Road for £50.');
+
+    const hotelBuildEntry: LogEntry = {
+      id: 'build-2-p0',
+      kind: 'build',
+      players: [0],
+      payload: {
+        kind: 'build',
+        playerId: 0,
+        spaceId: 1,
+        spaceName: 'Old Kent Road',
+        level: 'hotel',
+        amount: 50,
+      },
+    };
+    expect(formatLogEntry(hotelBuildEntry, players, t)).toBe('Alice upgraded to a hotel on Old Kent Road for £50.');
+
+    const sellEntry: LogEntry = {
+      id: 'sell-1-p0',
+      kind: 'sell',
+      players: [0],
+      payload: {
+        kind: 'sell',
+        playerId: 0,
+        spaceId: 1,
+        spaceName: 'Old Kent Road',
+        level: 0,
+        amount: 25,
+      },
+    };
+    expect(formatLogEntry(sellEntry, players, t)).toBe('Alice sold a house on Old Kent Road to the Bank for £25.');
+
+    const hotelSellEntry: LogEntry = {
+      id: 'sell-2-p0',
+      kind: 'sell',
+      players: [0],
+      payload: {
+        kind: 'sell',
+        playerId: 0,
+        spaceId: 1,
+        spaceName: 'Old Kent Road',
+        level: 4,
+        amount: 25,
+      },
+    };
+    expect(formatLogEntry(hotelSellEntry, players, t)).toBe('Alice sold a hotel on Old Kent Road to the Bank for £25.');
+  });
 });

@@ -355,6 +355,14 @@ function rehydrate(
   internals.applied.push(...additionalCommands);
 }
 
+/** A decided round-1 roll-off where seat 0's 5 beats seat 1's 2 → seat 0's turn. */
+function decidedTurnSeat0(): GameSnapshot {
+  return [roll(0, 3, 2), roll(1, 1, 1)].reduce(
+    applyCommand,
+    createInitialGameState(defaultRoster(2), TOPIC),
+  ); // this script always derives a decided awaiting-roll turn
+}
+
 describe('GameSession doubles (US-F3.2/FR-D2 — controls row 4 end-to-end)', () => {
   let dice: FixedDiceSource;
   let session: GameSession;
@@ -363,14 +371,6 @@ describe('GameSession doubles (US-F3.2/FR-D2 — controls row 4 end-to-end)', ()
     dice = new FixedDiceSource();
     session = new GameSession(dice);
   });
-
-  /** A decided round-1 roll-off where seat 0's 5 beats seat 1's 2 → seat 0's turn. */
-  function decidedTurnSeat0(): GameSnapshot {
-    return [roll(0, 3, 2), roll(1, 1, 1)].reduce(
-      applyCommand,
-      createInitialGameState(defaultRoster(2), TOPIC),
-    ); // this script always derives a decided awaiting-roll turn
-  }
 
   it('after a doubles submit the viewer’s Roll control reads "Roll again" and a further submit applies the second roll (row 4 live)', () => {
     rehydrate(session, decidedTurnSeat0(), 0);
@@ -478,6 +478,43 @@ describe('GameSession auction submission (US-F4.2 / FR-E2)', () => {
       passed: [0],
       slot: 1,
     });
+  });
+
+  it('submits build and sell commands with spaceId and records them (US-F8.2, US-F8.6)', () => {
+    const customState: GameSnapshot = {
+      ...decidedTurnSeat0(),
+      ownership: { 1: 0, 3: 0 },
+      players: [
+        { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 1500, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+        { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 1500, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+      ],
+      turn: { player: 1, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 },
+      buildings: {},
+      mortgaged: {},
+      buildingStock: { houses: 32, hotels: 12 },
+    };
+    rehydrate(session, customState, 0);
+
+    // Build space 1 as non-active player (viewer is 0, turn is 1)
+    session.submit('build', { spaceId: 1 });
+    expect(session.commands()).toEqual([{ kind: 'build', playerId: 0, spaceId: 1 }]);
+    expect(session.snapshot().buildings[1]).toBe(1);
+    expect(session.snapshot().buildingStock.houses).toBe(31);
+
+    // Sell space 1
+    session.submit('sell', { spaceId: 1 });
+    expect(session.commands()).toEqual([
+      { kind: 'build', playerId: 0, spaceId: 1 },
+      { kind: 'sell', playerId: 0, spaceId: 1 },
+    ]);
+    expect(session.snapshot().buildings[1]).toBeUndefined();
+    expect(session.snapshot().buildingStock.houses).toBe(32);
+  });
+
+  it('rejects build and sell without valid spaceId', () => {
+    rehydrate(session, decidedTurnSeat0(), 0);
+    expect(() => session.submit('build')).toThrow(/build command requires a valid spaceId/);
+    expect(() => session.submit('sell')).toThrow(/sell command requires a valid spaceId/);
   });
 
   describe('card circulation and replay (US-F6.1 / AC-1, AC-2, AC-3, NFR-3)', () => {

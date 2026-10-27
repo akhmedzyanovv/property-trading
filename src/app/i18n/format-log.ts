@@ -203,6 +203,32 @@ export function formatLogEntry(
         return t('log.conn_winner', { name: nameOf(payload.winnerId) });
       }
       break;
+
+    case 'build':
+      return payload.level === 'hotel'
+        ? t('log.build_hotel', {
+            name: nameOf(payload.playerId),
+            space: payload.spaceName,
+            amount: formatGBP(payload.amount),
+          })
+        : t('log.build_house', {
+            name: nameOf(payload.playerId),
+            space: payload.spaceName,
+            amount: formatGBP(payload.amount),
+          });
+
+    case 'sell':
+      return payload.level === 4
+        ? t('log.sell_hotel', {
+            name: nameOf(payload.playerId),
+            space: payload.spaceName,
+            amount: formatGBP(payload.amount),
+          })
+        : t('log.sell_house', {
+            name: nameOf(payload.playerId),
+            space: payload.spaceName,
+            amount: formatGBP(payload.amount),
+          });
   }
 
   return entry.id;

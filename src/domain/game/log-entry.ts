@@ -1,6 +1,7 @@
 import type { PlayerId } from './player';
 import type { SpaceId } from '../board/space';
 import type { CardNumber } from '../board/cards';
+import type { BuildingLevel } from './game-snapshot';
 
 /**
  * US-F13.4: the engine-authored family of a log entry (UI-13). One kind per
@@ -19,7 +20,9 @@ export type LogKind =
   | 'jail' // jailing, jailed turn start/end, auto-fine (FR-I1–I4)
   | 'debt' // escalated debt state changes (UI-5, D13)
   | 'setup' // game start — the deterministic initial arrangement (US-F2.2)
-  | 'connection'; // join/leave/reconnect/self-heal (NFR-1, F1/F12)
+  | 'connection' // join/leave/reconnect/self-heal (NFR-1, F1/F12)
+  | 'build' // building on site (US-F8.1, US-F8.2)
+  | 'sell'; // selling building back to Bank (US-F8.6)
 
 export interface RollLogTurnRollPayload {
   readonly kind: 'roll';
@@ -203,6 +206,24 @@ export interface ConnectionWinnerPayload {
 
 export type ConnectionLogPayload = ConnectionEventPayload | ConnectionWinnerPayload;
 
+export interface BuildLogPayload {
+  readonly kind: 'build';
+  readonly playerId: PlayerId;
+  readonly spaceId: SpaceId;
+  readonly spaceName: string;
+  readonly level: BuildingLevel;
+  readonly amount: number;
+}
+
+export interface SellLogPayload {
+  readonly kind: 'sell';
+  readonly playerId: PlayerId;
+  readonly spaceId: SpaceId;
+  readonly spaceName: string;
+  readonly level: BuildingLevel;
+  readonly amount: number;
+}
+
 export type LogPayload =
   | RollLogPayload
   | RentLogPayload
@@ -215,7 +236,9 @@ export type LogPayload =
   | JailLogPayload
   | DebtLogPayload
   | SetupLogPayload
-  | ConnectionLogPayload;
+  | ConnectionLogPayload
+  | BuildLogPayload
+  | SellLogPayload;
 
 /** One entry of the game message log (no prose, structured discriminated payload). */
 export interface LogEntry {

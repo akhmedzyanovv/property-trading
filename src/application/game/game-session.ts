@@ -1,6 +1,7 @@
 import type { ControlId } from '../../domain/game/view/controls-mapping';
 import type { PlayerId } from '../../domain/game/player';
 import type { GameSnapshot } from '../../domain/game/game-snapshot';
+import type { SpaceId } from '../../domain/board/space';
 import type { GameCommand } from '../../domain/game/commands';
 import { applyCommand } from '../../domain/game/apply-command';
 import { createInitialGameState, LOBBY_STATE } from '../../domain/game/start/initial-state';
@@ -110,7 +111,7 @@ export class GameSession implements GameStateSource, CommandSink {
    * ineligible/duplicate roller per applyRollOffRoll; turn roll: wrong seat,
    * wrong phase, jailed/bankrupt actor per applyTurnRoll).
    */
-  submit(controlId: ControlId, payload?: { amount?: number }): void {
+  submit(controlId: ControlId, payload?: { amount?: number; spaceId?: SpaceId }): void {
     if (!this.started) {
       throw new Error(`command "${controlId}" cannot be submitted before the game starts`);
     }
@@ -137,6 +138,18 @@ export class GameSession implements GameStateSource, CommandSink {
       command = { kind: 'pass', playerId: me };
     } else if (controlId === 'use-goojf') {
       command = { kind: 'use-goojf', playerId: me };
+    } else if (controlId === 'build') {
+      const spaceId = payload?.spaceId;
+      if (typeof spaceId !== 'number') {
+        throw new Error(`build command requires a valid spaceId, got ${spaceId}`);
+      }
+      command = { kind: 'build', playerId: me, spaceId };
+    } else if (controlId === 'sell') {
+      const spaceId = payload?.spaceId;
+      if (typeof spaceId !== 'number') {
+        throw new Error(`sell command requires a valid spaceId, got ${spaceId}`);
+      }
+      command = { kind: 'sell', playerId: me, spaceId };
     } else {
       throw new Error(`command "${controlId}" is not implemented yet — it lands with its own story (F4/…)`);
     }

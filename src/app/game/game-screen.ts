@@ -10,6 +10,7 @@ import { SidePanel } from './panel/side-panel';
 import { ControlsBar } from './controls/controls-bar';
 import { BoardSurface } from './board/board-surface';
 import { DeedCard } from './deeds/deed-card';
+import { BuildSellPanel } from './panel/build-sell-panel';
 import { WaitingLobby } from './lobby/waiting-lobby';
 import { GameScreenStore } from '../core/game/game-screen-store';
 import { TokenAnimationService } from '../core/game/token-animation.service';
@@ -36,7 +37,7 @@ import { RoomSessionStore } from '../core/room/room-session-store';
  */
 @Component({
   selector: 'app-game-screen',
-  imports: [OverlayHost, SidePanel, ControlsBar, BoardSurface, DeedCard, Toasts, WaitingLobby],
+  imports: [OverlayHost, SidePanel, ControlsBar, BoardSurface, DeedCard, BuildSellPanel, Toasts, WaitingLobby],
   templateUrl: './game-screen.html',
   styleUrl: './game-screen.css',
 })

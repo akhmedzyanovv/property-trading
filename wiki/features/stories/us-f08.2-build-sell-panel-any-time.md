@@ -2,7 +2,7 @@
 
 **Feature:** [[f08-building-selling]] · **Traces:** FR-J3, FR-I5, UI-2, NFR-5, [[adr-0001-network-architecture]], [[glossary]] Turn lock
 **Depends on:** [[us-f08.1-even-build-complete-group]] — panel enforces build rules
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed 2026-10-27
 
 **As a** player
 **I want** my build & sell panel available at any moment — during my turn,
@@ -21,16 +21,16 @@ deed prices (FR-J3). The same whitelist family covers mortgage/lift per
 [[decisions]] D17.
 
 **Acceptance criteria:**
-- [ ] The build & sell panel opens from any game state for its owner.
-- [ ] Eligible colour groups are highlighted; even-build/even-sell rules and
+- [x] The build & sell panel opens from any game state for its owner.
+- [x] Eligible colour groups are highlighted; even-build/even-sell rules and
   Bank stock counters are shown inline, before submitting.
-- [ ] Cost/refund previews use the deed's printed price (house/hotel cost)
+- [x] Cost/refund previews use the deed's printed price (house/hotel cost)
   (FR-J3).
-- [ ] A build command from owner ≠ current player is accepted by the engine
+- [x] A build command from owner ≠ current player is accepted by the engine
   because its category is whitelisted, and is rejected for any other player
   than the legitimate owner (NFR-5, UI-2) — no one else can build on my
   sites.
-- [ ] Buildable from Jail (FR-I5).
+- [x] Buildable from Jail (FR-I5).
 
 **Testing use cases:**
 
@@ -56,7 +56,7 @@ note A's cash and the house stock counter.
 information visible before a command is sent and an accepted owner command
 landing on every peer.
 **Proves:** AC-1, AC-2, AC-3, AC-4; FR-J3, UI-2, NFR-5.
-**Status:** pending
+**Status:** passed
 
 ### TC-F8.2.2 — No one else can build on my Sites; I can build from Jail (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; a started game; A owning a
@@ -75,4 +75,4 @@ complete group; a way to jail A (any cause)
 **Expected:** ownership — not turn position — decides who may build, and Jail
 does not remove the right.
 **Proves:** AC-4, AC-5; UI-2, NFR-5, FR-I5.
-**Status:** pending
+**Status:** passed

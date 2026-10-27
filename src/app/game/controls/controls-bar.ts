@@ -34,6 +34,8 @@ export class ControlsBar {
     'pay-jail': { overlay: 'jail', submits: true },
     'use-goojf': { submits: true },
     'build-sell': { submits: false },
+    'build': { submits: false },
+    'sell': { submits: false },
     'trade': { overlay: 'trade', submits: false },
     'mortgage-lift': { submits: false },
     'accept-trade': { overlay: 'trade', submits: true },
@@ -90,6 +92,10 @@ export class ControlsBar {
   }
 
   protected press(id: ControlId): void {
+    if (id === 'build-sell') {
+      this.store.openBuildSell();
+      return;
+    }
     const action = ControlsBar.PRESS[id];
     if (action.overlay) this.overlays.open(action.overlay);
     if (action.submits) this.sink.submit(id);

@@ -2,7 +2,7 @@
 
 **Feature:** [[f08-building-selling]] · **Traces:** FR-K1, FR-K2, UI-2, [[decisions]] D7, FR-L1, FR-J5, [[glossary]] Even build / Bank
 **Depends on:** [[us-f08.1-even-build-complete-group]] · [[us-f08.2-build-sell-panel-any-time]] — even-sell mirror; panel
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed 2026-10-27
 
 **As a** player needing cash
 **I want** to sell buildings back to the Bank at half the printed price —
@@ -22,16 +22,16 @@ Buildings change owner only via bankruptcy
 ([[us-f11.4-bankruptcy-to-player]]) — never through a sale to a player.
 
 **Acceptance criteria:**
-- [ ] Direct sale to another player is impossible (no sell-to-player path in
+- [x] Direct sale to another player is impossible (no sell-to-player path in
   any UI); buildings change owner only via bankruptcy ([[f11-debt-bankruptcy-win]]).
-- [ ] An uneven sell (breaking group evenness) is refused with a visible
+- [x] An uneven sell (breaking group evenness) is refused with a visible
   reason.
-- [ ] Selling is available at any time, including for non-active players and
+- [x] Selling is available at any time, including for non-active players and
   from Jail (same NFR-5 whitelisting as US-F8.2).
-- [ ] Hotel sell-back: Houses in stock → refund half hotel price + 4 Houses
+- [x] Hotel sell-back: Houses in stock → refund half hotel price + 4 Houses
   returned; no Houses in stock → refuse, with the reason shown (never a
   silent partial action).
-- [ ] A Site with any building cannot be mortgaged until the buildings are
+- [x] A Site with any building cannot be mortgaged until the buildings are
   sold (FR-K1/FR-L1 interlock).
 
 **Testing use cases:**
@@ -59,7 +59,7 @@ counter.
 **Expected:** selling is the even, half-price mirror of building, available at
 any moment and never a player-to-player transaction.
 **Proves:** AC-1, AC-2, AC-3; FR-K1, UI-2, NFR-5.
-**Status:** pending
+**Status:** passed
 
 ### TC-F8.6.2 — Hotel sell-back and the mortgage interlock (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; a started game seeded with
@@ -81,4 +81,4 @@ stock counters.
 **Expected:** hotel break-down is an all-or-nothing transaction, and
 mortgaging is impossible until the group's buildings are gone.
 **Proves:** AC-4, AC-5; FR-K2, FR-K1, FR-L1, D7.
-**Status:** pending
+**Status:** passed

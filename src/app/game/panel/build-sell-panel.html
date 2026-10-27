@@ -1,0 +1,105 @@
+<dialog
+  #dialog
+  class="build-sell-dialog"
+  tabindex="-1"
+  (click)="onBackdropClick($event)"
+  (keydown.escape)="close()"
+  (cancel)="close()"
+  (close)="onNativeClose()"
+  aria-labelledby="build-sell-title"
+>
+  <div class="build-sell-card">
+    <header class="build-sell-card__header">
+      <h2 id="build-sell-title">{{ translate.t('build_sell.dialog_title') }}</h2>
+      <button
+        type="button"
+        class="build-sell-card__close"
+        (click)="close()"
+        [attr.aria-label]="translate.t('build_sell.close')"
+      >
+        ×
+      </button>
+    </header>
+
+    <div class="build-sell-card__summary">
+      <div class="build-sell-card__stock">
+        <span>{{ translate.t('build_sell.stock_houses', { count: stock().houses }) }}</span>
+        <span>{{ translate.t('build_sell.stock_hotels', { count: stock().hotels }) }}</span>
+      </div>
+      @if (viewer(); as v) {
+        <div class="build-sell-card__cash">
+          {{ translate.t('build_sell.your_cash', { amount: gbp(v.cash) }) }}
+        </div>
+      }
+    </div>
+
+    <div class="build-sell-card__groups">
+      @for (g of groups(); track g.groupId) {
+        <section class="build-sell-group" [class.build-sell-group--complete]="g.isComplete">
+          <div class="build-sell-group__header">
+            <h3 class="build-sell-group__title">{{ g.groupName }}</h3>
+            <span
+              class="build-sell-group__badge"
+              [class.build-sell-group__badge--complete]="g.isComplete"
+            >
+              {{ translate.t(g.isComplete ? 'build_sell.group_complete' : 'build_sell.group_incomplete') }}
+            </span>
+          </div>
+
+          <ul class="build-sell-group__sites">
+            @for (site of g.sites; track site.spaceId) {
+              <li class="build-sell-site">
+                <div class="build-sell-site__info">
+                  <span class="build-sell-site__name">{{ site.name }}</span>
+                  <span class="build-sell-site__level">{{ site.levelDisplay }}</span>
+                </div>
+
+                <div class="build-sell-site__actions">
+                  <div class="build-sell-site__btn-wrap">
+                    <button
+                      type="button"
+                      class="build-sell-btn build-sell-btn--build"
+                      [disabled]="!site.canBuild"
+                      (click)="build(site.spaceId)"
+                      [title]="site.buildDisabledReason || ''"
+                    >
+                      {{
+                        site.isHotelBuild
+                          ? translate.t('build_sell.build_hotel', { cost: gbp(site.buildCost) })
+                          : translate.t('build_sell.build_house', { cost: gbp(site.buildCost) })
+                      }}
+                    </button>
+                    @if (site.buildDisabledReason) {
+                      <span class="build-sell-site__reason">{{ site.buildDisabledReason }}</span>
+                    }
+                  </div>
+
+                  <div class="build-sell-site__btn-wrap">
+                    <button
+                      type="button"
+                      class="build-sell-btn build-sell-btn--sell"
+                      [disabled]="!site.canSell"
+                      (click)="sell(site.spaceId)"
+                      [title]="site.sellDisabledReason || ''"
+                    >
+                      {{
+                        site.isHotelSell
+                          ? translate.t('build_sell.sell_hotel', { refund: gbp(site.sellRefund) })
+                          : translate.t('build_sell.sell_house', { refund: gbp(site.sellRefund) })
+                      }}
+                    </button>
+                    @if (site.sellDisabledReason) {
+                      <span class="build-sell-site__reason">{{ site.sellDisabledReason }}</span>
+                    }
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      } @empty {
+        <p class="build-sell-card__empty">{{ translate.t('build_sell.no_owned_properties') }}</p>
+      }
+    </div>
+  </div>
+</dialog>

@@ -114,7 +114,7 @@ describe('ControlsBar (US-F13.3)', () => {
     expect(labels()).toContain('Mortgage / Lift');
     expect(buttonIf('Roll')).toBeNull(); // hidden: state-impossible (UI-14/NFR-5)
     expect(button('Trade').disabled).toBe(false);
-    expect(button('Build / Sell').disabled).toBe(true);
+    expect(button('Build / Sell').disabled).toBe(false);
     expect(reason('Mortgage / Lift')).toContain('US-F10.1');
   });
 

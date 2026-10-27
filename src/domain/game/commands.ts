@@ -1,5 +1,6 @@
 import type { PlayerId } from './player';
 import type { CardDeckId } from '../board/cards';
+import type { SpaceId } from '../board/space';
 
 /**
  * US-F2.3 — engine commands carry their own dice results (NFR-3, ADR-0001
@@ -46,6 +47,20 @@ export interface UseGoojfCommand {
   readonly deck?: CardDeckId;
 }
 
+/** US-F8.1/F8.2 — building on an owned site. */
+export interface BuildCommand {
+  readonly kind: 'build';
+  readonly playerId: PlayerId;
+  readonly spaceId: SpaceId;
+}
+
+/** US-F8.6 — selling a building back to the Bank at half price. */
+export interface SellCommand {
+  readonly kind: 'sell';
+  readonly playerId: PlayerId;
+  readonly spaceId: SpaceId;
+}
+
 /**
  * The full engine command family. Dispatch is state-based (`applyCommand`
  * inspects the snapshot, not the kind): the same 'roll' family already serves
@@ -57,4 +72,6 @@ export type GameCommand =
   | DeclineBuyCommand
   | BidCommand
   | PassCommand
-  | UseGoojfCommand;
+  | UseGoojfCommand
+  | BuildCommand
+  | SellCommand;

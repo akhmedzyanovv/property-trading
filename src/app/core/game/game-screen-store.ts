@@ -121,6 +121,9 @@ export class GameScreenStore {
 
   /** Deed-card selection shared by board taps and the side-panel deed list. */
   private readonly selectedDeedSpace = signal<SpaceId | null>(null);
+  private readonly buildSellOpen = signal(false);
+  readonly isBuildSellOpen = computed(() => this.buildSellOpen());
+  readonly buildingStock = computed(() => this.snapshot().buildingStock);
 
   readonly selectedDeedSpaceId = computed(() => this.selectedDeedSpace());
 
@@ -150,6 +153,16 @@ export class GameScreenStore {
   /** Closes the deed card (button, ESC or backdrop). */
   closeDeed(): void {
     this.selectedDeedSpace.set(null);
+  }
+
+  /** Opens the build & sell panel. */
+  openBuildSell(): void {
+    this.buildSellOpen.set(true);
+  }
+
+  /** Closes the build & sell panel. */
+  closeBuildSell(): void {
+    this.buildSellOpen.set(false);
   }
 
   /** Owning player of a space, or null when unowned. */

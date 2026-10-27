@@ -2,7 +2,7 @@
 
 **Feature:** [[f08-building-selling]] · **Traces:** FR-J1, FR-J2, FR-L1, FR-J5, [[decisions]] D3, [[f10-mortgages]], [[glossary]] Even build
 **Depends on:** [[us-f02.1-board-domain-data]] / [[us-f02.2-start-game]] · [[us-f10.1-mortgage-property]] ‡ — deed data + Bank stock; "none mortgaged" interlock (fixture-testable earlier)
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed 2026-10-27
 
 **As a** player
 **I want** to be able to build only on Sites of a colour group I own entirely,
@@ -21,12 +21,12 @@ and the finite Bank stock come from [[us-f02.1-board-domain-data]] /
 and hotel conversion is [[us-f08.3-hotel-conversion]].
 
 **Acceptance criteria:**
-- [ ] Building is offered only when the acting player owns every Site of the
+- [x] Building is offered only when the acting player owns every Site of the
   colour group and none of them is mortgaged (FR-J1; also why FR-K3 blocks
   transfer until buildings are gone).
-- [ ] An uneven build (skipping a lower count in the group) is refused with a
+- [x] An uneven build (skipping a lower count in the group) is refused with a
   visible reason, per FR-J2.
-- [ ] Attempting a 5th house on a Site is refused; a full 4-house Site builds
+- [x] Attempting a 5th house on a Site is refused; a full 4-house Site builds
   to a Hotel instead (FR-J2, FR-J4).
 
 **Testing use cases:**
@@ -59,4 +59,4 @@ held by B; no buildings anywhere in the group.
 **Expected:** building is gated on full ownership, an unmortgaged group and an
 even count — every violation is a visible refusal, never a silent no-op.
 **Proves:** AC-1, AC-2, AC-3; FR-J1, FR-J2, FR-J4, FR-L1, D3.
-**Status:** pending
+**Status:** passed

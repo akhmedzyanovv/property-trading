@@ -354,4 +354,28 @@ describe('US-F13.3 controls mapping', () => {
       }
     }
   });
+
+  it('US-F8.2: build-sell control is enabled during turn, others turns, and jail; suspended during auction/debt', () => {
+    // My turn
+    const s1 = snapshot();
+    expect(controlOf(s1, 'build-sell')?.disabled).toBe(false);
+
+    // Opponent's turn
+    const s2 = snapshot({ turn: { player: 2, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 } });
+    expect(controlOf(s2, 'build-sell', 0)?.disabled).toBe(false);
+
+    // From jail
+    const s3 = snapshot({ players: [{ ...ALICE, inJail: true }, CHIARA, DARIO] });
+    expect(controlOf(s3, 'build-sell', 0)?.disabled).toBe(false);
+
+    // Suspended during auction
+    const s4 = snapshot({ flow: { kind: 'auction', slot: 0, highBidder: null, passed: [], currentBid: 0, cause: 'decline' } });
+    expect(controlOf(s4, 'build-sell')?.disabled).toBe(true);
+    expect(controlOf(s4, 'build-sell')?.reason?.code).toBe('auction-in-progress');
+
+    // Suspended during debt resolution
+    const s5 = snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2 } });
+    expect(controlOf(s5, 'build-sell')?.disabled).toBe(true);
+    expect(controlOf(s5, 'build-sell')?.reason?.code).toBe('debt-resolution-in-progress');
+  });
 });

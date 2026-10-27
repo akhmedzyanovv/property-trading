@@ -206,6 +206,44 @@ export const MESSAGES_EN = {
   'toast.trade_offer': '{name} offered a trade — accept or reject.',
   'toast.trade_default': 'A trade offer awaits your answer.',
   'toast.insolvency': 'The insolvency wizard awaits.',
+
+  // Build & Sell panel (US-F8.1, US-F8.2, US-F8.4, US-F8.6)
+  'build_sell.dialog_title': 'Build & Sell',
+  'build_sell.stock_houses': 'Houses: {count} / 32',
+  'build_sell.stock_hotels': 'Hotels: {count} / 12',
+  'build_sell.your_cash': 'Cash: {amount}',
+  'build_sell.group_complete': 'Complete group',
+  'build_sell.group_incomplete': 'Incomplete group',
+  'build_sell.build_house': 'Build House (+{cost})',
+  'build_sell.build_hotel': 'Build Hotel (+{cost})',
+  'build_sell.sell_house': 'Sell House (+{refund})',
+  'build_sell.sell_hotel': 'Sell Hotel (+{refund})',
+  'build_sell.close': 'Close build & sell panel',
+  'build_sell.no_owned_properties': 'You do not own any properties yet.',
+  'build_sell.level_unimproved': 'Unimproved',
+  'build_sell.level_hotel': 'Hotel',
+  'build_sell.level_house_one': '1 House',
+  'build_sell.level_houses_many': '{count} Houses',
+
+  // Build & Sell reasons
+  'build_sell.reason.not_a_site': 'Not a buildable site',
+  'build_sell.reason.not_owner': 'You do not own this site',
+  'build_sell.reason.incomplete_group': 'Must own all sites in colour group',
+  'build_sell.reason.group_has_mortgage': 'A site in this group is mortgaged',
+  'build_sell.reason.already_max_hotel': 'Already has a hotel',
+  'build_sell.reason.uneven_build': 'Must build evenly across the group',
+  'build_sell.reason.finite_stock_houses': 'Bank is out of houses',
+  'build_sell.reason.finite_stock_hotels': 'Bank is out of hotels',
+  'build_sell.reason.insufficient_cash': 'Not enough cash',
+  'build_sell.reason.no_buildings': 'No buildings to sell',
+  'build_sell.reason.uneven_sell': 'Must sell evenly across the group',
+  'build_sell.reason.hotel_breakdown_no_houses': 'Bank has fewer than 4 houses for hotel breakdown',
+
+  // Log entries
+  'log.build_house': '{name} built a house on {space} for {amount}.',
+  'log.build_hotel': '{name} upgraded to a hotel on {space} for {amount}.',
+  'log.sell_house': '{name} sold a house on {space} to the Bank for {amount}.',
+  'log.sell_hotel': '{name} sold a hotel on {space} to the Bank for {amount}.',
 } as const;
 
 export type MessageId = keyof typeof MESSAGES_EN;

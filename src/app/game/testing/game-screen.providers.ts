@@ -262,8 +262,10 @@ export class TestOverlayStub {}
 /** CommandSink stand-in that records submitted control ids. */
 export class SpyCommandSink implements CommandSink {
   readonly submitted: ControlId[] = [];
-  submit(controlId: ControlId): void {
+  readonly payloads: ({ amount?: number; spaceId?: SpaceId } | undefined)[] = [];
+  submit(controlId: ControlId, payload?: { amount?: number; spaceId?: SpaceId }): void {
     this.submitted.push(controlId);
+    this.payloads.push(payload);
   }
 }
 

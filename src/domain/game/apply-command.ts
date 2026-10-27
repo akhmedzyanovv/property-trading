@@ -5,6 +5,8 @@ import { applyTurnRoll } from './turn/turn-roll';
 import { applyBuy, applyDeclineBuy } from './turn/buy-offer';
 import { applyBid, applyPass } from './turn/auction';
 import { applyUseGoojf } from './jail/use-goojf';
+import { applyBuild } from './building/apply-build';
+import { applySell } from './building/apply-sell';
 
 /**
  * US-F2.3/F3.1/F4.1/F4.2 — the engine command dispatcher, state-based: the same 'roll'
@@ -39,6 +41,10 @@ export function applyCommand(state: GameSnapshot, command: GameCommand): GameSna
       return applyPass(state, command);
     case 'use-goojf':
       return applyUseGoojf(state, command);
+    case 'build':
+      return applyBuild(state, command);
+    case 'sell':
+      return applySell(state, command);
     default: {
       const kind = (command as { readonly kind: string }).kind;
       throw new Error(`unknown command kind: ${kind}`);

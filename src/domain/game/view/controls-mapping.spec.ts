@@ -216,6 +216,16 @@ describe('US-F13.3 controls mapping', () => {
     expect(other.controls.find((c) => c.id === 'accept-trade')).toBeUndefined();
     expect(other.controls.find((c) => c.id === 'trade')?.disabled).toBe(false);
     expect(other.status?.code).toBe('trade-waiting');
+
+    // Awaiting confirmation: initiator answers, recipient and bystanders wait
+    const confirmingSnapshot = snapshot({
+      flow: { kind: 'trade-offer', from: 2, to: 0, stage: 'awaiting-confirmation' },
+    });
+    expect(enabled(confirmingSnapshot, 2)).toEqual(expect.arrayContaining(['accept-trade', 'reject-trade']));
+
+    const recipientWaiting = derive(confirmingSnapshot, 0);
+    expect(recipientWaiting.controls.find((c) => c.id === 'accept-trade')).toBeUndefined();
+    expect(recipientWaiting.status?.code).toBe('trade-waiting');
   });
 
   it('row 11 — turn ended automatically: no Roll, no End-turn button (FR-D5, D16/5)', () => {

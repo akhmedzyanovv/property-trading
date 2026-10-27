@@ -1,6 +1,6 @@
 import type { ControlId } from '../../domain/game/view/controls-mapping';
 import type { PlayerId } from '../../domain/game/player';
-import type { GameSnapshot } from '../../domain/game/game-snapshot';
+import type { GameSnapshot, TradeItems } from '../../domain/game/game-snapshot';
 import type { SpaceId } from '../../domain/board/space';
 import type { GameCommand } from '../../domain/game/commands';
 import { applyCommand } from '../../domain/game/apply-command';
@@ -111,7 +111,16 @@ export class GameSession implements GameStateSource, CommandSink {
    * ineligible/duplicate roller per applyRollOffRoll; turn roll: wrong seat,
    * wrong phase, jailed/bankrupt actor per applyTurnRoll).
    */
-  submit(controlId: ControlId, payload?: { amount?: number; spaceId?: SpaceId }): void {
+  submit(
+    controlId: ControlId,
+    payload?: {
+      amount?: number;
+      spaceId?: SpaceId;
+      to?: PlayerId;
+      offer?: TradeItems;
+      request?: TradeItems;
+    },
+  ): void {
     if (!this.started) {
       throw new Error(`command "${controlId}" cannot be submitted before the game starts`);
     }
@@ -162,6 +171,18 @@ export class GameSession implements GameStateSource, CommandSink {
         throw new Error(`lift-mortgage command requires a valid spaceId, got ${spaceId}`);
       }
       command = { kind: 'lift-mortgage', playerId: me, spaceId };
+    } else if (controlId === 'trade') {
+      const to = payload?.to;
+      const offer = payload?.offer;
+      const request = payload?.request;
+      if (to === undefined || !offer || !request) {
+        throw new Error('trade command requires to, offer, and request payloads');
+      }
+      command = { kind: 'propose-trade', playerId: me, to, offered: offer, requested: request };
+    } else if (controlId === 'accept-trade') {
+      command = { kind: 'accept-trade', playerId: me };
+    } else if (controlId === 'reject-trade') {
+      command = { kind: 'reject-trade', playerId: me };
     } else {
       throw new Error(`command "${controlId}" is not implemented yet — it lands with its own story (F4/…)`);
     }

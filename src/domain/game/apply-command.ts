@@ -9,6 +9,9 @@ import { applyBuild } from './building/apply-build';
 import { applySell } from './building/apply-sell';
 import { applyMortgage } from './mortgage/apply-mortgage';
 import { applyLiftMortgage } from './mortgage/apply-lift-mortgage';
+import { applyProposeTrade } from './trade/apply-propose-trade';
+import { applyAcceptTrade } from './trade/apply-accept-trade';
+import { applyRejectTrade } from './trade/apply-reject-trade';
 
 /**
  * US-F2.3/F3.1/F4.1/F4.2 — the engine command dispatcher, state-based: the same 'roll'
@@ -51,6 +54,12 @@ export function applyCommand(state: GameSnapshot, command: GameCommand): GameSna
       return applyMortgage(state, command);
     case 'lift-mortgage':
       return applyLiftMortgage(state, command);
+    case 'propose-trade':
+      return applyProposeTrade(state, command);
+    case 'accept-trade':
+      return applyAcceptTrade(state, command);
+    case 'reject-trade':
+      return applyRejectTrade(state, command);
     default: {
       const kind = (command as { readonly kind: string }).kind;
       throw new Error(`unknown command kind: ${kind}`);

@@ -29,6 +29,9 @@ export function deriveActionableSituation(state: GameSnapshot, me: PlayerId): Si
       // Escalated debt concerns both participants (UI-5/UI-8, D13).
       return state.flow.debtor === me || state.flow.creditor === me ? 'settlement' : null;
     case 'trade-offer':
+      if (state.flow.stage === 'awaiting-confirmation') {
+        return state.flow.from === me ? 'trade' : null;
+      }
       // Only the offer target answers (UI-3).
       return state.flow.to === me ? 'trade' : null;
     default:

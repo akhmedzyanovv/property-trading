@@ -29,6 +29,6 @@ One file per story under `wiki/features/stories/`.
 
 | Story | Behaviour | Status | Manual check |
 |---|---|---|---|
-| [[us-f09.1-trade-offer-composer\|US-F9.1]] | Composer for cash/property/GOOJF offers; built-up-group guard; double-confirmed atomic execution | Ready | n/a |
+| [[us-f09.1-trade-offer-composer\|US-F9.1]] | Composer for cash/property/GOOJF offers; built-up-group guard; double-confirmed atomic execution | Done (reviewed 2026-10-27) | passed 2026-10-27 |
 | [[us-f09.2-goojf-trade-transfer\|US-F9.2]] | GOOJF sold at a mutually agreed price and immediately usable by the buyer | Ready | n/a |
 | [[us-f09.3-mortgaged-transfer-l4\|US-F9.3]] | Mortgaged deeds transfer player→player only, with the L4 lift-now / keep-mortgaged choice | Ready | n/a |

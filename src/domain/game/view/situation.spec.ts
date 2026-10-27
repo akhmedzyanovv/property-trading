@@ -170,6 +170,17 @@ const CASES: readonly { readonly name: string; readonly state: GameSnapshot; rea
     state: snapshot({ flow: { kind: 'trade-offer', from: 2, to: 3 } }),
     expected: null,
   },
+  // Trade offer awaiting confirmation: only initiator answers.
+  {
+    name: 'trade-offer — awaiting confirmation from me',
+    state: snapshot({ flow: { kind: 'trade-offer', from: 0, to: 2, stage: 'awaiting-confirmation' } }),
+    expected: 'trade',
+  },
+  {
+    name: 'trade-offer — awaiting confirmation from another',
+    state: snapshot({ flow: { kind: 'trade-offer', from: 2, to: 0, stage: 'awaiting-confirmation' } }),
+    expected: null,
+  },
   // 'turn-ended' (row 11, D16/5): automatic, no action.
   {
     name: 'turn-ended — dice passed on',

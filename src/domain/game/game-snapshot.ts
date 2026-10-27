@@ -1,4 +1,5 @@
 import type { SpaceId } from '../board/space';
+import type { CardDeckId } from '../board/cards';
 import type { PlayerId, PlayerState } from './player';
 import type { LogEntry } from './log-entry';
 import type { DecksState, ActiveCard } from './cards/deck-state';
@@ -70,8 +71,25 @@ export type ActiveFlow =
     }
   /** UI-5/UI-8 escalated debt resolution — blocking per D13. */
   | { readonly kind: 'debt-resolution'; readonly debtor: PlayerId; readonly creditor: PlayerId }
-  /** UI-3 open trade offer awaiting the target player. */
-  | { readonly kind: 'trade-offer'; readonly from: PlayerId; readonly to: PlayerId };
+  /** UI-3 open trade offer awaiting counterparty response or initiator confirmation. */
+  | TradeOfferFlow;
+
+/** Items swapped in a trade offer (US-F9.1). */
+export interface TradeItems {
+  readonly cash: number;
+  readonly properties: readonly SpaceId[];
+  readonly goojf: readonly CardDeckId[];
+}
+
+/** Two-phase atomic trade offer flow (US-F9.1, AC-4, FR-K5). */
+export interface TradeOfferFlow {
+  readonly kind: 'trade-offer';
+  readonly from: PlayerId;
+  readonly to: PlayerId;
+  readonly offered?: TradeItems;
+  readonly requested?: TradeItems;
+  readonly stage?: 'proposed' | 'awaiting-confirmation';
+}
 
 /** FR-M4: the game is over; replay/summary flows own the details. */
 export interface Outcome {

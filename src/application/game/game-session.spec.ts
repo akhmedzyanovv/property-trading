@@ -152,10 +152,38 @@ describe('GameSession submit (US-F2.3)', () => {
     expect(() => session.submit('roll')).toThrow(/before the game starts/);
   });
 
-  it('throws for controls other than roll, buy, decline-buy (their stories have not landed)', () => {
+  it('throws for controls other than implemented ones (their stories have not landed)', () => {
     session.start(defaultRoster(3), 0, TOPIC);
-    expect(() => session.submit('trade')).toThrow(/not implemented yet/);
+    expect(() => session.submit('trade')).toThrow(/trade command requires to, offer, and request payloads/);
     expect(() => session.submit('mortgage-lift')).toThrow(/not implemented yet/);
+  });
+
+  it('submits trade, accept-trade, and reject-trade commands routed through interceptor', () => {
+    const sessionWithInterceptor = new GameSession(dice);
+    sessionWithInterceptor.start(defaultRoster(2), 0, TOPIC);
+
+    const intercepted: GameCommand[] = [];
+    sessionWithInterceptor.setCommandInterceptor((cmd) => intercepted.push(cmd));
+
+    sessionWithInterceptor.submit('trade', {
+      to: 1,
+      offer: { cash: 100, properties: [], goojf: [] },
+      request: { cash: 50, properties: [], goojf: [] },
+    });
+    sessionWithInterceptor.submit('accept-trade');
+    sessionWithInterceptor.submit('reject-trade');
+
+    expect(intercepted).toEqual([
+      {
+        kind: 'propose-trade',
+        playerId: 0,
+        to: 1,
+        offered: { cash: 100, properties: [], goojf: [] },
+        requested: { cash: 50, properties: [], goojf: [] },
+      },
+      { kind: 'accept-trade', playerId: 0 },
+      { kind: 'reject-trade', playerId: 0 },
+    ]);
   });
 
   it('submits buy and decline-buy commands for viewer seat and routes through interceptor', () => {

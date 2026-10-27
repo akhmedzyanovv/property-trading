@@ -14,8 +14,8 @@ import { COMMAND_SINK, DICE_SOURCE, GAME_STATE_SOURCE, MY_PLAYER_ID } from './co
 import { RoomSessionStore } from './core/room/room-session-store';
 import { AuctionComponent } from './game/overlays/auction/auction.component';
 import { BuyOfferComponent } from './game/overlays/buy-offer/buy-offer.component';
+import { TradeOfferComposerComponent } from './game/overlays/trade-offer/trade-offer-composer.component';
 import { JailStub } from './game/overlays/situation-stubs/jail-stub';
-import { TradeStub } from './game/overlays/situation-stubs/trade-stub';
 import { SettlementStub } from './game/overlays/situation-stubs/settlement-stub';
 import { InsolvencyStub } from './game/overlays/situation-stubs/insolvency-stub';
 import { SITUATION_OVERLAYS } from './core/game/overlay/situation-overlay.token';
@@ -134,7 +134,7 @@ export const appConfig: ApplicationConfig = {
         'auction': AuctionComponent,
         'buy-offer': BuyOfferComponent,
         'jail': JailStub,
-        'trade': TradeStub,
+        'trade': TradeOfferComposerComponent,
         'settlement': SettlementStub,
         'insolvency': InsolvencyStub,
       } satisfies Record<SituationKind, unknown>,

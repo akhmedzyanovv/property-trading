@@ -203,4 +203,44 @@ describe('formatLogEntry (US-F15.1, US-F6.1)', () => {
     };
     expect(formatLogEntry(liftEntry, players, t)).toBe('Alice lifted the mortgage on Old Kent Road for £33.');
   });
+
+  it('formats trade log entries (US-F9.1)', () => {
+    const tradeAccepted: LogEntry = {
+      id: 'trade-1-p0',
+      kind: 'trade',
+      players: [0, 1],
+      payload: {
+        kind: 'trade',
+        event: 'accepted',
+        playerA: 0,
+        playerB: 1,
+      },
+    };
+    expect(formatLogEntry(tradeAccepted, players, t)).toBe('A trade between Alice and Bob was accepted.');
+
+    const tradeOffered: LogEntry = {
+      id: 'trade-2-p0',
+      kind: 'trade',
+      players: [0, 1],
+      payload: {
+        kind: 'trade',
+        event: 'offered',
+        fromId: 0,
+        toId: 1,
+      },
+    };
+    expect(formatLogEntry(tradeOffered, players, t)).toBe('Alice offers a trade to Bob.');
+
+    const tradeRejected: LogEntry = {
+      id: 'trade-3-p1',
+      kind: 'trade',
+      players: [0, 1],
+      payload: {
+        kind: 'trade',
+        event: 'rejected',
+        playerId: 1,
+      },
+    };
+    expect(formatLogEntry(tradeRejected, players, t)).toBe('Bob rejected the trade offer.');
+  });
 });

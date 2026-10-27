@@ -2,7 +2,7 @@
 
 **Feature:** [[f09-trading]] · **Traces:** FR-K5, FR-K3, UI-3, FR-L4, UI-2, NFR-5, [[decisions]] D3, [[f08-building-selling]], [[f10-mortgages]]
 **Depends on:** [[us-f08.1-even-build-complete-group]] — built-up-group transfer guard reads buildings state
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed 2026-10-27
 
 **As a** player
 **I want** to compose a trade offer for any other player — cash, properties
@@ -19,17 +19,17 @@ actions, so the engine's command validation whitelists trade commands for their
 legitimate owner in the same way the build & sell panel does (UI-2, NFR-5).
 
 **Acceptance criteria:**
-- [ ] The composer lets either side initiate; each offer may contain any cash
+- [x] The composer lets either side initiate; each offer may contain any cash
   amount, any selection of properties and any selection of GOOJF cards.
-- [ ] Non-transferable property (a Site in a built-up group) is greyed with an
+- [x] Non-transferable property (a Site in a built-up group) is greyed with an
   explanatory reason (FR-K3).
-- [ ] Mortgaged property can be added to an offer; the composer then surfaces
+- [x] Mortgaged property can be added to an offer; the composer then surfaces
   the FR-L4 mortgage-handling choice to the recipient (see
   [[us-f09.3-mortgaged-transfer-l4]]).
-- [ ] Execution requires explicit confirmation from both parties and is
+- [x] Execution requires explicit confirmation from both parties and is
   atomic: all-or-nothing, one logged composite command set; a rejected or
   expired offer changes nothing.
-- [ ] Trade acceptance during someone else's turn passes the turn-lock
+- [x] Trade acceptance during someone else's turn passes the turn-lock
   whitelist for that owner only (UI-2 / NFR-5); another player cannot accept
   or modify the offer on their behalf.
 
@@ -60,7 +60,7 @@ balances, A's deed list and each side's GOOJF count.
 **Expected:** a trade only executes after both sides confirm and lands as one
 all-or-nothing event — including when a mortgaged deed needs the L4 decision.
 **Proves:** AC-1, AC-3, AC-4, AC-5; FR-K5, UI-3, NFR-5.
-**Status:** pending
+**Status:** passed 2026-10-27
 
 ### TC-F9.1.2 — Built-up group is not transferable; only the addressee can accept (3 tabs)
 **Kind:** manual · **Needs:** three tabs in one room; a started game seeded so
@@ -84,4 +84,4 @@ both non-active.
 **Expected:** transferability follows the buildings state, and a trade belongs
 to exactly its two parties — a third player can never act on it.
 **Proves:** AC-2, AC-5; FR-K3, UI-3, NFR-5.
-**Status:** pending
+**Status:** passed 2026-10-27

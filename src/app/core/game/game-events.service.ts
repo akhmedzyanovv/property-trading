@@ -97,6 +97,9 @@ export class GameEventsService {
     if (this.overlay.kind() === 'buy-offer' && next !== 'buy-offer') {
       this.overlay.close();
     }
+    if (this.overlay.kind() === 'trade' && snapshot.flow?.kind !== 'trade-offer') {
+      this.overlay.close();
+    }
     this.lastSituation = next;
     // Trigger 2: unseen log deltas for this viewer (confirmed default 2).
     for (const entry of snapshot.log) {
@@ -142,9 +145,13 @@ export class GameEventsService {
         return this.translate.t('toast.auction');
       case 'trade': {
         const flow = snapshot.flow;
-        return flow?.kind === 'trade-offer'
-          ? this.translate.t('toast.trade_offer', { name: nameOf(flow.from) })
-          : this.translate.t('toast.trade_default');
+        if (flow?.kind === 'trade-offer') {
+          if (flow.stage === 'awaiting-confirmation') {
+            return this.translate.t('toast.trade_confirm', { name: nameOf(flow.to) });
+          }
+          return this.translate.t('toast.trade_offer', { name: nameOf(flow.from) });
+        }
+        return this.translate.t('toast.trade_default');
       }
       case 'insolvency':
         return this.translate.t('toast.insolvency');

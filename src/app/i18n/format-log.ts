@@ -164,15 +164,21 @@ export function formatLogEntry(
       break;
 
     case 'trade':
-      return payload.event === 'accepted'
-        ? t('log.trade_accepted', {
-            playerA: nameOf(payload.playerA),
-            playerB: nameOf(payload.playerB),
-          })
-        : t('log.trade_offered', {
-            from: nameOf(payload.fromId),
-            to: nameOf(payload.toId),
-          });
+      if (payload.event === 'accepted') {
+        return t('log.trade_accepted', {
+          playerA: nameOf(payload.playerA),
+          playerB: nameOf(payload.playerB),
+        });
+      }
+      if (payload.event === 'rejected') {
+        return t('log.trade_rejected', {
+          name: nameOf(payload.playerId),
+        });
+      }
+      return t('log.trade_offered', {
+        from: nameOf(payload.fromId),
+        to: nameOf(payload.toId),
+      });
 
     case 'jail':
       if (payload.event === 'use-goojf') {

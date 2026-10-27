@@ -329,6 +329,21 @@ export function deriveControls(state: GameSnapshot, me: PlayerId): ControlsView 
 
     // Row 10 (UI-3): only the target answers; everyone else waits; any-time on.
     case 'trade-offer': {
+      if (flow.stage === 'awaiting-confirmation') {
+        if (me === flow.from) {
+          return {
+            controls: [control('accept-trade'), control('reject-trade'), ...anyTime()],
+            status: null,
+          };
+        }
+        return {
+          controls: anyTime(),
+          status: {
+            code: 'trade-waiting',
+            params: { to: nameOf(state, flow.to), from: nameOf(state, flow.from) },
+          },
+        };
+      }
       if (me === flow.to) {
         return {
           controls: [control('accept-trade'), control('reject-trade'), ...anyTime()],

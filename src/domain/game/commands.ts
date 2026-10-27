@@ -1,9 +1,10 @@
 import type { PlayerId } from './player';
 import type { CardDeckId } from '../board/cards';
 import type { SpaceId } from '../board/space';
+import type { TradeItems } from './game-snapshot';
 
 /**
- * US-F2.3 — engine commands carry their own dice results (NFR-3, ADR-0001
+ * US-F2.3 — engine commands carry their own randomness (NFR-3, ADR-0001
  * "commands carry their own randomness"): every peer replaying the same command
  * sequence derives the identical state, first player included.
  */
@@ -75,6 +76,27 @@ export interface LiftMortgageCommand {
   readonly spaceId: SpaceId;
 }
 
+/** US-F9.1 — proposing a trade offer with cash, properties, and GOOJF cards. */
+export interface ProposeTradeCommand {
+  readonly kind: 'propose-trade';
+  readonly playerId: PlayerId;
+  readonly to: PlayerId;
+  readonly offered: TradeItems;
+  readonly requested: TradeItems;
+}
+
+/** US-F9.1 — accepting a trade offer (recipient in 'proposed', initiator in 'awaiting-confirmation'). */
+export interface AcceptTradeCommand {
+  readonly kind: 'accept-trade';
+  readonly playerId: PlayerId;
+}
+
+/** US-F9.1 — rejecting or cancelling an open trade offer. */
+export interface RejectTradeCommand {
+  readonly kind: 'reject-trade';
+  readonly playerId: PlayerId;
+}
+
 /**
  * The full engine command family. Dispatch is state-based (`applyCommand`
  * inspects the snapshot, not the kind): the same 'roll' family already serves
@@ -90,4 +112,7 @@ export type GameCommand =
   | BuildCommand
   | SellCommand
   | MortgageCommand
-  | LiftMortgageCommand;
+  | LiftMortgageCommand
+  | ProposeTradeCommand
+  | AcceptTradeCommand
+  | RejectTradeCommand;

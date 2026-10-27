@@ -1,0 +1,321 @@
+<div class="trade-composer">
+  <header class="trade-composer__header">
+    <span class="trade-composer__eyebrow">{{ t('trade_composer.title') }}</span>
+    @switch (mode()) {
+      @case ('composer') {
+        <h2 class="trade-composer__title">{{ t('trade_composer.title') }}</h2>
+      }
+      @case ('review') {
+        <h2 class="trade-composer__title">{{ t('trade_composer.stage_proposed', { name: playerName(flow()!.from) }) }}</h2>
+      }
+      @case ('confirm') {
+        <h2 class="trade-composer__title">{{ t('trade_composer.stage_confirm', { name: playerName(flow()!.to) }) }}</h2>
+      }
+      @case ('awaiting_response') {
+        <h2 class="trade-composer__title">{{ t('trade_composer.awaiting_counterparty', { name: playerName(flow()!.to) }) }}</h2>
+      }
+      @case ('bystander') {
+        <h2 class="trade-composer__title">{{ t('trade_composer.bystander_status', { playerA: playerName(flow()!.from), playerB: playerName(flow()!.to) }) }}</h2>
+      }
+    }
+  </header>
+
+  @if (mode() === 'composer') {
+    <!-- Target player selector -->
+    <section class="trade-composer__target-select">
+      <span class="trade-composer__section-label">{{ t('trade_composer.select_player') }}:</span>
+      <div class="trade-composer__partner-buttons">
+        @for (partner of otherPlayers(); track partner.id) {
+          <button
+            type="button"
+            class="trade-composer__partner-btn"
+            [class.trade-composer__partner-btn--active]="targetPlayer()?.id === partner.id"
+            (click)="selectTarget(partner.id)"
+          >
+            {{ partner.name }} ({{ gbp(partner.cash) }})
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- Dual panels: Offering & Requesting -->
+    @if (targetPlayer(); as target) {
+      <div class="trade-composer__panels">
+        <!-- Offering panel -->
+        <div class="trade-composer__panel">
+          <h3 class="trade-composer__panel-title">{{ t('trade_composer.offering') }}</h3>
+          
+          <div class="trade-composer__field">
+            <label for="offered-cash" class="trade-composer__field-label">
+              {{ t('trade_composer.cash') }} (max {{ gbp(myPlayer()?.cash ?? 0) }}):
+            </label>
+            <input
+              id="offered-cash"
+              type="number"
+              min="0"
+              [max]="myPlayer()?.cash ?? 0"
+              class="trade-composer__input"
+              [ngModel]="offeredCash()"
+              (ngModelChange)="onOfferedCashChange($event)"
+            />
+          </div>
+
+          <div class="trade-composer__field">
+            <span class="trade-composer__field-label">{{ t('trade_composer.properties') }}:</span>
+            @if (myProperties().length === 0) {
+              <p class="trade-composer__empty">{{ t('trade_composer.no_properties') }}</p>
+            } @else {
+              <ul class="trade-composer__prop-list">
+                @for (prop of myProperties(); track prop.spaceId) {
+                  <li
+                    class="trade-composer__prop-item"
+                    [class.trade-composer__prop-item--disabled]="!prop.allowed"
+                  >
+                    <label class="trade-composer__prop-label">
+                      <input
+                        type="checkbox"
+                        [disabled]="!prop.allowed"
+                        [checked]="offeredProperties().has(prop.spaceId)"
+                        (change)="toggleOfferedProperty(prop.spaceId)"
+                      />
+                      <span class="trade-composer__prop-name">{{ prop.name }}</span>
+                      @if (prop.isMortgaged) {
+                        <span class="trade-composer__badge trade-composer__badge--mortgaged">
+                          {{ t('trade_composer.mortgaged_badge') }}
+                        </span>
+                      }
+                    </label>
+                    @if (!prop.allowed && prop.reason) {
+                      <span class="trade-composer__reason">{{ prop.reason }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          @if ((myPlayer()?.goojfHeld?.length ?? 0) > 0) {
+            <div class="trade-composer__field">
+              <span class="trade-composer__field-label">{{ t('trade_composer.goojf') }}:</span>
+              <ul class="trade-composer__prop-list">
+                @for (card of myPlayer()!.goojfHeld; track $index) {
+                  <li class="trade-composer__goojf-item">
+                    <label class="trade-composer__prop-label">
+                      <input
+                        type="checkbox"
+                        [checked]="offeredGoojf().includes(card)"
+                        (change)="toggleOfferedGoojf(card)"
+                      />
+                      <span>{{ t('trade_composer.goojf') }} ({{ card }})</span>
+                    </label>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+
+        <!-- Requesting panel -->
+        <div class="trade-composer__panel">
+          <h3 class="trade-composer__panel-title">{{ t('trade_composer.requesting') }}</h3>
+
+          <div class="trade-composer__field">
+            <label for="requested-cash" class="trade-composer__field-label">
+              {{ t('trade_composer.cash') }} (max {{ gbp(target.cash) }}):
+            </label>
+            <input
+              id="requested-cash"
+              type="number"
+              min="0"
+              [max]="target.cash"
+              class="trade-composer__input"
+              [ngModel]="requestedCash()"
+              (ngModelChange)="onRequestedCashChange($event)"
+            />
+          </div>
+
+          <div class="trade-composer__field">
+            <span class="trade-composer__field-label">{{ t('trade_composer.properties') }}:</span>
+            @if (targetProperties().length === 0) {
+              <p class="trade-composer__empty">{{ t('trade_composer.no_properties') }}</p>
+            } @else {
+              <ul class="trade-composer__prop-list">
+                @for (prop of targetProperties(); track prop.spaceId) {
+                  <li
+                    class="trade-composer__prop-item"
+                    [class.trade-composer__prop-item--disabled]="!prop.allowed"
+                  >
+                    <label class="trade-composer__prop-label">
+                      <input
+                        type="checkbox"
+                        [disabled]="!prop.allowed"
+                        [checked]="requestedProperties().has(prop.spaceId)"
+                        (change)="toggleRequestedProperty(prop.spaceId)"
+                      />
+                      <span class="trade-composer__prop-name">{{ prop.name }}</span>
+                      @if (prop.isMortgaged) {
+                        <span class="trade-composer__badge trade-composer__badge--mortgaged">
+                          {{ t('trade_composer.mortgaged_badge') }}
+                        </span>
+                      }
+                    </label>
+                    @if (prop.isMortgaged) {
+                      <span class="trade-composer__l4-note">{{ t('trade_composer.mortgaged_l4_note') }}</span>
+                    }
+                    @if (!prop.allowed && prop.reason) {
+                      <span class="trade-composer__reason">{{ prop.reason }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          @if (target.goojfHeld.length > 0) {
+            <div class="trade-composer__field">
+              <span class="trade-composer__field-label">{{ t('trade_composer.goojf') }}:</span>
+              <ul class="trade-composer__prop-list">
+                @for (card of target.goojfHeld; track $index) {
+                  <li class="trade-composer__goojf-item">
+                    <label class="trade-composer__prop-label">
+                      <input
+                        type="checkbox"
+                        [checked]="requestedGoojf().includes(card)"
+                        (change)="toggleRequestedGoojf(card)"
+                      />
+                      <span>{{ t('trade_composer.goojf') }} ({{ card }})</span>
+                    </label>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="trade-composer__actions">
+        <button
+          type="button"
+          class="trade-composer__btn trade-composer__btn--primary"
+          [disabled]="!canSendOffer()"
+          (click)="sendOffer()"
+        >
+          {{ t('trade_composer.propose_button') }}
+        </button>
+        <button type="button" class="trade-composer__btn trade-composer__btn--secondary" (click)="close()">
+          {{ t('trade_composer.close_button') }}
+        </button>
+      </div>
+    }
+  } @else if (flow(); as currentFlow) {
+    <!-- Review / Confirm / Awaiting / Bystander summary -->
+    <div class="trade-composer__summary-box">
+      <div class="trade-composer__panels">
+        <!-- Offered summary -->
+        <div class="trade-composer__panel">
+          <h3 class="trade-composer__panel-title">
+            {{ playerName(currentFlow.from) }} {{ t('trade_composer.offering') }}
+          </h3>
+          <p class="trade-composer__summary-line">
+            <strong>{{ t('trade_composer.cash') }}:</strong> {{ gbp(offeredCashValue()) }}
+          </p>
+          <div class="trade-composer__summary-line">
+            <strong>{{ t('trade_composer.properties') }}:</strong>
+            @if (offeredPropertiesList().length === 0) {
+              <span> None</span>
+            } @else {
+              <ul class="trade-composer__summary-list">
+                @for (propId of offeredPropertiesList(); track propId) {
+                  <li>
+                    {{ propertyName(propId) }}
+                    @if (isMortgaged(propId)) {
+                      <span class="trade-composer__badge trade-composer__badge--mortgaged">
+                        {{ t('trade_composer.mortgaged_badge') }}
+                      </span>
+                      <span class="trade-composer__l4-note">{{ t('trade_composer.mortgaged_l4_note') }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+          @if (offeredGoojfCount() > 0) {
+            <p class="trade-composer__summary-line">
+              <strong>{{ t('trade_composer.goojf') }}:</strong> {{ offeredGoojfCount() }}
+            </p>
+          }
+        </div>
+
+        <!-- Requested summary -->
+        <div class="trade-composer__panel">
+          <h3 class="trade-composer__panel-title">
+            {{ playerName(currentFlow.from) }} {{ t('trade_composer.requesting') }}
+          </h3>
+          <p class="trade-composer__summary-line">
+            <strong>{{ t('trade_composer.cash') }}:</strong> {{ gbp(requestedCashValue()) }}
+          </p>
+          <div class="trade-composer__summary-line">
+            <strong>{{ t('trade_composer.properties') }}:</strong>
+            @if (requestedPropertiesList().length === 0) {
+              <span> None</span>
+            } @else {
+              <ul class="trade-composer__summary-list">
+                @for (propId of requestedPropertiesList(); track propId) {
+                  <li>
+                    {{ propertyName(propId) }}
+                    @if (isMortgaged(propId)) {
+                      <span class="trade-composer__badge trade-composer__badge--mortgaged">
+                        {{ t('trade_composer.mortgaged_badge') }}
+                      </span>
+                      <span class="trade-composer__l4-note">{{ t('trade_composer.mortgaged_l4_note') }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+          @if (requestedGoojfCount() > 0) {
+            <p class="trade-composer__summary-line">
+              <strong>{{ t('trade_composer.goojf') }}:</strong> {{ requestedGoojfCount() }}
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions according to mode -->
+    <div class="trade-composer__actions">
+      @switch (mode()) {
+        @case ('review') {
+          <button type="button" class="trade-composer__btn trade-composer__btn--primary" (click)="accept()">
+            {{ t('trade_composer.accept_button') }}
+          </button>
+          <button type="button" class="trade-composer__btn trade-composer__btn--danger" (click)="reject()">
+            {{ t('trade_composer.reject_button') }}
+          </button>
+        }
+        @case ('confirm') {
+          <button type="button" class="trade-composer__btn trade-composer__btn--primary" (click)="accept()">
+            {{ t('trade_composer.confirm_button') }}
+          </button>
+          <button type="button" class="trade-composer__btn trade-composer__btn--danger" (click)="reject()">
+            {{ t('trade_composer.reject_button') }}
+          </button>
+        }
+        @case ('awaiting_response') {
+          <button type="button" class="trade-composer__btn trade-composer__btn--danger" (click)="reject()">
+            {{ t('trade_composer.reject_button') }}
+          </button>
+          <button type="button" class="trade-composer__btn trade-composer__btn--secondary" (click)="close()">
+            {{ t('trade_composer.close_button') }}
+          </button>
+        }
+        @case ('bystander') {
+          <button type="button" class="trade-composer__btn trade-composer__btn--secondary" (click)="close()">
+            {{ t('trade_composer.close_button') }}
+          </button>
+        }
+      }
+    </div>
+  }
+</div>

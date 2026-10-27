@@ -1,7 +1,7 @@
 import type { PlayerId } from './player';
 import type { SpaceId } from '../board/space';
 import type { CardNumber } from '../board/cards';
-import type { BuildingLevel } from './game-snapshot';
+import type { BuildingLevel, TradeItems } from './game-snapshot';
 
 /**
  * US-F13.4: the engine-authored family of a log entry (UI-13). One kind per
@@ -133,6 +133,8 @@ export interface TradeAcceptedPayload {
   readonly event: 'accepted';
   readonly playerA: PlayerId;
   readonly playerB: PlayerId;
+  readonly offered?: TradeItems;
+  readonly requested?: TradeItems;
 }
 
 export interface TradeOfferedPayload {
@@ -142,7 +144,13 @@ export interface TradeOfferedPayload {
   readonly toId: PlayerId;
 }
 
-export type TradeLogPayload = TradeAcceptedPayload | TradeOfferedPayload;
+export interface TradeRejectedPayload {
+  readonly kind: 'trade';
+  readonly event: 'rejected';
+  readonly playerId: PlayerId;
+}
+
+export type TradeLogPayload = TradeAcceptedPayload | TradeOfferedPayload | TradeRejectedPayload;
 
 export interface JailLogPayload {
   readonly kind: 'jail';

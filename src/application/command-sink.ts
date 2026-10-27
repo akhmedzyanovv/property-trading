@@ -1,5 +1,7 @@
 import type { ControlId } from '../domain/game/view/controls-mapping';
 import type { SpaceId } from '../domain/board/space';
+import type { PlayerId } from '../domain/game/player';
+import type { TradeItems } from '../domain/game/game-snapshot';
 
 /**
  * Port for submitting a game command chosen by the US-F13.3 controls mapping
@@ -9,5 +11,14 @@ import type { SpaceId } from '../domain/board/space';
  * cross-peer transport (WebRTC mesh, F12.1) extends this to remote seats.
  */
 export interface CommandSink {
-  submit(controlId: ControlId, payload?: { amount?: number; spaceId?: SpaceId }): void;
+  submit(
+    controlId: ControlId,
+    payload?: {
+      amount?: number;
+      spaceId?: SpaceId;
+      to?: PlayerId;
+      offer?: TradeItems;
+      request?: TradeItems;
+    },
+  ): void;
 }

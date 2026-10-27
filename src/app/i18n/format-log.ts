@@ -95,6 +95,13 @@ export function formatLogEntry(
       });
 
     case 'rent':
+      if (payload.mortgaged || payload.exemptReason === 'mortgaged' || payload.amount === 0) {
+        return t('log.rent_mortgaged', {
+          payer: nameOf(payload.payerId),
+          recipient: nameOf(payload.recipientId),
+          space: payload.spaceName ?? 'Property',
+        });
+      }
       return t('log.rent', {
         payer: nameOf(payload.payerId),
         recipient: nameOf(payload.recipientId),

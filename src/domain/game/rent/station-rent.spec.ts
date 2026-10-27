@@ -175,7 +175,7 @@ describe('US-F5.2 landing station rent collection reducer (applyStationRentLandi
     expect(result.turn?.doublesCount).toBe(1);
   });
 
-  it('does nothing when landing on self-owned station or mortgaged station (£0 rent)', () => {
+  it('US-F5.4: landing on mortgaged station logs zero-rent without cash change (AC-1, AC-3)', () => {
     const selfOwned = testState({
       ownership: { 5: 0 },
       turn: { player: 0, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 },
@@ -192,7 +192,14 @@ describe('US-F5.2 landing station rent collection reducer (applyStationRentLandi
     const resultMortgaged = applyStationRentLanding(mortgaged, 5 as SpaceId, false);
     expect(resultMortgaged.players[0].cash).toBe(1500);
     expect(resultMortgaged.players[1].cash).toBe(1500);
-    expect(resultMortgaged.log.length).toBe(mortgaged.log.length);
+    expect(resultMortgaged.log.length).toBe(mortgaged.log.length + 1);
+    expect(resultMortgaged.log.at(-1)?.payload).toEqual({
+      kind: 'rent',
+      payerId: 0,
+      recipientId: 1,
+      amount: 0,
+      exemptReason: 'mortgaged',
+    });
   });
 
   it('throws descriptive solvency error when player cannot afford rent (pre-F5.5 / D13)', () => {

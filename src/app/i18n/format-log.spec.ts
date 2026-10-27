@@ -243,4 +243,40 @@ describe('formatLogEntry (US-F15.1, US-F6.1)', () => {
     };
     expect(formatLogEntry(tradeRejected, players, t)).toBe('Bob rejected the trade offer.');
   });
+
+  it('formats rent log entries including mortgaged zero-rent (US-F5.4, US-F5.1)', () => {
+    const normalRent: LogEntry = {
+      id: 'rent-1-p0',
+      kind: 'rent',
+      players: [0, 1],
+      payload: {
+        kind: 'rent',
+        payerId: 0,
+        recipientId: 1,
+        amount: 50,
+      },
+    };
+    expect(formatLogEntry(normalRent, players, t)).toBe(
+      'Alice paid £50 rent to Bob — collected automatically, no roll blocked (D9).',
+    );
+
+    const mortgagedRent: LogEntry = {
+      id: 'rent-2-p0',
+      kind: 'rent',
+      players: [0, 1],
+      payload: {
+        kind: 'rent',
+        payerId: 0,
+        recipientId: 1,
+        amount: 0,
+        mortgaged: true,
+        spaceId: 1,
+        spaceName: 'Old Kent Road',
+        exemptReason: 'mortgaged',
+      },
+    };
+    const formatted = formatLogEntry(mortgagedRent, players, t);
+    expect(formatted).toContain('mortgaged — no rent due');
+    expect(formatted).toBe('Old Kent Road is mortgaged — no rent due.');
+  });
 });

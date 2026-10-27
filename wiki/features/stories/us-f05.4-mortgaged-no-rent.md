@@ -2,7 +2,7 @@
 
 **Feature:** [[f05-rent]] · **Traces:** FR-F5, FR-L3, [[f10-mortgages]], [[glossary]] Mortgage
 **Depends on:** [[us-f10.1-mortgage-property]] — zero rent only exists for a mortgaged deed
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed 2026-10-27
 
 **As a** payer landing on a mortgaged property
 **I want** to owe nothing to its owner **so that** mortgages visibly neutralise
@@ -19,12 +19,12 @@ only. The payer must see the reason on screen ([[f13-game-screen]] notifications
 UI-6/UI-13), not just silently pay zero.
 
 **Acceptance criteria:**
-- [ ] No rent is charged or collected for a mortgaged property, whatever its
+- [x] No rent is charged or collected for a mortgaged property, whatever its
   type or group (FR-F5, FR-L3).
-- [ ] A mortgaged Site does not block the improved/deed-schedule rent of its
+- [x] A mortgaged Site does not block the improved/deed-schedule rent of its
   unborrowed neighbours — it only suppresses group-related effects (F5
   US-F5.1 doubling; group buildings are dealt with in [[f10-mortgages]]).
-- [ ] The payer's view clearly shows "mortgaged — no rent due".
+- [x] The payer's view clearly shows "mortgaged — no rent due".
 
 **Testing use cases:**
 
@@ -52,4 +52,4 @@ cash; note B's cash before each landing.
 explicit reason for the payer, and no collateral damage to its group's other
 deed-schedule rents.
 **Proves:** AC-1, AC-2, AC-3; FR-F5, FR-L3.
-**Status:** pending
+**Status:** passed 2026-10-27

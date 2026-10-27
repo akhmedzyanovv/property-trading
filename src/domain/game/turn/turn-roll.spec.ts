@@ -637,7 +637,7 @@ describe('US-F5.1 turn roll — Site rent on landing', () => {
     });
   });
 
-  it('charges £0 and appends no rent log when landed site is mortgaged', () => {
+  it('charges £0 and appends mortgaged zero-rent log when landed site is mortgaged (US-F5.4)', () => {
     const base = replay([...rollOffFor(3)]);
     const stateWithOwnership: GameSnapshot = {
       ...base,
@@ -648,7 +648,13 @@ describe('US-F5.1 turn roll — Site rent on landing', () => {
 
     expect(final.players[0].cash).toBe(1500);
     expect(final.players[1].cash).toBe(1500);
-    expect(final.log.some((e) => e.kind === 'rent')).toBe(false);
+    expect(final.log.find((e) => e.kind === 'rent')?.payload).toEqual({
+      kind: 'rent',
+      payerId: 0,
+      recipientId: 1,
+      amount: 0,
+      exemptReason: 'mortgaged',
+    });
   });
 
   it('does not charge rent when landing on own site', () => {
@@ -768,7 +774,7 @@ describe('US-F5.2 turn roll — Station rent on landing', () => {
     });
   });
 
-  it('charges £0 and appends no rent log when landed station is mortgaged', () => {
+  it('charges £0 and appends mortgaged zero-rent log when landed station is mortgaged (US-F5.4)', () => {
     const base = replay([...rollOffFor(3)]);
     const stateWithOwnership: GameSnapshot = {
       ...base,
@@ -779,7 +785,13 @@ describe('US-F5.2 turn roll — Station rent on landing', () => {
 
     expect(final.players[0].cash).toBe(1500);
     expect(final.players[1].cash).toBe(1500);
-    expect(final.log.some((e) => e.kind === 'rent')).toBe(false);
+    expect(final.log.find((e) => e.kind === 'rent')?.payload).toEqual({
+      kind: 'rent',
+      payerId: 0,
+      recipientId: 1,
+      amount: 0,
+      exemptReason: 'mortgaged',
+    });
   });
 
   it('does not charge rent when landing on own station', () => {
@@ -894,7 +906,7 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
     });
   });
 
-  it('charges £0 and appends no rent log when landed utility is mortgaged', () => {
+  it('charges £0 and appends mortgaged zero-rent log when landed utility is mortgaged (US-F5.4)', () => {
     const base = replay([...rollOffFor(3)]);
     const stateWithOwnership: GameSnapshot = {
       ...base,
@@ -906,7 +918,13 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
 
     expect(final.players[0].cash).toBe(1500);
     expect(final.players[1].cash).toBe(1500);
-    expect(final.log.some((e) => e.kind === 'rent')).toBe(false);
+    expect(final.log.find((e) => e.kind === 'rent')?.payload).toEqual({
+      kind: 'rent',
+      payerId: 0,
+      recipientId: 1,
+      amount: 0,
+      exemptReason: 'mortgaged',
+    });
   });
 
   it('does not charge rent when landing on own utility', () => {

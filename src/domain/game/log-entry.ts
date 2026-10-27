@@ -57,6 +57,10 @@ export interface RentLogPayload {
   readonly payerId: PlayerId;
   readonly recipientId: PlayerId;
   readonly amount: number;
+  readonly mortgaged?: boolean;
+  readonly spaceId?: SpaceId;
+  readonly spaceName?: string;
+  readonly exemptReason?: 'mortgaged';
 }
 
 export interface TaxLogPayload {

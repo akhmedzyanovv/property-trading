@@ -99,6 +99,27 @@ export function applyStationRentLanding(
     return concludeLanding(state, rolledDoubles);
   }
 
+  // US-F5.4 (FR-F5, AC-1, AC-3): Landing on an opponent's mortgaged Station charges £0 and logs explicit event.
+  if (state.mortgaged[dest] === true) {
+    const rentLog: LogEntry = {
+      id: `rent-${state.log.length}-p${payerId}`,
+      kind: 'rent',
+      players: [payerId, ownerId],
+      payload: {
+        kind: 'rent',
+        payerId,
+        recipientId: ownerId,
+        amount: 0,
+        exemptReason: 'mortgaged',
+      },
+    };
+    const stateWithLog: GameSnapshot = {
+      ...state,
+      log: [...state.log, rentLog],
+    };
+    return concludeLanding(stateWithLog, rolledDoubles);
+  }
+
   const rent = calculateStationRent(state, dest);
   if (rent === 0) {
     return concludeLanding(state, rolledDoubles);

@@ -186,6 +186,7 @@ export const MESSAGES_EN = {
   'log.salary': '{name} collected the {amount} GO salary.',
   'log.buy': '{name} bought {space} for {amount}.',
   'log.rent': '{payer} paid {amount} rent to {recipient} — collected automatically, no roll blocked (D9).',
+  'log.rent_mortgaged': '{space} is mortgaged — no rent due.',
   'log.tax': '{name} paid {amount} tax.',
   'log.card_chance': '{name} draws a Chance card: "{title}".',
   'log.card_chest': '{name} draws a Community Chest card: "{title}".',

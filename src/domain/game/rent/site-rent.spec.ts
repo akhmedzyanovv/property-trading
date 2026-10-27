@@ -223,7 +223,44 @@ describe('US-F5.1 landing rent collection reducer (applySiteRentLanding)', () =>
     const resultMortgaged = applySiteRentLanding(mortgaged, 1 as SpaceId, false);
     expect(resultMortgaged.players[0].cash).toBe(1500);
     expect(resultMortgaged.players[1].cash).toBe(1500);
-    expect(resultMortgaged.log.length).toBe(mortgaged.log.length);
+    expect(resultMortgaged.log.length).toBe(mortgaged.log.length + 1);
+    const rentEntry = resultMortgaged.log[resultMortgaged.log.length - 1];
+    expect(rentEntry.kind).toBe('rent');
+    expect(rentEntry.payload).toEqual({
+      kind: 'rent',
+      payerId: 0,
+      recipientId: 1,
+      amount: 0,
+      exemptReason: 'mortgaged',
+    });
+  });
+
+  it('US-F5.4: mortgaged site charges no rent, unmortgaged neighbor charges base rent (AC-1, AC-2, AC-3)', () => {
+    // Player 1 owns complete Brown group (1 & 3); 1 is mortgaged, 3 is unmortgaged
+    const state = testState({
+      ownership: { 1: 1, 3: 1 },
+      mortgaged: { 1: true },
+      turn: { player: 0, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 },
+    });
+
+    // AC-1: landing on mortgaged site 1 charges 0
+    expect(calculateSiteRent(state, 1 as SpaceId)).toBe(0);
+    const landedMortgaged = applySiteRentLanding(state, 1 as SpaceId, false);
+    expect(landedMortgaged.players[0].cash).toBe(1500);
+    expect(landedMortgaged.players[1].cash).toBe(1500);
+    expect(landedMortgaged.log.at(-1)?.payload).toEqual({
+      kind: 'rent',
+      payerId: 0,
+      recipientId: 1,
+      amount: 0,
+      exemptReason: 'mortgaged',
+    });
+
+    // AC-2: landing on unmortgaged neighbor site 3 charges base unimproved rent (not doubled £8, but base £4)
+    expect(calculateSiteRent(state, 3 as SpaceId)).toBe(4);
+    const landedUnmortgaged = applySiteRentLanding(state, 3 as SpaceId, false);
+    expect(landedUnmortgaged.players[0].cash).toBe(1500 - 4);
+    expect(landedUnmortgaged.players[1].cash).toBe(1500 + 4);
   });
 
   it('throws descriptive solvency error when player cannot afford rent (pre-F5.5 / D13)', () => {

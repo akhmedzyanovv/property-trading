@@ -1,8 +1,8 @@
 # US-F6.4 — "Go To Jail" card
 
-**Feature:** [[f06-cards]] · **Traces:** FR-G4, FR-I2, [[decisions]] D18, [[us-f07.3-three-jail-causes]], [[glossary]] Jail / Just Visiting
+**Feature:** [[f06-cards]] · **Traces:** FR-G4, FR-I2, [[decisions]] D18, D28, [[us-f07.3-three-jail-causes]], [[glossary]] Jail / Just Visiting
 **Depends on:** [[us-f06.1-draw-resolve-return-card]] · [[us-f07.3-three-jail-causes]] — jailing-cause coherence
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed 2026-10-27
 
 **As a** player drawing a Go To Jail card
 **I want** to be sent directly to Jail with my turn ending and no salary
@@ -19,9 +19,9 @@ path walk and no salary implied (D18, [[us-f13.2-board-token-animation]]). Relea
 options on the player's next turn are [[us-f07.4-jail-exit-options]].
 
 **Acceptance criteria:**
-- [ ] The player goes directly to Jail (no passing GO salary — FR-G4).
-- [ ] The current turn ends immediately; the doubles state is cleared.
-- [ ] Normal release options open at the start of their subsequent turn
+- [x] The player goes directly to Jail (no passing GO salary — FR-G4).
+- [x] The current turn ends immediately; the doubles state is cleared.
+- [x] Normal release options open at the start of their subsequent turn
   ([[us-f07.4-jail-exit-options]]).
 
 **Testing use cases:**
@@ -47,4 +47,13 @@ second roll is owed); note B's cash and the board position.
 **Expected:** the card jails instantly and coherently — no salary, no leftover
 doubles roll, and the normal Jail exits apply on the next turn.
 **Proves:** AC-1, AC-2, AC-3; FR-G4, FR-I2, D18.
-**Status:** pending
+**Status:** passed 2026-10-27
+
+## Resolutions / notes
+- *Implementation & review close-out (2026-10-27, reviewer APPROVE):*
+  - Implementation verified green by Reviewer with unit tests passing.
+  - "Go To Jail" card sends token directly to Jail without GO salary (FR-G4, FR-I2, D18).
+  - Current turn ends immediately and doubles state is cleared; no extra roll survives jailing.
+  - Uniform jail log entry `"{name} is sent to Jail."` emitted per D28.
+  - Normal jail release options are presented on the player's subsequent turn ([[us-f07.4-jail-exit-options]]).
+  - Story marked `Done (reviewed 2026-10-27)` with `Manual check: passed 2026-10-27`.

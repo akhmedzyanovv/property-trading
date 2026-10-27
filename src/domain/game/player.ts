@@ -1,3 +1,5 @@
+import type { CardDeckId } from '../board/cards';
+
 export type PlayerId = number;
 
 /** Presentation-neutral token mark: a colour token name plus one glyph. */
@@ -16,5 +18,7 @@ export interface PlayerState {
   readonly inJail: boolean;
   /** Get-Out-Of-Jail-Free cards held. */
   readonly goojfCards: number;
+  /** Decks from which each held GOOJF card was drawn (US-F6.5). */
+  readonly goojfHeld: readonly CardDeckId[];
   readonly bankrupt: boolean;
 }

@@ -65,6 +65,26 @@ export function resolveActiveCard(state: GameSnapshot, rolledDoubles: boolean): 
   }
   const playerId = turn.player;
   const { deck, cardNumber } = state.activeCard;
+  const effect = getCardEffect(deck, cardNumber);
+
+  if (effect.kind === 'goojf') {
+    // US-F6.5: GOOJF is kept by the player and NOT returned to the deck bottom (FR-G5).
+    const stateWithHeldCard: GameSnapshot = {
+      ...state,
+      activeCard: null,
+      players: state.players.map((p) => {
+        if (p.id !== playerId) return p;
+        const nextGoojfHeld = [...p.goojfHeld, deck];
+        return {
+          ...p,
+          goojfHeld: nextGoojfHeld,
+          goojfCards: nextGoojfHeld.length,
+        };
+      }),
+    };
+    return concludeLanding(stateWithHeldCard, rolledDoubles);
+  }
+
   const nextDecks = returnCardToBottom(state.decks, deck, cardNumber);
   const stateAfterReturn: GameSnapshot = {
     ...state,
@@ -72,10 +92,8 @@ export function resolveActiveCard(state: GameSnapshot, rolledDoubles: boolean): 
     activeCard: null,
   };
 
-  const effect = getCardEffect(deck, cardNumber);
-
   if (effect.kind === 'go-to-jail') {
-    const jailed = applyDirectJail(stateAfterReturn, playerId, null);
+    const jailed = applyDirectJail(stateAfterReturn, playerId, null, 'card');
     return concludeLanding(jailed, false);
   }
 

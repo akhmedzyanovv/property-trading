@@ -175,6 +175,9 @@ export function formatLogEntry(
           });
 
     case 'jail':
+      if (payload.event === 'use-goojf') {
+        return t('log.jail_goojf', { name: nameOf(payload.playerId) });
+      }
       if (payload.source === 'go-to-jail') {
         return t('log.jail_corner', { name: nameOf(payload.playerId) });
       }

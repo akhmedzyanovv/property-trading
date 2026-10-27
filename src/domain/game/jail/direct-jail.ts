@@ -31,6 +31,7 @@ export function applyDirectJail(
   state: GameSnapshot,
   playerId: PlayerId,
   dice: readonly [number, number] | null,
+  source?: 'go-to-jail' | 'doubles' | 'card',
 ): GameSnapshot {
   const jailed = state.players.find((p) => p.id === playerId);
   if (jailed === undefined) {
@@ -49,7 +50,7 @@ export function applyDirectJail(
     payload: {
       kind: 'jail',
       playerId,
-      source: dice !== null ? 'doubles' : 'go-to-jail',
+      source: source ?? (dice !== null ? 'doubles' : 'go-to-jail'),
     },
     players: [playerId],
   };

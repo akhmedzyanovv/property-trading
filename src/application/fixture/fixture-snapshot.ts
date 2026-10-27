@@ -26,6 +26,7 @@ const PLAYER_SEEDS: readonly Omit<PlayerState, 'id'>[] = [
     cash: START_CASH,
     inJail: true,
     goojfCards: 0,
+    goojfHeld: [],
     bankrupt: false,
   },
   {
@@ -35,6 +36,7 @@ const PLAYER_SEEDS: readonly Omit<PlayerState, 'id'>[] = [
     cash: 0,
     inJail: false,
     goojfCards: 0,
+    goojfHeld: [],
     bankrupt: true,
   },
   {
@@ -43,9 +45,10 @@ const PLAYER_SEEDS: readonly Omit<PlayerState, 'id'>[] = [
     cash: START_CASH,
     inJail: false,
     goojfCards: 2,
+    goojfHeld: ['chance', 'chest'],
     bankrupt: false,
   },
-  { name: 'Dario', mark: { colour: 'purple', glyph: 'D' }, cash: START_CASH, inJail: false, goojfCards: 0, bankrupt: false },
+  { name: 'Dario', mark: { colour: 'purple', glyph: 'D' }, cash: START_CASH, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
   {
     // Visiting contrast: on space 10 without being jailed (FR-I6).
     name: 'Eva',
@@ -53,9 +56,10 @@ const PLAYER_SEEDS: readonly Omit<PlayerState, 'id'>[] = [
     cash: START_CASH,
     inJail: false,
     goojfCards: 0,
+    goojfHeld: [],
     bankrupt: false,
   },
-  { name: 'Femi', mark: { colour: 'green', glyph: 'F' }, cash: START_CASH, inJail: false, goojfCards: 1, bankrupt: false },
+  { name: 'Femi', mark: { colour: 'green', glyph: 'F' }, cash: START_CASH, inJail: false, goojfCards: 1, goojfHeld: ['chance'], bankrupt: false },
 ];
 
 /** Demo viewer seat (Alice). */
@@ -294,7 +298,7 @@ function scenarioState(key: FixtureScenarioKey): {
       };
     case 'jailed-turn':
       return {
-        players: players.map((p) => (p.id === 0 ? { ...p, inJail: true, goojfCards: 1 } : p)),
+        players: players.map((p) => (p.id === 0 ? { ...p, inJail: true, goojfCards: 1, goojfHeld: ['chance'] } : p)),
         turn: turnFor(0),
         flow: null,
         outcome: null,
@@ -303,7 +307,7 @@ function scenarioState(key: FixtureScenarioKey): {
       };
     case 'jailed-turn-no-goojf':
       return {
-        players: players.map((p) => (p.id === 0 ? { ...p, inJail: true, goojfCards: 0 } : p)),
+        players: players.map((p) => (p.id === 0 ? { ...p, inJail: true, goojfCards: 0, goojfHeld: [] } : p)),
         turn: turnFor(0),
         flow: null,
         outcome: null,

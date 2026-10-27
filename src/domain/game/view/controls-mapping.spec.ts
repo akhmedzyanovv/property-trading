@@ -19,9 +19,10 @@ const ALICE: PlayerState = {
   cash: 1500,
   inJail: false,
   goojfCards: 0,
+  goojfHeld: [],
   bankrupt: false,
 };
-const CHIARA: PlayerState = { ...ALICE, id: 2, name: 'Chiara', goojfCards: 2 };
+const CHIARA: PlayerState = { ...ALICE, id: 2, name: 'Chiara', goojfCards: 2, goojfHeld: ['chance', 'chest'] };
 const DARIO: PlayerState = { ...ALICE, id: 3, name: 'Dario' };
 
 /** Minimal valid snapshot with the knobs that matter to the mapping. */
@@ -163,7 +164,7 @@ describe('US-F13.3 controls mapping', () => {
 
   it('row 6 — jailed turn: exactly Pay £50 / Use GOOJF / Roll plus any-time (FR-I5)', () => {
     const state = snapshot({
-      players: [{ ...ALICE, inJail: true, goojfCards: 1 }, CHIARA, DARIO],
+      players: [{ ...ALICE, inJail: true, goojfCards: 1, goojfHeld: ['chance'] }, CHIARA, DARIO],
     });
     expect(enabled(state)).toEqual(expect.arrayContaining(['pay-jail', 'use-goojf', 'roll']));
     expect(derive(state).status).toBeNull();
@@ -330,7 +331,7 @@ describe('US-F13.3 controls mapping', () => {
       snapshot({ flow: { kind: 'auction', slot: 0, highBidder: null, passed: [], currentBid: 0, cause: 'decline' } }),
       snapshot({ flow: { kind: 'auction', slot: 2, highBidder: 2, passed: [0], currentBid: 10, cause: 'decline' } }),
       snapshot({ turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 } }),
-      snapshot({ players: [{ ...ALICE, inJail: true, goojfCards: 1 }, CHIARA, DARIO] }),
+      snapshot({ players: [{ ...ALICE, inJail: true, goojfCards: 1, goojfHeld: ['chance'] }, CHIARA, DARIO] }),
       snapshot({
         players: [{ ...ALICE, inJail: true }, CHIARA, DARIO],
         turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 },

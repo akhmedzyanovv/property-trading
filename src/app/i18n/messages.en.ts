@@ -187,6 +187,7 @@ export const MESSAGES_EN = {
   'log.jail_corner': '{name} was moved to jail by the Go-To-Jail corner.',
   'log.jail_turn_start': '{name} starts a jailed turn.',
   'log.jail_fine': '{name} charged the {amount} jail fine.',
+  'log.jail_goojf': '{name} used a Get Out of Jail Free card and was released.',
   'log.jail_sent': '{name} is sent to Jail.',
   'log.conn_joined': '{name} joined the room.',
   'log.conn_reconnected': '{name} reconnected — the board self-healed from state replay (F12 posture).',

@@ -84,6 +84,7 @@ export function createInitialGameState(
     cash: START_CASH,
     inJail: false,
     goojfCards: 0,
+    goojfHeld: [],
     bankrupt: false,
   }));
   const positions: Partial<Record<number, 0>> = {};

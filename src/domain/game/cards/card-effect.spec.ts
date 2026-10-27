@@ -15,6 +15,7 @@ describe('US-F6.2 pure card effects and movement helpers', () => {
     expect(getCardEffect('chance', 3)).toEqual({ kind: 'advance-to-space', destination: 11 });
     expect(getCardEffect('chance', 4)).toEqual({ kind: 'advance-to-nearest', target: 'utility' });
     expect(getCardEffect('chance', 5)).toEqual({ kind: 'advance-to-nearest', target: 'station' });
+    expect(getCardEffect('chance', 7)).toEqual({ kind: 'goojf' });
     expect(getCardEffect('chance', 8)).toEqual({ kind: 'move-back', count: 3 });
     expect(getCardEffect('chance', 9)).toEqual({ kind: 'go-to-jail' });
     expect(getCardEffect('chance', 12)).toEqual({ kind: 'advance-to-space', destination: 5 });
@@ -27,6 +28,7 @@ describe('US-F6.2 pure card effects and movement helpers', () => {
 
   it('maps community chest cards correctly', () => {
     expect(getCardEffect('chest', 1)).toEqual({ kind: 'advance-to-space', destination: 0 });
+    expect(getCardEffect('chest', 5)).toEqual({ kind: 'goojf' });
     expect(getCardEffect('chest', 6)).toEqual({ kind: 'go-to-jail' });
     expect(getCardEffect('chest', 2)).toEqual({ kind: 'other' });
     expect(getCardEffect('chest', 16)).toEqual({ kind: 'other' });

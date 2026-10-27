@@ -170,6 +170,9 @@ describe('GameSession submit (US-F2.3)', () => {
 
     sessionWithInterceptor.submit('decline-buy');
     expect(intercepted.at(-1)).toEqual({ kind: 'decline-buy', playerId: 0 });
+
+    sessionWithInterceptor.submit('use-goojf');
+    expect(intercepted.at(-1)).toEqual({ kind: 'use-goojf', playerId: 0 });
   });
 
   it('applies the viewer seat roll with the port dice; records the command; pushes (AC-3)', () => {

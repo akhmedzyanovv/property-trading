@@ -123,6 +123,7 @@ describe('no human Banker (FR-A2 posture, pinned)', () => {
       'bankrupt',
       'cash',
       'goojfCards',
+      'goojfHeld',
       'id',
       'inJail',
       'mark',

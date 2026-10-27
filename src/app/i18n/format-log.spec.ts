@@ -67,4 +67,34 @@ describe('formatLogEntry (US-F15.1, US-F6.1)', () => {
     };
     expect(formatLogEntry(rollEntry, players, t)).toBe('Alice rolled 2 + 3 = 5.');
   });
+
+  it('formats Go To Jail card log as uniform jail sent entry (US-F6.4 / D28)', () => {
+    const jailEntry: LogEntry = {
+      id: 'jail-1-p0',
+      kind: 'jail',
+      players: [0],
+      payload: {
+        kind: 'jail',
+        playerId: 0,
+        source: 'card',
+      },
+    };
+    expect(formatLogEntry(jailEntry, players, t)).toBe('Alice is sent to Jail.');
+  });
+
+  it('formats use-goojf log (US-F6.5)', () => {
+    const goojfEntry: LogEntry = {
+      id: 'jail-2-p1',
+      kind: 'jail',
+      players: [1],
+      payload: {
+        kind: 'jail',
+        event: 'use-goojf',
+        playerId: 1,
+      },
+    };
+    expect(formatLogEntry(goojfEntry, players, t)).toBe(
+      'Bob used a Get Out of Jail Free card and was released.',
+    );
+  });
 });

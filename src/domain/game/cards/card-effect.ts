@@ -10,6 +10,7 @@ export type CardEffect =
   | { readonly kind: 'advance-to-nearest'; readonly target: 'utility' | 'station' }
   | { readonly kind: 'move-back'; readonly count: number }
   | { readonly kind: 'go-to-jail' }
+  | { readonly kind: 'goojf' }
   | { readonly kind: 'other' };
 
 export const CARD_STATION_SPACES: readonly SpaceId[] = [5, 15, 25, 35];
@@ -52,6 +53,8 @@ export function getCardEffect(deck: CardDeckId, cardNumber: CardNumber): CardEff
         return { kind: 'advance-to-nearest', target: 'utility' };
       case 5:
         return { kind: 'advance-to-nearest', target: 'station' };
+      case 7:
+        return { kind: 'goojf' };
       case 8:
         return { kind: 'move-back', count: 3 };
       case 9:
@@ -69,6 +72,8 @@ export function getCardEffect(deck: CardDeckId, cardNumber: CardNumber): CardEff
     switch (cardNumber) {
       case 1:
         return { kind: 'advance-to-space', destination: 0 }; // GO
+      case 5:
+        return { kind: 'goojf' };
       case 6:
         return { kind: 'go-to-jail' };
       default:
@@ -121,6 +126,7 @@ export function resolveCardMovement(
         isBackwards: false,
       };
     }
+    case 'goojf':
     case 'other': {
       return {
         dest: from,

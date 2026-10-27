@@ -135,6 +135,8 @@ export class GameSession implements GameStateSource, CommandSink {
       command = { kind: 'bid', playerId: me, amount };
     } else if (controlId === 'pass') {
       command = { kind: 'pass', playerId: me };
+    } else if (controlId === 'use-goojf') {
+      command = { kind: 'use-goojf', playerId: me };
     } else {
       throw new Error(`command "${controlId}" is not implemented yet — it lands with its own story (F4/…)`);
     }

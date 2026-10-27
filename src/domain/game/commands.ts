@@ -1,4 +1,5 @@
 import type { PlayerId } from './player';
+import type { CardDeckId } from '../board/cards';
 
 /**
  * US-F2.3 — engine commands carry their own dice results (NFR-3, ADR-0001
@@ -38,9 +39,22 @@ export interface PassCommand {
   readonly playerId: PlayerId;
 }
 
+/** US-F6.5 — using a held Get Out Of Jail Free card (FR-G5, UI-4, UI-7). */
+export interface UseGoojfCommand {
+  readonly kind: 'use-goojf';
+  readonly playerId: PlayerId;
+  readonly deck?: CardDeckId;
+}
+
 /**
  * The full engine command family. Dispatch is state-based (`applyCommand`
  * inspects the snapshot, not the kind): the same 'roll' family already serves
  * the F2.3 roll-off and the F3.1 turn rolls, and stays valid as the game grows.
  */
-export type GameCommand = RollCommand | BuyCommand | DeclineBuyCommand | BidCommand | PassCommand;
+export type GameCommand =
+  | RollCommand
+  | BuyCommand
+  | DeclineBuyCommand
+  | BidCommand
+  | PassCommand
+  | UseGoojfCommand;

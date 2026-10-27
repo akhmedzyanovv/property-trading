@@ -3,6 +3,7 @@ import { createInitialGameState } from '../start/initial-state';
 import { defaultRoster } from '../start/roster';
 import { applyCommand } from '../apply-command';
 import { applyTurnRoll } from './turn-roll';
+import { applyUseGoojf } from '../jail/use-goojf';
 import type { GameCommand, RollCommand } from '../commands';
 import type { GameSnapshot } from '../game-snapshot';
 import type { SpaceId } from '../../board/space';
@@ -953,6 +954,15 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
         expect(cardLog?.kind).toBe('card');
         const payload = cardLog?.payload as { cardNumber: number };
         drawn.push(payload.cardNumber);
+        if (payload.cardNumber === 7) {
+          // US-F6.5: Chance GOOJF (#7) is held out of circulation until used. Use it to return it to deck bottom.
+          state = {
+            ...state,
+            players: state.players.map((p) => (p.id === actingPlayer ? { ...p, inJail: true } : p)),
+            turn: { player: actingPlayer, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 },
+          };
+          state = applyUseGoojf(state, { kind: 'use-goojf', playerId: actingPlayer });
+        }
       }
 
       expect(drawn).toEqual([...chanceOrder]);
@@ -989,6 +999,15 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
         expect(cardLog?.kind).toBe('card');
         const payload = cardLog?.payload as { cardNumber: number };
         drawn.push(payload.cardNumber);
+        if (payload.cardNumber === 5) {
+          // US-F6.5: Chest GOOJF (#5) is held out of circulation until used. Use it to return it to deck bottom.
+          state = {
+            ...state,
+            players: state.players.map((p) => (p.id === actingPlayer ? { ...p, inJail: true } : p)),
+            turn: { player: actingPlayer, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 },
+          };
+          state = applyUseGoojf(state, { kind: 'use-goojf', playerId: actingPlayer });
+        }
       }
 
       expect(drawn).toEqual([...chestOrder]);

@@ -22,6 +22,7 @@ const ALICE: PlayerState = {
   cash: 1500,
   inJail: false,
   goojfCards: 0,
+  goojfHeld: [],
   bankrupt: false,
 };
 const CHIARA: PlayerState = { ...ALICE, id: 2, name: 'Chiara' };

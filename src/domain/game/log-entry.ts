@@ -141,9 +141,9 @@ export type TradeLogPayload = TradeAcceptedPayload | TradeOfferedPayload;
 
 export interface JailLogPayload {
   readonly kind: 'jail';
-  readonly event?: 'sent' | 'turn-start' | 'fine';
+  readonly event?: 'sent' | 'turn-start' | 'fine' | 'use-goojf';
   readonly playerId: PlayerId;
-  readonly source?: 'go-to-jail' | 'doubles';
+  readonly source?: 'go-to-jail' | 'doubles' | 'card';
   readonly amount?: number;
 }
 

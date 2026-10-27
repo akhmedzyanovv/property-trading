@@ -132,6 +132,41 @@ describe('stateHash (US-F12.1)', () => {
     expect(stateHash(own1)).not.toBe(stateHash(own2));
   });
 
+  it('is sensitive to player goojfHeld changes (US-F6.5)', () => {
+    const base = createLobbySnapshot();
+    const snap1: GameSnapshot = {
+      ...base,
+      players: [
+        {
+          id: 0,
+          name: 'Alice',
+          mark: { colour: 'red', glyph: 'A' },
+          cash: 1500,
+          inJail: false,
+          goojfCards: 0,
+          goojfHeld: [],
+          bankrupt: false,
+        },
+      ],
+    };
+    const snap2: GameSnapshot = {
+      ...base,
+      players: [
+        {
+          id: 0,
+          name: 'Alice',
+          mark: { colour: 'red', glyph: 'A' },
+          cash: 1500,
+          inJail: false,
+          goojfCards: 1,
+          goojfHeld: ['chance'],
+          bankrupt: false,
+        },
+      ],
+    };
+    expect(stateHash(snap1)).not.toBe(stateHash(snap2));
+  });
+
   it('supports optional commands log sensitivity', () => {
     const snap = createLobbySnapshot();
     const cmd1: GameCommand = { kind: 'roll', playerId: 0, dice: [3, 4] };

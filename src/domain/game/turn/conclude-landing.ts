@@ -31,6 +31,16 @@ import type { GameSnapshot } from '../game-snapshot';
  * other validation happens here.
  */
 export function concludeLanding(state: GameSnapshot, rolledDoubles: boolean): GameSnapshot {
+  if (state.flow !== null) {
+    throw new Error(
+      `cannot conclude turn landing while a resolution flow (${state.flow.kind}) is active (FR-D5)`,
+    );
+  }
+  if (state.activeCard !== null) {
+    throw new Error(
+      `cannot conclude turn landing while active card (${state.activeCard.cardId}) is resolving (FR-D5)`,
+    );
+  }
   const turn = state.turn;
   if (turn === null) {
     throw new Error('no turn is active — a landing conclusion needs a decided turn');

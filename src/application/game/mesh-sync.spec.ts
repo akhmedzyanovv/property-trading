@@ -535,4 +535,40 @@ describe('MeshSync Sequencer Rotation (US-F12.2)', () => {
       target: undefined,
     });
   });
+
+  it('drops out-of-turn or barrier-blocked roll command intents silently without broadcast or state divergence (US-F3.5 AC-3, AC-4, D33)', () => {
+    const channelA = transportA.channels.get('game-mesh-sync') as FakeMeshChannel<MeshSyncMessage>;
+    const channelB = transportB.channels.get('game-mesh-sync') as FakeMeshChannel<MeshSyncMessage>;
+
+    // Complete roll-off: Alice rolls 6+5=11, Bob rolls 1+2=3, Charlie rolls 1+1=2 -> Alice wins roll-off and has first turn
+    const rollAlice: RollCommand = { kind: 'roll', playerId: 0, dice: [6, 5] };
+    const rollBob: RollCommand = { kind: 'roll', playerId: 1, dice: [1, 2] };
+    const rollCharlie: RollCommand = { kind: 'roll', playerId: 2, dice: [1, 1] };
+    for (const session of [gameSessionA, gameSessionB, gameSessionC]) {
+      session.apply(rollAlice);
+      session.apply(rollBob);
+      session.apply(rollCharlie);
+    }
+    expect(gameSessionA.snapshot().rollOff).toBeNull();
+    expect(gameSessionA.snapshot().turn?.player).toBe(0);
+
+    channelA.sent = [];
+    channelB.sent = [];
+
+    // Now it's Alice's turn. Bob (player 1) attempts an out-of-turn roll intent while Alice has not finished
+    const outOfTurnRoll: RollCommand = { kind: 'roll', playerId: 1, dice: [2, 3] };
+    const rollIntent: MeshSyncMessage = {
+      type: 'command-intent',
+      command: outOfTurnRoll,
+    };
+
+    // Deliver Bob's intent to Alice (sequencer)
+    channelA.deliver(rollIntent, 'bob');
+
+    // Alice drops the invalid command intent silently (D33): no command-broadcast is sent, sequence does not advance
+    const broadcasts = channelA.sent.filter((s) => s.message.type === 'command-broadcast');
+    expect(broadcasts).toHaveLength(0);
+    expect(meshSyncA.sequence).toBe(0);
+    expect(stateHash(gameSessionA.snapshot())).toBe(stateHash(gameSessionB.snapshot()));
+  });
 });

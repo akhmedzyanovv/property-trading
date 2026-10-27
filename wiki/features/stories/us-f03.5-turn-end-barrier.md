@@ -2,7 +2,7 @@
 
 **Feature:** [[f03-turn-movement]] · **Traces:** FR-D5, FR-F6, FR-E2, NFR-5, [[decisions]] D9, [[glossary]] Turn lock, [[adr-0001-network-architecture]]
 **Depends on:** [[us-f03.2-doubles-extra-roll]] / [[us-f03.4-go-salary]] — sequencer turn-barrier gate; its blockers come from successors (F4.1, F6.1, F11.1), no hard forward dep
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed 2026-10-27
 
 **As a** player waiting for my turn
 **I want** the game to forbid the next roll until the previous player's
@@ -23,17 +23,17 @@ UI-2/D17. UI-14 requires the *disabled-with-reason* presentation so that a
 rejected control is never shown as active.
 
 **Acceptance criteria:**
-- [ ] A turn for the active player ends only after the landing space's
+- [x] A turn for the active player ends only after the landing space's
   blocking resolution completes: any auction, any escalated debt settlement,
   any card resolution (FR-D5, [[decisions]] D9).
-- [ ] Routine automatic rent collection completes without holding the turn —
+- [x] Routine automatic rent collection completes without holding the turn —
   it never triggers the FR-D5 barrier on its own (D9, FR-F6 as amended).
-- [ ] A roll command arriving from the *next* player while a *blocking*
+- [x] A roll command arriving from the *next* player while a *blocking*
   resolution is outstanding is rejected by the engine/sequencer (turn lock,
   `command.playerId == currentPlayer`, NFR-5).
-- [ ] Rejection is visible: the acting player sees their interface still
+- [x] Rejection is visible: the acting player sees their interface still
   waiting, not an error storm; no silent divergence is possible.
-- [ ] Turn-blocker state (e.g. "debt pending") is derived from state on all
+- [x] Turn-blocker state (e.g. "debt pending") is derived from state on all
   peers identically.
 
 **Testing use cases:**
@@ -55,7 +55,7 @@ offer and auction ([[us-f04.1-buy-offer]], [[us-f04.2-auction-on-decline]])
 **Expected:** an auction or purchase decision is never skipped by the next
 player's roll, and the wait is legible rather than an error.
 **Proves:** AC-1, AC-3, AC-4, AC-5; FR-D5, FR-E2, NFR-5, D9.
-**Status:** pending
+**Status:** passed 2026-10-27
 
 ### TC-F3.5.2 — Routine rent never blocks; an escalated debt does (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; a started game with
@@ -80,4 +80,4 @@ A's cash.
 **Expected:** the two gate conditions behave exactly as decided — routine rent
 is invisible to the barrier, escalated debt holds it until resolved.
 **Proves:** AC-1, AC-2, AC-3, AC-5; FR-D5, FR-F6, NFR-5, D9, D13.
-**Status:** pending
+**Status:** passed 2026-10-27

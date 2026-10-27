@@ -2,13 +2,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SituationOverlayService } from '../../core/game/overlay/situation-overlay.service';
 import { GameScreenStore } from '../../core/game/game-screen-store';
 import { GameScreen } from '../game-screen';
-import { gameScreenProviders } from '../testing/game-screen.providers';
+import { gameScreenProviders, type SpyCommandSink } from '../testing/game-screen.providers';
 import { DeedCard } from './deed-card';
 import type { GameSnapshot } from '../../../domain/game/game-snapshot';
 
 interface DeedCardHarness {
   fixture: ComponentFixture<DeedCard>;
   store: GameScreenStore;
+  sink: SpyCommandSink;
 }
 
 async function setupDeedCard(): Promise<DeedCardHarness> {
@@ -20,7 +21,7 @@ async function setupDeedCard(): Promise<DeedCardHarness> {
   const store = TestBed.inject(GameScreenStore);
   const fixture = TestBed.createComponent(DeedCard);
   fixture.detectChanges();
-  return { fixture, store };
+  return { fixture, store, sink: harness.sink as SpyCommandSink };
 }
 
 function deedDialog(harness: DeedCardHarness): HTMLDialogElement {
@@ -131,6 +132,66 @@ describe('DeedCard', () => {
     harness.store.openDeed(20); // free parking has no deed
     harness.fixture.detectChanges();
     expect(deedDialog(harness).open).toBe(false);
+  });
+
+  it('renders mortgaged banner and lift action for owned mortgaged property (US-F10.2)', async () => {
+    const harness = await setupDeedCard();
+    // Space 26 is owned by Alice (seat 0) and mortgaged in fixture (mortgage £120 -> lift £132)
+    harness.store.openDeed(26);
+    harness.fixture.detectChanges();
+    const dlg = deedDialog(harness);
+    expect(dlg.querySelector('.deed__mortgaged-banner')).toBeTruthy();
+    expect(dlg.querySelector('.deed__card--mortgaged')).toBeTruthy();
+
+    const liftBtn = dlg.querySelector('.deed__action-btn--lift') as HTMLButtonElement;
+    expect(liftBtn).toBeTruthy();
+    expect(liftBtn.textContent).toContain('Lift Mortgage (-£143)');
+    expect(liftBtn.disabled).toBe(false);
+
+    liftBtn.click();
+    expect(harness.sink.submitted).toContain('lift-mortgage');
+    expect(harness.sink.payloads).toContainEqual({ spaceId: 26 });
+  });
+
+  it('renders mortgage button disabled when group has buildings (US-F10.1)', async () => {
+    const harness = await setupDeedCard();
+    // Space 1 is owned by Alice (seat 0) but brown group has buildings in fixture
+    harness.store.openDeed(1);
+    harness.fixture.detectChanges();
+    const dlg = deedDialog(harness);
+
+    const mortgageBtn = dlg.querySelector('.deed__action-btn--mortgage') as HTMLButtonElement;
+    expect(mortgageBtn).toBeTruthy();
+    expect(mortgageBtn.disabled).toBe(true);
+    expect(dlg.textContent).toContain('Must sell all buildings in group first');
+  });
+
+  it('renders mortgage button enabled and submits command for clean owned property (US-F10.1)', async () => {
+    const harness = await setupDeedCard();
+    // Space 15 (Station) is owned by Alice (seat 0) with no buildings, mortgage value £100
+    harness.store.openDeed(15);
+    harness.fixture.detectChanges();
+    const dlg = deedDialog(harness);
+
+    const mortgageBtn = dlg.querySelector('.deed__action-btn--mortgage') as HTMLButtonElement;
+    expect(mortgageBtn).toBeTruthy();
+    expect(mortgageBtn.disabled).toBe(false);
+    expect(mortgageBtn.textContent).toContain('Mortgage (+£100)');
+
+    mortgageBtn.click();
+    expect(harness.sink.submitted).toContain('mortgage');
+    expect(harness.sink.payloads).toContainEqual({ spaceId: 15 });
+  });
+
+  it('does not render mortgage/lift buttons when viewing another player deed (FR-L2 / AC-2)', async () => {
+    const harness = await setupDeedCard();
+    // Space 16 is owned by Ben (seat 1)
+    harness.store.openDeed(16);
+    harness.fixture.detectChanges();
+    const dlg = deedDialog(harness);
+
+    expect(dlg.querySelector('.deed__actions')).toBeNull();
+    expect(dlg.querySelector('.deed__action-btn')).toBeNull();
   });
 });
 

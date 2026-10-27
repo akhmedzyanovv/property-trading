@@ -89,3 +89,19 @@
   color: var(--color-faint);
   white-space: nowrap;
 }
+
+.deeds__entry--mortgaged {
+  opacity: 0.75;
+}
+
+.deeds__mortgaged-badge {
+  display: inline-block;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  background: var(--color-danger, #b91c1c);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-inline-end: 0.35rem;
+}

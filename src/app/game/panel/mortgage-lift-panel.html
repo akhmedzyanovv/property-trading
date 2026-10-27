@@ -1,0 +1,107 @@
+<dialog
+  #dialog
+  class="mortgage-lift-dialog"
+  tabindex="-1"
+  (click)="onBackdropClick($event)"
+  (keydown.escape)="close()"
+  (cancel)="close()"
+  (close)="onNativeClose()"
+  aria-labelledby="mortgage-lift-title"
+>
+  <div class="mortgage-lift-card">
+    <header class="mortgage-lift-card__header">
+      <h2 id="mortgage-lift-title">{{ translate.t('mortgage_lift.dialog_title') }}</h2>
+      <button
+        type="button"
+        class="mortgage-lift-card__close"
+        (click)="close()"
+        [attr.aria-label]="translate.t('mortgage_lift.close')"
+      >
+        ×
+      </button>
+    </header>
+
+    @if (viewer(); as v) {
+      <div class="mortgage-lift-card__summary">
+        <div class="mortgage-lift-card__cash">
+          {{ translate.t('mortgage_lift.your_cash', { amount: gbp(v.cash) }) }}
+        </div>
+      </div>
+    }
+
+    @if (totalPropertiesCount() === 0) {
+      <p class="mortgage-lift-card__empty">
+        {{ translate.t('mortgage_lift.no_owned_properties') }}
+      </p>
+    } @else {
+      <div class="mortgage-lift-card__groups">
+        @for (g of groups(); track g.groupId) {
+          <section class="mortgage-lift-group">
+            <div class="mortgage-lift-group__header">
+              <h3 class="mortgage-lift-group__title">{{ g.groupName }}</h3>
+            </div>
+
+            <ul class="mortgage-lift-group__properties">
+              @for (prop of g.properties; track prop.spaceId) {
+                <li
+                  class="mortgage-lift-property"
+                  [class.mortgage-lift-property--mortgaged]="prop.isMortgaged"
+                >
+                  <div class="mortgage-lift-property__info">
+                    <span class="mortgage-lift-property__name">{{ prop.name }}</span>
+                    <span
+                      class="mortgage-lift-property__status"
+                      [class.mortgage-lift-property__status--mortgaged]="prop.isMortgaged"
+                    >
+                      {{
+                        translate.t(
+                          prop.isMortgaged
+                            ? 'mortgage_lift.status_mortgaged'
+                            : 'mortgage_lift.status_unmortgaged'
+                        )
+                      }}
+                    </span>
+                  </div>
+
+                  <div class="mortgage-lift-property__actions">
+                    @if (prop.isMortgaged) {
+                      <div class="mortgage-lift-property__btn-wrap">
+                        <button
+                          type="button"
+                          class="mortgage-lift-btn mortgage-lift-btn--lift"
+                          [disabled]="!prop.canLift"
+                          (click)="liftMortgage(prop.spaceId)"
+                          [title]="prop.liftDisabledReason || ''"
+                        >
+                          {{ translate.t('mortgage_lift.lift_button', { cost: gbp(prop.liftCost) }) }}
+                        </button>
+                        @if (prop.liftDisabledReason) {
+                          <span class="mortgage-lift-property__reason">{{ prop.liftDisabledReason }}</span>
+                        }
+                      </div>
+                    } @else {
+                      <div class="mortgage-lift-property__btn-wrap">
+                        <button
+                          type="button"
+                          class="mortgage-lift-btn mortgage-lift-btn--mortgage"
+                          [disabled]="!prop.canMortgage"
+                          (click)="mortgage(prop.spaceId)"
+                          [title]="prop.mortgageDisabledReason || ''"
+                        >
+                          {{ translate.t('mortgage_lift.mortgage_button', { amount: gbp(prop.mortgageValue) }) }}
+                        </button>
+                        @if (prop.mortgageDisabledReason) {
+                          <span class="mortgage-lift-property__reason">{{ prop.mortgageDisabledReason }}</span>
+                        }
+                      </div>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  </div>
+</dialog>

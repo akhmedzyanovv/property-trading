@@ -17,6 +17,8 @@ export const MESSAGES_EN = {
   'control.build-sell': 'Build / Sell',
   'control.trade': 'Trade',
   'control.mortgage-lift': 'Mortgage / Lift',
+  'control.mortgage': 'Mortgage',
+  'control.lift-mortgage': 'Lift Mortgage',
   'control.accept-trade': 'Accept',
   'control.reject-trade': 'Reject',
   'control.settlement': 'Settlement',
@@ -141,6 +143,9 @@ export const MESSAGES_EN = {
   'deed.house_cost': 'House cost',
   'deed.hotel_cost': 'Hotel cost',
   'deed.mortgage_value': 'Mortgage value',
+  'deed.mortgaged_badge': 'Mortgaged',
+  'deed.mortgage_action': 'Mortgage (+{amount})',
+  'deed.lift_action': 'Lift Mortgage (-{cost})',
   'deed.close': 'Close deed card',
 
   // Overlay
@@ -253,6 +258,24 @@ export const MESSAGES_EN = {
   'log.build_hotel': '{name} upgraded to a hotel on {space} for {amount}.',
   'log.sell_house': '{name} sold a house on {space} to the Bank for {amount}.',
   'log.sell_hotel': '{name} sold a hotel on {space} to the Bank for {amount}.',
+  'log.mortgage': '{name} mortgaged {space} for {amount}.',
+  'log.lift_mortgage': '{name} lifted the mortgage on {space} for {amount}.',
+
+  // Mortgage & Lift panel (US-F10.1, US-F10.2)
+  'mortgage_lift.dialog_title': 'Mortgage / Lift',
+  'mortgage_lift.your_cash': 'Cash: {amount}',
+  'mortgage_lift.close': 'Close mortgage & lift panel',
+  'mortgage_lift.no_owned_properties': 'You do not own any properties yet.',
+  'mortgage_lift.mortgage_button': 'Mortgage (+{amount})',
+  'mortgage_lift.lift_button': 'Lift (-{cost})',
+  'mortgage_lift.status_mortgaged': 'Mortgaged',
+  'mortgage_lift.status_unmortgaged': 'Unmortgaged',
+  'mortgage_lift.reason.not_a_property': 'Not a mortgagable property',
+  'mortgage_lift.reason.not_owner': 'You do not own this property',
+  'mortgage_lift.reason.group_has_buildings': 'Must sell all buildings in group first',
+  'mortgage_lift.reason.already_mortgaged': 'Already mortgaged',
+  'mortgage_lift.reason.not_mortgaged': 'Not mortgaged',
+  'mortgage_lift.reason.insufficient_cash': 'Not enough cash to lift mortgage',
 } as const;
 
 export type MessageId = keyof typeof MESSAGES_EN;

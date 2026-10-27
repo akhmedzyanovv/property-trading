@@ -61,6 +61,20 @@ export interface SellCommand {
   readonly spaceId: SpaceId;
 }
 
+/** US-F10.1 — mortgaging a clean property for its deed mortgage value. */
+export interface MortgageCommand {
+  readonly kind: 'mortgage';
+  readonly playerId: PlayerId;
+  readonly spaceId: SpaceId;
+}
+
+/** US-F10.2 — lifting a mortgage by paying the deed mortgage value + 10%. */
+export interface LiftMortgageCommand {
+  readonly kind: 'lift-mortgage';
+  readonly playerId: PlayerId;
+  readonly spaceId: SpaceId;
+}
+
 /**
  * The full engine command family. Dispatch is state-based (`applyCommand`
  * inspects the snapshot, not the kind): the same 'roll' family already serves
@@ -74,4 +88,6 @@ export type GameCommand =
   | PassCommand
   | UseGoojfCommand
   | BuildCommand
-  | SellCommand;
+  | SellCommand
+  | MortgageCommand
+  | LiftMortgageCommand;

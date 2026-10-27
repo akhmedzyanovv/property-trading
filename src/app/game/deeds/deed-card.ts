@@ -1,13 +1,21 @@
-import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
 import { GameScreenStore } from '../../core/game/game-screen-store';
+import { COMMAND_SINK } from '../../core/game/game-state.token';
 import { formatGBP } from '../../i18n/format-gbp';
 import { TranslateService } from '../../i18n/translate.service';
 import type { MessageId } from '../../i18n/messages.en';
 import type { LocalizedText } from '../../../domain/localized-text';
+import type { SpaceId } from '../../../domain/board/space';
+import {
+  canMortgageProperty,
+  canLiftMortgage,
+  calculateLiftCost,
+} from '../../../domain/game/mortgage/mortgage-rules';
 
 /**
  * Read-only Title Deed card (FR-B2, UI-12): price, full rent schedule,
  * house/hotel costs (Sites) and mortgage value; owner shown from state.
+ * Allows owner to mortgage or lift mortgage at any time (US-F10.1, US-F10.2).
  */
 @Component({
   selector: 'app-deed-card',
@@ -17,6 +25,7 @@ import type { LocalizedText } from '../../../domain/localized-text';
 export class DeedCard {
   protected readonly store = inject(GameScreenStore);
   protected readonly translate = inject(TranslateService);
+  private readonly sink = inject(COMMAND_SINK);
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
@@ -40,6 +49,50 @@ export class DeedCard {
         this.restoreFocus();
       }
     });
+  }
+
+  protected readonly isOwner = computed(() => {
+    const view = this.store.selectedDeedView();
+    return view !== null && view.ownerId !== null && view.ownerId === this.store.meId();
+  });
+
+  protected readonly mortgageAction = computed(() => {
+    const view = this.store.selectedDeedView();
+    if (!view || !this.isOwner()) return null;
+    const snap = this.store.snapshot();
+    const me = this.store.meId();
+    if (view.isMortgaged) {
+      const check = canLiftMortgage(snap, view.spaceId, me);
+      const cost = calculateLiftCost(view.deed.mortgageValue);
+      return {
+        isMortgaged: true,
+        canAct: check.allowed,
+        cost,
+        amount: 0,
+        disabledReason: check.allowed
+          ? undefined
+          : this.translate.t(`mortgage_lift.reason.${check.reason.replace(/-/g, '_')}` as MessageId),
+      };
+    } else {
+      const check = canMortgageProperty(snap, view.spaceId, me);
+      return {
+        isMortgaged: false,
+        canAct: check.allowed,
+        amount: view.deed.mortgageValue,
+        cost: 0,
+        disabledReason: check.allowed
+          ? undefined
+          : this.translate.t(`mortgage_lift.reason.${check.reason.replace(/-/g, '_')}` as MessageId),
+      };
+    }
+  });
+
+  protected mortgage(spaceId: SpaceId): void {
+    this.sink.submit('mortgage', { spaceId });
+  }
+
+  protected liftMortgage(spaceId: SpaceId): void {
+    this.sink.submit('lift-mortgage', { spaceId });
   }
 
   protected t(id: MessageId, params?: Record<string, string | number>): string {

@@ -22,7 +22,9 @@ export type LogKind =
   | 'setup' // game start — the deterministic initial arrangement (US-F2.2)
   | 'connection' // join/leave/reconnect/self-heal (NFR-1, F1/F12)
   | 'build' // building on site (US-F8.1, US-F8.2)
-  | 'sell'; // selling building back to Bank (US-F8.6)
+  | 'sell' // selling building back to Bank (US-F8.6)
+  | 'mortgage' // mortgaging property to Bank (US-F10.1)
+  | 'lift-mortgage'; // lifting mortgage from Bank (US-F10.2)
 
 export interface RollLogTurnRollPayload {
   readonly kind: 'roll';
@@ -224,6 +226,22 @@ export interface SellLogPayload {
   readonly amount: number;
 }
 
+export interface MortgageLogPayload {
+  readonly kind: 'mortgage';
+  readonly playerId: PlayerId;
+  readonly spaceId: SpaceId;
+  readonly spaceName: string;
+  readonly amount: number;
+}
+
+export interface LiftMortgageLogPayload {
+  readonly kind: 'lift-mortgage';
+  readonly playerId: PlayerId;
+  readonly spaceId: SpaceId;
+  readonly spaceName: string;
+  readonly amount: number;
+}
+
 export type LogPayload =
   | RollLogPayload
   | RentLogPayload
@@ -238,7 +256,9 @@ export type LogPayload =
   | SetupLogPayload
   | ConnectionLogPayload
   | BuildLogPayload
-  | SellLogPayload;
+  | SellLogPayload
+  | MortgageLogPayload
+  | LiftMortgageLogPayload;
 
 /** One entry of the game message log (no prose, structured discriminated payload). */
 export interface LogEntry {

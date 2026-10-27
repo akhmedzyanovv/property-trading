@@ -8,7 +8,16 @@
   (close)="onNativeClose()"
 >
   @if (store.selectedDeedView(); as view) {
-    <div class="deed__card" [attr.data-group]="view.groupId">
+    <div
+      class="deed__card"
+      [class.deed__card--mortgaged]="view.isMortgaged"
+      [attr.data-group]="view.groupId"
+    >
+      @if (view.isMortgaged) {
+        <div class="deed__mortgaged-banner" role="status">
+          {{ t('deed.mortgaged_badge') }}
+        </div>
+      }
       <p class="deed__eyebrow">{{ t('deed.title_deed') }}</p>
       <h3 class="deed__name">{{ spaceName(view) }}</h3>
       <p class="deed__owner">
@@ -65,6 +74,36 @@
           <dd>{{ gbp(view.deed.mortgageValue) }}</dd>
         </div>
       </dl>
+
+      @if (mortgageAction(); as action) {
+        <div class="deed__actions">
+          @if (action.isMortgaged) {
+            <button
+              type="button"
+              class="deed__action-btn deed__action-btn--lift"
+              [disabled]="!action.canAct"
+              [attr.title]="action.disabledReason ?? null"
+              (click)="liftMortgage(view.spaceId)"
+            >
+              {{ t('deed.lift_action', { cost: gbp(action.cost) }) }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="deed__action-btn deed__action-btn--mortgage"
+              [disabled]="!action.canAct"
+              [attr.title]="action.disabledReason ?? null"
+              (click)="mortgage(view.spaceId)"
+            >
+              {{ t('deed.mortgage_action', { amount: gbp(action.amount) }) }}
+            </button>
+          }
+          @if (action.disabledReason) {
+            <p class="deed__action-reason">{{ action.disabledReason }}</p>
+          }
+        </div>
+      }
+
       <button type="button" class="deed__close" [attr.aria-label]="t('deed.close')" (click)="close()">
         ×
       </button>

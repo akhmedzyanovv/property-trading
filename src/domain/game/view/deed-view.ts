@@ -20,6 +20,7 @@ export interface DeedListEntry {
   readonly spaceId: SpaceId;
   readonly name: string;
   readonly ownerId: PlayerId | null;
+  readonly isMortgaged?: boolean;
 }
 
 export interface DeedListGroup {
@@ -42,6 +43,7 @@ export function groupedDeeds(
       spaceId: space.id,
       name: space.names.en,
       ownerId: snapshot.ownership[space.id] ?? null,
+      isMortgaged: snapshot.mortgaged[space.id] === true,
     };
     byGroup.set(groupId, [...(byGroup.get(groupId) ?? []), entry]);
   }

@@ -2,7 +2,7 @@
 
 **Feature:** [[f10-mortgages]] · **Traces:** FR-L2, UI-2, NFR-5, [[decisions]] D17
 **Depends on:** [[us-f10.1-mortgage-property]] — lift exists only for a mortgage
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed
 
 **As an** owner of a mortgaged property
 **I want** to lift the mortgage by paying the mortgage amount plus 10%
@@ -21,11 +21,11 @@ mortgage that arrived under FR-L4(b) is tracked by
 [[us-f10.3-mortgaged-transfer-l4]] and costs the further 10% at lift time.
 
 **Acceptance criteria:**
-- [ ] Lifting costs exactly mortgage amount + 10% (rounded per the engine's
+- [x] Lifting costs exactly mortgage amount + 10% (rounded per the engine's
   money representation; no silent truncation).
-- [ ] Other players cannot pay off someone else's mortgage directly — no
+- [x] Other players cannot pay off someone else's mortgage directly — no
   command path exists for it (FR-L2).
-- [ ] On lifting, the deed is shown face-up again and rental/building rules
+- [x] On lifting, the deed is shown face-up again and rental/building rules
   resume (see [[us-f10.4-unmortgage-reenables-building]]).
 
 **Testing use cases:**
@@ -51,4 +51,4 @@ and the Site's printed mortgage value.
 **Expected:** redemption is an exact owner-only payment that visibly restores
 the property to normal play.
 **Proves:** AC-1, AC-2, AC-3; FR-L2, UI-2, NFR-5.
-**Status:** pending
+**Status:** passed

@@ -123,6 +123,8 @@ export class GameScreenStore {
   private readonly selectedDeedSpace = signal<SpaceId | null>(null);
   private readonly buildSellOpen = signal(false);
   readonly isBuildSellOpen = computed(() => this.buildSellOpen());
+  private readonly mortgageLiftOpen = signal(false);
+  readonly isMortgageLiftOpen = computed(() => this.mortgageLiftOpen());
   readonly buildingStock = computed(() => this.snapshot().buildingStock);
 
   readonly selectedDeedSpaceId = computed(() => this.selectedDeedSpace());
@@ -141,7 +143,9 @@ export class GameScreenStore {
       names: space.names,
       name: space.names.en,
       groupId: space.groupId ?? ('stations-utilities' as const),
+      ownerId,
       owner: ownerId === null ? null : (this.playerById(ownerId)?.name ?? 'Unknown'),
+      isMortgaged: this.mortgaged().has(spaceId),
     };
   });
 
@@ -163,6 +167,16 @@ export class GameScreenStore {
   /** Closes the build & sell panel. */
   closeBuildSell(): void {
     this.buildSellOpen.set(false);
+  }
+
+  /** Opens the mortgage & lift panel. */
+  openMortgageLift(): void {
+    this.mortgageLiftOpen.set(true);
+  }
+
+  /** Closes the mortgage & lift panel. */
+  closeMortgageLift(): void {
+    this.mortgageLiftOpen.set(false);
   }
 
   /** Owning player of a space, or null when unowned. */

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Provider } from '@angular/core';
 import { SituationOverlayService } from '../../core/game/overlay/situation-overlay.service';
+import { GameScreenStore } from '../../core/game/game-screen-store';
 import { ControlsBar } from './controls-bar';
 import { gameScreenProviders, rollOffSnapshot, SpyCommandSink } from '../testing/game-screen.providers';
 import { createFixtureSnapshot, type FixtureScenarioKey } from '../../../application/fixture/fixture-snapshot';
@@ -22,6 +23,7 @@ describe('ControlsBar (US-F13.3)', () => {
   let sink: SpyCommandSink;
   let fixture: ComponentFixture<ControlsBar>;
   let overlay: SituationOverlayService;
+  let store: GameScreenStore;
 
   function providers(): Provider[] {
     // gameScreenProviders wires the viewer seat signal (default 0) itself.
@@ -31,6 +33,7 @@ describe('ControlsBar (US-F13.3)', () => {
   function boot(): void {
     TestBed.configureTestingModule({ imports: [ControlsBar], providers: providers() });
     overlay = TestBed.inject(SituationOverlayService);
+    store = TestBed.inject(GameScreenStore);
     fixture = TestBed.createComponent(ControlsBar);
     fixture.detectChanges();
   }
@@ -115,7 +118,8 @@ describe('ControlsBar (US-F13.3)', () => {
     expect(buttonIf('Roll')).toBeNull(); // hidden: state-impossible (UI-14/NFR-5)
     expect(button('Trade').disabled).toBe(false);
     expect(button('Build / Sell').disabled).toBe(false);
-    expect(reason('Mortgage / Lift')).toContain('US-F10.1');
+    expect(button('Mortgage / Lift').disabled).toBe(false);
+    expect(reason('Mortgage / Lift')).toBeNull();
   });
 
   it('row 1: my roll — Roll active; pressing submits via the CommandSink', () => {
@@ -229,6 +233,13 @@ describe('ControlsBar (US-F13.3)', () => {
     button('Trade').click();
     expect(overlay.kind()).toBe('trade');
     expect(sink.submitted).toEqual([]); // trade opening never fakes acceptance
+  });
+
+  it('ambient: any-time Mortgage / Lift opens the panel without submitting a command (US-F10.1, US-F10.2)', () => {
+    scenario('ambient');
+    button('Mortgage / Lift').click();
+    expect(store.isMortgageLiftOpen()).toBe(true);
+    expect(sink.submitted).toEqual([]);
   });
 
   it('row 10 b: trade offer for another player — waiting status for me', () => {

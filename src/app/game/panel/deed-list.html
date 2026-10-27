@@ -8,10 +8,14 @@
             <button
               type="button"
               class="deeds__entry"
+              [class.deeds__entry--mortgaged]="entry.isMortgaged"
               (click)="store.openDeed(entry.spaceId)"
             >
               <span class="deeds__name">{{ spaceName(entry) }}</span>
               <span class="deeds__owner">
+                @if (entry.isMortgaged) {
+                  <span class="deeds__mortgaged-badge">{{ t('deed.mortgaged_badge') }}</span>
+                }
                 @if (entry.ownerId !== null) {
                   {{ ownerName(entry.ownerId) }}
                 } @else {

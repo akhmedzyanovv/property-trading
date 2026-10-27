@@ -2,7 +2,7 @@
 
 **Feature:** [[f10-mortgages]] · **Traces:** FR-L1, FR-K1, FR-K3, UI-2, NFR-5, [[decisions]] D17, [[us-f08.6-sell-buildings-to-bank]]
 **Depends on:** [[us-f08.6-sell-buildings-to-bank]] — "buildings sold first"
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed
 
 **As a** player needing liquidity
 **I want** to mortgage a property for its printed mortgage value, after selling
@@ -20,12 +20,12 @@ action, whitelisted for its owner next to build/sell/trade (UI-2, NFR-5,
 [[decisions]] D17).
 
 **Acceptance criteria:**
-- [ ] The mortgage action is refused while the property (or, for a Site, any
+- [x] The mortgage action is refused while the property (or, for a Site, any
   Site in its group) still has buildings, with a visible reason pointing at
   selling first.
-- [ ] Mortgaging pays the player the deed's mortgage value from the Bank.
-- [ ] Ownership stays with the mortgagor; all peers see the deed face-down.
-- [ ] Mortgage is available to its owner at any time (whitelisted "any time"
+- [x] Mortgaging pays the player the deed's mortgage value from the Bank.
+- [x] Ownership stays with the mortgagor; all peers see the deed face-down.
+- [x] Mortgage is available to its owner at any time (whitelisted "any time"
   action per UI-2, like selling).
 
 **Testing use cases:**
@@ -55,4 +55,4 @@ group's building counts and each deed's printed mortgage value.
 **Expected:** mortgaging is a clean-state, any-time owner action that pays the
 deed value and is visible to every peer.
 **Proves:** AC-1, AC-2, AC-3, AC-4; FR-L1, FR-K1, UI-2, NFR-5, D17.
-**Status:** pending
+**Status:** passed

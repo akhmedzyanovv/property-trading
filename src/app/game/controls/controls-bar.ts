@@ -38,6 +38,8 @@ export class ControlsBar {
     'sell': { submits: false },
     'trade': { overlay: 'trade', submits: false },
     'mortgage-lift': { submits: false },
+    'mortgage': { submits: false },
+    'lift-mortgage': { submits: false },
     'accept-trade': { overlay: 'trade', submits: true },
     'reject-trade': { overlay: 'trade', submits: true },
     'settlement': { overlay: 'settlement', submits: true },
@@ -94,6 +96,10 @@ export class ControlsBar {
   protected press(id: ControlId): void {
     if (id === 'build-sell') {
       this.store.openBuildSell();
+      return;
+    }
+    if (id === 'mortgage-lift') {
+      this.store.openMortgageLift();
       return;
     }
     const action = ControlsBar.PRESS[id];

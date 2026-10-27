@@ -229,6 +229,20 @@ export function formatLogEntry(
             space: payload.spaceName,
             amount: formatGBP(payload.amount),
           });
+
+    case 'mortgage':
+      return t('log.mortgage', {
+        name: nameOf(payload.playerId),
+        space: payload.spaceName,
+        amount: formatGBP(payload.amount),
+      });
+
+    case 'lift-mortgage':
+      return t('log.lift_mortgage', {
+        name: nameOf(payload.playerId),
+        space: payload.spaceName,
+        amount: formatGBP(payload.amount),
+      });
   }
 
   return entry.id;

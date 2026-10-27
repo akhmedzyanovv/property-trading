@@ -150,6 +150,18 @@ export class GameSession implements GameStateSource, CommandSink {
         throw new Error(`sell command requires a valid spaceId, got ${spaceId}`);
       }
       command = { kind: 'sell', playerId: me, spaceId };
+    } else if (controlId === 'mortgage') {
+      const spaceId = payload?.spaceId;
+      if (typeof spaceId !== 'number') {
+        throw new Error(`mortgage command requires a valid spaceId, got ${spaceId}`);
+      }
+      command = { kind: 'mortgage', playerId: me, spaceId };
+    } else if (controlId === 'lift-mortgage') {
+      const spaceId = payload?.spaceId;
+      if (typeof spaceId !== 'number') {
+        throw new Error(`lift-mortgage command requires a valid spaceId, got ${spaceId}`);
+      }
+      command = { kind: 'lift-mortgage', playerId: me, spaceId };
     } else {
       throw new Error(`command "${controlId}" is not implemented yet — it lands with its own story (F4/…)`);
     }

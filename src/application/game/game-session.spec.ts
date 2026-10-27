@@ -515,6 +515,38 @@ describe('GameSession auction submission (US-F4.2 / FR-E2)', () => {
     rehydrate(session, decidedTurnSeat0(), 0);
     expect(() => session.submit('build')).toThrow(/build command requires a valid spaceId/);
     expect(() => session.submit('sell')).toThrow(/sell command requires a valid spaceId/);
+    expect(() => session.submit('mortgage')).toThrow(/mortgage command requires a valid spaceId/);
+    expect(() => session.submit('lift-mortgage')).toThrow(/lift-mortgage command requires a valid spaceId/);
+  });
+
+  it('submits mortgage and lift-mortgage commands (US-F10.1, US-F10.2)', () => {
+    const customState: GameSnapshot = {
+      ...decidedTurnSeat0(),
+      ownership: { 1: 0, 3: 0 },
+      players: [
+        { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 1500, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+        { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 1500, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+      ],
+      turn: { player: 1, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 },
+      buildings: {},
+      mortgaged: {},
+    };
+    rehydrate(session, customState, 0);
+
+    // Mortgage space 1 (value: 30)
+    session.submit('mortgage', { spaceId: 1 });
+    expect(session.commands()).toEqual([{ kind: 'mortgage', playerId: 0, spaceId: 1 }]);
+    expect(session.snapshot().mortgaged[1]).toBe(true);
+    expect(session.snapshot().players[0].cash).toBe(1530);
+
+    // Lift mortgage on space 1 (cost: 33)
+    session.submit('lift-mortgage', { spaceId: 1 });
+    expect(session.commands()).toEqual([
+      { kind: 'mortgage', playerId: 0, spaceId: 1 },
+      { kind: 'lift-mortgage', playerId: 0, spaceId: 1 },
+    ]);
+    expect(session.snapshot().mortgaged[1]).toBeUndefined();
+    expect(session.snapshot().players[0].cash).toBe(1497); // 1530 - 33
   });
 
   describe('card circulation and replay (US-F6.1 / AC-1, AC-2, AC-3, NFR-3)', () => {

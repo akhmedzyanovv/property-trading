@@ -11,6 +11,7 @@ import { ControlsBar } from './controls/controls-bar';
 import { BoardSurface } from './board/board-surface';
 import { DeedCard } from './deeds/deed-card';
 import { BuildSellPanel } from './panel/build-sell-panel';
+import { MortgageLiftPanel } from './panel/mortgage-lift-panel';
 import { WaitingLobby } from './lobby/waiting-lobby';
 import { ConnectionFailed } from './connection/connection-failed';
 import { GameEnded } from './connection/game-ended';
@@ -49,6 +50,7 @@ import { RoomSessionStore } from '../core/room/room-session-store';
     BoardSurface,
     DeedCard,
     BuildSellPanel,
+    MortgageLiftPanel,
     Toasts,
     WaitingLobby,
     ConnectionFailed,

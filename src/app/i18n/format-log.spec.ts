@@ -173,4 +173,34 @@ describe('formatLogEntry (US-F15.1, US-F6.1)', () => {
     };
     expect(formatLogEntry(hotelSellEntry, players, t)).toBe('Alice sold a hotel on Old Kent Road to the Bank for £25.');
   });
+
+  it('formats mortgage and lift-mortgage log entries (US-F10.1, US-F10.2)', () => {
+    const mortgageEntry: LogEntry = {
+      id: 'mortgage-1-p0',
+      kind: 'mortgage',
+      players: [0],
+      payload: {
+        kind: 'mortgage',
+        playerId: 0,
+        spaceId: 1,
+        spaceName: 'Old Kent Road',
+        amount: 30,
+      },
+    };
+    expect(formatLogEntry(mortgageEntry, players, t)).toBe('Alice mortgaged Old Kent Road for £30.');
+
+    const liftEntry: LogEntry = {
+      id: 'lift-mortgage-1-p0',
+      kind: 'lift-mortgage',
+      players: [0],
+      payload: {
+        kind: 'lift-mortgage',
+        playerId: 0,
+        spaceId: 1,
+        spaceName: 'Old Kent Road',
+        amount: 33,
+      },
+    };
+    expect(formatLogEntry(liftEntry, players, t)).toBe('Alice lifted the mortgage on Old Kent Road for £33.');
+  });
 });

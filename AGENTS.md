@@ -20,10 +20,11 @@ Guidance for all agents working in this repository.
   - **reviewer** validates that the bug is fixed, Clean Architecture boundaries are intact, and regression tests pass without side effects.
   - **ba** updates testing use cases / verification status; **orchestrator** hands verification to user.
 - **ba** owns `wiki/` and `docs/` — only the BA (or the user) writes documentation there. This includes the feature index
-  `wiki/features.md`, the per-feature overview pages `wiki/features/fNN-<slug>.md`, and the per-story files
+  `wiki/features.md` (both the feature status table and the suggested implementation order / waves table), the per-feature overview pages `wiki/features/fNN-<slug>.md`, and the per-story files
   `wiki/features/stories/us-fNN.M-<slug>.md`. Each story file is self-contained, carries its acceptance criteria **and**
   its testing use cases (`TC-FN.M.K`), and is developer/architect input only once its status is `Ready` (see
   `.agents/agents/ba.md` or `.opencode/agents/ba.md` for the format).
+- **Wave table updates:** Whenever a story transitions to `Done` or begins, the BA must update both the feature table and the suggested implementation order (waves) table in `wiki/features.md` to reflect the completed stories and current wave status (e.g. `In progress`, `✅ Done`).
 - **Definition of Done:** a story is `Done` only when its acceptance criteria are implemented and reviewed, its testing
   use cases are refreshed with any implementation deltas, and the final TC list has been handed to the user. Until the
   user runs it, the story keeps `Manual check: pending`; the BA records `passed`/`failed` and reopens the story on a

@@ -7,6 +7,8 @@ import { applyBid, applyPass } from './turn/auction';
 import { applyUseGoojf } from './jail/use-goojf';
 import { applyBuild } from './building/apply-build';
 import { applySell } from './building/apply-sell';
+import { applyMortgage } from './mortgage/apply-mortgage';
+import { applyLiftMortgage } from './mortgage/apply-lift-mortgage';
 
 /**
  * US-F2.3/F3.1/F4.1/F4.2 — the engine command dispatcher, state-based: the same 'roll'
@@ -45,6 +47,10 @@ export function applyCommand(state: GameSnapshot, command: GameCommand): GameSna
       return applyBuild(state, command);
     case 'sell':
       return applySell(state, command);
+    case 'mortgage':
+      return applyMortgage(state, command);
+    case 'lift-mortgage':
+      return applyLiftMortgage(state, command);
     default: {
       const kind = (command as { readonly kind: string }).kind;
       throw new Error(`unknown command kind: ${kind}`);

@@ -44,9 +44,19 @@ describe('groupedDeeds', () => {
     const brown = groupedDeeds(snapshot, BOARD_SPACES)[0];
     expect(brown.groupId).toBe('brown');
     expect(brown.entries).toEqual([
-      { spaceId: 1, name: 'Golem Brewhouse', ownerId: 0 },
-      { spaceId: 3, name: 'Pivo Microbrewery', ownerId: 1 },
+      { spaceId: 1, name: 'Golem Brewhouse', ownerId: 0, isMortgaged: false },
+      { spaceId: 3, name: 'Pivo Microbrewery', ownerId: 1, isMortgaged: false },
     ]);
+  });
+
+  it('marks isMortgaged true when space is in snapshot.mortgaged', () => {
+    const mortgagedSnapshot: GameSnapshot = {
+      ...snapshot,
+      mortgaged: { 1: true },
+    };
+    const brown = groupedDeeds(mortgagedSnapshot, BOARD_SPACES)[0];
+    expect(brown.entries[0].isMortgaged).toBe(true);
+    expect(brown.entries[1].isMortgaged).toBe(false);
   });
 
   it('reports null owner for unowned deeds', () => {

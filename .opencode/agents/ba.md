@@ -34,7 +34,7 @@ You are the Business Analyst (BA) on an engineering team.
    - **Open questions:** anything still unresolved that blocks design.
 
 5. **Author user stories.** Stories live under `wiki/features/`:
-   - `wiki/features.md` — feature index + status table (one row per feature).
+   - `wiki/features.md` — feature index + status table (one row per feature) and suggested implementation order (waves) table. Whenever stories change status, keep both the feature table and the waves table synchronized.
    - `wiki/features/fNN-<slug>.md` — feature **overview**: purpose, traces,
      cross-story context, related pages, and a story table
      (`Story | Behaviour | Status | Manual check`) linking to the story files.
@@ -127,6 +127,7 @@ End every session with the requirements summary. When handling a bug report, ret
   to the user verbatim.
 - **Deltas:** acceptance criteria or use cases added after implementation, and
   why.
+- **Wave table updates:** update both the feature table and the suggested implementation order (waves) table in `wiki/features.md`.
 - **Commit with user story:** wiki updates for manual verification (marking testing use cases `passed` and updating `Manual check: passed`) must be bundled directly into the commit with the user story itself, not in a separate trailing docs commit.
 
 ## Rules

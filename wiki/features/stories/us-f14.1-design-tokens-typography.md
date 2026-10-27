@@ -2,7 +2,7 @@
 
 **Feature:** [[f14-design-typography]] · **Traces:** [[adr-0003-visual-design-typography]], [[decisions]] D4, D16, NFR-2, NFR-4, NFR-7, [[us-f13.1-layout-roster-deeds]]
 **Depends on:** — (no hard predecessor; F0 and [[us-f13.1-layout-roster-deeds]] set the `:root` token pattern — see the story-dependency table in [[features]])
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-27) · **Manual check:** passed 2026-10-27
 
 **As a** player
 **I want** the app to render with the decided Paper/Warm Editorial system —
@@ -27,16 +27,16 @@ Consumers of these tokens are [[us-f14.2-numeric-typography]] and
 latter.
 
 **Acceptance criteria:**
-- [ ] All three families serve self-hosted from build-time `@fontsource`
+- [x] All three families serve self-hosted from build-time `@fontsource`
   imports; no font request leaves the app's own assets (zero external font
   URLs — works with network-dependent font sources unavailable, NFR-4,
   [[f12-connection-robustness]] posture).
-- [ ] `--font-display` / `--font-body` / `--font-numeric` and
+- [x] `--font-display` / `--font-body` / `--font-numeric` and
   `--shadow-raised` / `--shadow-overlay` / `--shadow-flat` are defined once
   in `src/styles.css`; component stylesheets consume tokens only.
-- [ ] Imported weights are exactly Fraunces 600/700 (variable), Inter
+- [x] Imported weights are exactly Fraunces 600/700 (variable), Inter
   400/500/600, IBM Plex Mono 500 — no unscoped weight sets bundled.
-- [ ] No behaviour, state or command change: every F1–F13 story's ACs still
+- [x] No behaviour, state or command change: every F1–F13 story's ACs still
   hold unchanged, and UI-14/D16 control semantics are not affected (NFR-2).
 
 **Testing use cases:**
@@ -62,7 +62,7 @@ open with the Font filter applied.
 **Expected:** the decided typography ships inside the app — no network
 dependency for text to look right.
 **Proves:** AC-1; [[adr-0003-visual-design-typography]] items 2–3, NFR-4.
-**Status:** pending
+**Status:** passed 2026-10-27
 
 ### TC-F14.1.2 — The restyle changes no behaviour (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; a started game; a property
@@ -82,9 +82,14 @@ to buy and a rent to collect
 **Expected:** a purely visual change: nothing about state, commands or control
 semantics moved.
 **Proves:** AC-4; NFR-2, UI-14, D16.
-**Status:** pending
+**Status:** passed 2026-10-27
 
 **Resolutions / notes:**
+- *Implementation & review close-out (2026-10-27, reviewer APPROVE):*
+  - Implementation verified green by Reviewer with unit tests, Angular tests, lint, and production build passing.
+  - Self-hosted scoped `@fontsource` packages installed: Fraunces 600/700 variable, Inter 400/500/600, IBM Plex Mono 500 with zero runtime external font requests.
+  - Global `--font-*` and `--shadow-*` tokens defined once in `src/styles.css` `:root`.
+  - TC-F14.1.1 and TC-F14.1.2 verified passed by user. `Manual check: passed 2026-10-27`.
 - *Coverage note — AC-2 and AC-3 are structural:* "tokens defined once in
   `src/styles.css`, component stylesheets consume tokens only" and "imported
   weights are exactly Fraunces 600/700, Inter 400/500/600, IBM Plex Mono 500"

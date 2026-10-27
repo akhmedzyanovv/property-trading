@@ -1,3 +1,9 @@
+@import '@fontsource-variable/fraunces/wght.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
 /* US-F13.2 shared board art declarations (moved from board-surface.css to
    stay within the anyComponentStyle budget). */
 .space[data-group='brown'] { --band: var(--group-brown); }
@@ -46,7 +52,26 @@ svg.art {
   --group-green: #1fb25a;
   --group-dark-blue: #0072bb;
 
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* US-F14.1 typography tokens (D16, adr-0003) */
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-numeric: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* US-F14.1 shadow tokens */
+  --shadow-raised: 0 1px 2px rgb(34 48 28 / 0.06), 0 2px 6px rgb(34 48 28 / 0.1);
+  --shadow-overlay: 0 4px 12px rgb(34 48 28 / 0.18), 0 2px 4px rgb(34 48 28 / 0.1);
+  --shadow-flat: none;
+
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
 }
 
 html,

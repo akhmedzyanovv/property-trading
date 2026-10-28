@@ -2,7 +2,7 @@
 
 **Feature:** [[f05-rent]] · **Traces:** FR-F6, UI-6, FR-D5, [[decisions]] D9, D13, [[f11-debt-bankruptcy-win]], [[f13-game-screen]]
 **Depends on:** [[us-f05.1-site-rent-doubling]] · [[us-f05.2-station-rent-scale]] · [[us-f05.3-utility-rent-last-move-roll]] · [[us-f11.1-structured-debt-settlement]] — insufficient-cash handover to the settlement dialog
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-28) · **Manual check:** passed 2026-10-28
 
 **As an** owner of landed-upon property
 **I want** the engine to compute and charge the rent automatically and notify
@@ -26,17 +26,17 @@ D13 are complementary, not contradictory. The notification surface is the
 [[us-f03.5-turn-end-barrier]].
 
 **Acceptance criteria:**
-- [ ] At landing on owned, unmortgaged property the engine computes the exact
+- [x] At landing on owned, unmortgaged property the engine computes the exact
   rent, auto-charges the payer, and notifies owner and payer in one prompt
   (amount and payer shown).
-- [ ] Routine collection does **not** reject or delay the next roll command at
+- [x] Routine collection does **not** reject or delay the next roll command at
   the sequencer (D9; FR-D5 as amended).
-- [ ] No manual "claim rent" gate exists in the routine path (the player-side
+- [x] No manual "claim rent" gate exists in the routine path (the player-side
   claim/waive interaction is dropped per D9).
-- [ ] The next roll is rejected at the sequencer ONLY when an escalation to
+- [x] The next roll is rejected at the sequencer ONLY when an escalation to
   settlement/bankruptcy is in progress (D13); routine auto-collection can
   never produce that gate (D9, FR-F6/FR-D5 as amended).
-- [ ] If the payer's cash is insufficient, the collection hands over to the
+- [x] If the payer's cash is insufficient, the collection hands over to the
   structured settlement dialog ([[us-f11.1-structured-debt-settlement]], UI-5)
   for that debt; the handover itself is one logged, reproducible command, and
   from that moment the escalated-debt turn gate (D13) applies.
@@ -63,7 +63,7 @@ on each
 **Expected:** rent collection is invisible to the turn flow — auto-charged,
 identically notified to both sides, with no manual claim step and no delay.
 **Proves:** AC-1, AC-2, AC-3; FR-F6, UI-6, D9.
-**Status:** pending
+**Status:** passed 2026-10-28
 
 ### TC-F5.5.2 — Insufficient cash hands over to settlement and blocks the roll (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; a started game seeded so
@@ -87,7 +87,7 @@ cash is less than the rent due.
 **Expected:** the routine path never blocks, but a debt that cannot be
 auto-paid escalates once, visibly, and holds the turn until resolved.
 **Proves:** AC-4, AC-5; FR-F6, FR-D5, UI-5, D9, D13.
-**Status:** pending
+**Status:** passed 2026-10-28
 
 **Resolutions / notes:**
 - *OQ2 resolved 2026-10-19* (user answer): auto-collect, notify both sides,

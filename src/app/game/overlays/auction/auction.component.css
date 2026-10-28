@@ -30,6 +30,9 @@
   margin: 0.25rem 0 0 0;
   font-size: 0.875rem;
   color: var(--text-muted, #718096);
+  font-family: var(--font-numeric);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .auction__bid-status {
@@ -50,6 +53,8 @@
   font-weight: 700;
   font-size: 1.125rem;
   color: #2b6cb0;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
 }
 
 .auction__high-bidder {
@@ -94,6 +99,8 @@
   justify-content: space-between;
   font-size: 0.875rem;
   font-weight: 600;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
 }
 
 .auction__controls {
@@ -122,6 +129,9 @@
   flex: 1;
   padding: 0.5rem 0.75rem;
   font-size: 1rem;
+  font-family: var(--font-numeric);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   border: 1px solid var(--border-color, #cbd5e0);
   border-radius: 6px;
   background: var(--bg-surface, #fff);
@@ -141,6 +151,8 @@
   cursor: pointer;
   font-weight: 600;
   font-size: 0.8125rem;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
 }
 
 .auction__btn-quick:disabled {
@@ -171,6 +183,7 @@
 .auction__btn--bid {
   background: #2b6cb0;
   color: #fff;
+  font-family: var(--font-display);
 }
 
 .auction__btn--bid:hover:not(:disabled) {

@@ -4,6 +4,7 @@ import type { LogEntry } from '../../../domain/game/log-entry';
 import { TranslateService } from '../../i18n/translate.service';
 import { formatLogEntry } from '../../i18n/format-log';
 import type { MessageId } from '../../i18n/messages.en';
+import { splitCurrencyParts } from './split-currency';
 
 /**
  * Pure scroll-anchor decision for the log feed (US-F13.4, UI-13): the feed
@@ -31,6 +32,7 @@ export function shouldStickToBottom(
 export class MessageLog {
   protected readonly store = inject(GameScreenStore);
   protected readonly translate = inject(TranslateService);
+  protected readonly splitParts = splitCurrencyParts;
 
   private readonly listRef = viewChild.required<ElementRef<HTMLElement>>('listRef');
   /** True while the user sits at the bottom; the feed sticks accordingly. */

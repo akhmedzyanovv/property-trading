@@ -3,7 +3,7 @@
   <ul class="toasts" role="status" aria-live="polite" data-test="toasts">
     @for (toast of events.toasts(); track toast.id) {
       <li class="toast" [attr.data-toast-kind]="toast.kind" data-test="toast">
-        <span class="toast__text">{{ toast.text }}</span>
+        <span class="toast__text">@for (part of splitParts(toast.text); track $index) {@if (part.isAmount) {<span class="toast__amount">{{ part.text }}</span>} @else {{{ part.text }}}}</span>
         <button
           type="button"
           class="toast__dismiss"

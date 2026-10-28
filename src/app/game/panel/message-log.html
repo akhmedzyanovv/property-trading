@@ -17,7 +17,7 @@
       @if (entry.blocking) {
         <span class="log__tag">{{ t('log.blocked_tag') }}</span>
       }
-      <span class="log__text">{{ formatLog(entry) }}</span>
+      <span class="log__text">@for (part of splitParts(formatLog(entry)); track $index) {@if (part.isAmount) {<span class="log__amount">{{ part.text }}</span>} @else {{{ part.text }}}}</span>
     </li>
   }
 </ol>

@@ -2,7 +2,7 @@
 
 **Feature:** [[f14-design-typography]] · **Traces:** [[adr-0003-visual-design-typography]], [[decisions]] D16, NFR-2, NFR-7, §5.1 UI-9–UI-14, [[us-f13.1-layout-roster-deeds]], [[us-f13.3-state-controls-mapping]]
 **Depends on:** [[us-f14.1-design-tokens-typography]] — the three shadow tokens must exist
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-28) · **Manual check:** passed 2026-10-28
 
 **As a** player
 **I want** one consistent depth language — raised cards, floating overlays,
@@ -22,15 +22,15 @@ change, no control/format change — the D16 layout, the mobile collapse
 are untouched; this story restyles F1–F13 surfaces without touching their ACs.
 
 **Acceptance criteria:**
-- [ ] The three shadow tokens are the only elevation mechanism — no ad-hoc
+- [x] The three shadow tokens are the only elevation mechanism — no ad-hoc
   box-shadow values outside the tokens in any component stylesheet.
-- [ ] Side-panel cards, deed cards, dice and the controls bar render with
+- [x] Side-panel cards, deed cards, dice and the controls bar render with
   `--shadow-raised`; overlays and toasts with `--shadow-overlay`.
-- [ ] Board spaces and the centre well render flat: no shadow, border-only
+- [x] Board spaces and the centre well render flat: no shadow, border-only
   (hairline per the current board art).
-- [ ] Every element carrying `--shadow-raised` also has a visible border;
+- [x] Every element carrying `--shadow-raised` also has a visible border;
   board spaces never carry a shadow.
-- [ ] Pixel-level restyling only: no layout, routing, control-state or
+- [x] Pixel-level restyling only: no layout, routing, control-state or
   behaviour change; every F1–F13 acceptance criterion remains passing
   (US-F13.3 mapping normative, NFR-2).
 
@@ -56,7 +56,7 @@ side-panel card, a toast/overlay situation and the board in view; DevTools
 base screen and what floats above it.
 **Proves:** AC-1, AC-2, AC-3, AC-4; [[adr-0003-visual-design-typography]]
 item 4, D16.
-**Status:** pending
+**Status:** passed 2026-10-28
 
 ### TC-F14.3.2 — Restyle only: no layout, control or mobile-collapse change (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; a started game; a phone
@@ -78,7 +78,7 @@ the active controls before/after the restyle.
 **Expected:** the depth model adds visual hierarchy without moving a single
 control or breakpoint.
 **Proves:** AC-5; NFR-2, NFR-6, D16, UI-14.
-**Status:** pending
+**Status:** passed 2026-10-28
 
 **Resolutions / notes:**
 - *Coverage note — AC-1 is structural:* "the three shadow tokens are the only

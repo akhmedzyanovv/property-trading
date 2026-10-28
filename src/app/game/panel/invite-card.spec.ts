@@ -329,4 +329,22 @@ describe('InviteCard seat strip (US-F1.2)', () => {
     expect(el().querySelector('.invite__seats')).toBeNull();
     expect(el().querySelector('.invite__refused')).toBeNull();
   });
+
+  it('aligns margin, padding and border-radius with side panel cards', () => {
+    const rules: string[] = [];
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        for (const rule of Array.from(sheet.cssRules)) rules.push(rule.cssText);
+      } catch {
+        // Skip cross-origin sheets
+      }
+    }
+    const inviteRule = rules.find((r) => r.includes('.invite') && !r.includes('.invite__'));
+    expect(inviteRule).toBeDefined();
+    expect(inviteRule).toMatch(/margin:\s*0px|margin:\s*0;/);
+    expect(inviteRule).toMatch(/padding:\s*0\.5rem;/);
+    expect(inviteRule).toMatch(/border-radius:\s*10px;/);
+    expect(inviteRule).not.toMatch(/margin:\s*0\.75rem/);
+    expect(inviteRule).not.toMatch(/border-radius:\s*0\.5rem/);
+  });
 });

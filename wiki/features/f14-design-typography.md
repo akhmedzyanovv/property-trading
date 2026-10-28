@@ -37,5 +37,5 @@ One file per story under `wiki/features/stories/`.
 | Story | Behaviour | Status | Manual check |
 |---|---|---|---|
 | [[us-f14.1-design-tokens-typography\|US-F14.1]] | Paper/Warm Editorial kept; Fraunces 600–700 / Inter 400–600 / IBM Plex Mono 500 self-hosted via `@fontsource`; `--font-*` and three shadow tokens defined once in `src/styles.css`; zero external font requests | Done (reviewed 2026-10-27) | passed 2026-10-27 |
-| [[us-f14.2-numeric-typography\|US-F14.2]] | Every monetary/figured readout in mono with tabular alignment (roster, deeds, bids, dice result, log/toast amounts); display accents Fraunces, body Inter; amounts unchanged | Ready | n/a |
-| [[us-f14.3-depth-model\|US-F14.3]] | Three shadow tokens as the only elevation mechanism: raised cards/deed/dice/controls bar, overlay-level modals and toasts, flat board with hairline borders; no layout or behaviour change | Ready | n/a |
+| [[us-f14.2-numeric-typography\|US-F14.2]] | Every monetary/figured readout in mono with tabular alignment (roster, deeds, bids, dice result, log/toast amounts); display accents Fraunces, body Inter; amounts unchanged | Done (reviewed 2026-10-28) | passed 2026-10-28 |
+| [[us-f14.3-depth-model\|US-F14.3]] | Three shadow tokens as the only elevation mechanism: raised cards/deed/dice/controls bar, overlay-level modals and toasts, flat board with hairline borders; no layout or behaviour change | Done (reviewed 2026-10-28) | passed 2026-10-28 |

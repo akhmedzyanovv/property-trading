@@ -2,7 +2,7 @@
 
 **Feature:** [[f14-design-typography]] · **Traces:** [[adr-0003-visual-design-typography]], [[decisions]] D16, NFR-2, NFR-7, [[f13-game-screen]] (UI-9 roster, UI-11 dice, UI-12 deeds, UI-13 log/toasts), [[f04-buying-auctions]] (auction/buy amounts)
 **Depends on:** [[us-f14.1-design-tokens-typography]] — the font families/tokens must exist; all surfaces live since [[us-f13.4-notifications-messages]]
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-28) · **Manual check:** passed 2026-10-28
 
 **As a** player
 **I want** every monetary and stateless figure to render in the mono numeric
@@ -22,16 +22,16 @@ formatting or derivation change (NFR-2); deed/log wording stays paraphrased
 (NFR-7). Currency stays £ per FR-B1.
 
 **Acceptance criteria:**
-- [ ] Roster cash balances (all players) render in IBM Plex Mono 500 with
+- [x] Roster cash balances (all players) render in IBM Plex Mono 500 with
   digits column-aligned across rows.
-- [ ] Deed card figures (price, rent schedule, house/hotel cost, mortgage
+- [x] Deed card figures (price, rent schedule, house/hotel cost, mortgage
   value) render in mono, per surface.
-- [ ] Auction bid amounts and the buy-offer price render in mono.
-- [ ] The dice result read-out and every message-log/toast amount render in
+- [x] Auction bid amounts and the buy-offer price render in mono.
+- [x] The dice result read-out and every message-log/toast amount render in
   mono with tabular alignment.
-- [ ] Buttons/headings/dice faces use Fraunces; all other proportional text
+- [x] Buttons/headings/dice faces use Fraunces; all other proportional text
   uses Inter — no third proportional face appears anywhere.
-- [ ] No behaviour change: amounts still derive from engine state only
+- [x] No behaviour change: amounts still derive from engine state only
   (NFR-2) and all F1–F13 ACs for those surfaces are unaffected.
 
 **Testing use cases:**
@@ -57,7 +57,7 @@ unowned property to buy, and an auction to open
 **Expected:** money reads as one aligned numeric column everywhere, so
 balances and amounts can be compared at a glance.
 **Proves:** AC-1, AC-2, AC-3, AC-4; UI-9, UI-11, UI-12, UI-13, FR-B2.
-**Status:** pending
+**Status:** passed 2026-10-28
 
 ### TC-F14.2.2 — Only three families, and the figures still match engine state (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; a started game; DevTools
@@ -78,7 +78,18 @@ balances and amounts can be compared at a glance.
 **Expected:** typography is the only difference: same numbers, from the same
 engine state, in a fixed three-family system.
 **Proves:** AC-5, AC-6; NFR-2, FR-B1, NFR-7.
-**Status:** pending
+**Status:** passed 2026-10-28
+
+### TC-F14.2.3 — Cross-browser button typography and font-size alignment (Safari & Chrome)
+**Kind:** manual · **Needs:** room lobby with invite card; game screen with controls bar actions ("Roll dice", "End turn", "Manage", etc.); Safari/WebKit and Chrome/Blink browsers (or DevTools user-agent / computed styles inspection)
+**Preconditions:** room created, player in lobby or game screen.
+**Steps:**
+1. Open the lobby in Safari and inspect the "Share" and "Copy link" invite buttons alongside the "Start game" button → all buttons render at `0.95rem` (~15.2px) font-size with `line-height: 1.25` in Fraunces (`--font-display`), free from WebKit `-webkit-small-control` default font size shrinking.
+2. Open the lobby in Chrome and compare with Safari → button font sizes, font family (Fraunces), and line-height match identically across browsers (AC-5).
+3. Start the game and inspect the game controls bar buttons ("Roll dice", "Manage", etc.) in both Safari and Chrome → button labels consistently render in Fraunces at `0.95rem` font-size.
+**Expected:** Button typography and font sizing render consistently at 0.95rem in Fraunces across both WebKit/Safari and Blink/Chrome without user-agent styling discrepancies.
+**Proves:** AC-5, [[adr-0003-visual-design-typography]].
+**Status:** passed 2026-10-28
 
 **Resolutions / notes:**
 - *Coverage note:* the "no third proportional face", "mono everywhere" and
@@ -89,3 +100,6 @@ engine state, in a fixed three-family system.
 - Figures remain engine-derived; the £ formatting helper is introduced by
   [[us-f15.1-i18n-prep-typed-catalogs]] (FR-B1) — this story only changes the
   face, not the string.
+- *Bug resolution (cross-browser button typography):*
+  - Added global `button` typography reset (`0.95rem`, `line-height: 1.25`) in `src/styles.css` to fix WebKit/Safari `-webkit-small-control` discrepancy against Blink/Chrome.
+  - Normalized `.invite__btn` in `invite-card.css` to `0.95rem` and `Fraunces` display face, aligning "Share" and "Copy link" buttons with "Start game" and controls bar actions.

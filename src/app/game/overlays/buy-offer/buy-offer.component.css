@@ -48,6 +48,13 @@
   font-size: 0.8125rem;
 }
 
+.buy-offer__deed-row dd {
+  margin: 0;
+  font-family: var(--font-numeric);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
 .buy-offer__deed-row--price {
   font-weight: 700;
   border-bottom: 1px solid var(--border-color, #e2e8f0);
@@ -69,6 +76,12 @@
   justify-content: space-between;
   font-size: 0.875rem;
   font-weight: 600;
+}
+
+.buy-offer__cash-value {
+  font-family: var(--font-numeric);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .buy-offer__cash-value--insufficient {
@@ -99,6 +112,8 @@
 .buy-offer__btn--buy {
   background: #2b6cb0;
   color: #fff;
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 
 .buy-offer__btn--buy:disabled {

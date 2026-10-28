@@ -143,6 +143,29 @@ orientations, with balances and controls always at hand.
 **Proves:** AC-1, AC-3; UI-9, UI-12.
 **Status:** passed 2026-10-26
 
+### TC-F13.1.6 — Side panel card visual consistency and alignment
+**Kind:** manual · **Needs:** single tab or two tabs; started game in room lobby / in-progress game with invite card visible in the side panel
+**Preconditions:** The game screen is loaded on desktop or tablet viewport with the side panel visible; the room invite card (`app-invite-card`) and roster cards are rendered.
+**Steps:**
+1. Inspect the side panel containing the invite card (`app-invite-card .invite`) and adjacent player roster cards → the invite card aligns seamlessly with the roster cards with flush outer bounds (`margin: 0`) and matching rounded corners (`border-radius: 10px`) (AC-1, UI-9, ADR-0003).
+2. Inspect the internal spacing of the invite card → the card maintains uniform padding (`padding: 0.5rem`) identical to the roster cards without awkward text clipping or overflowing elements (AC-1, UI-9).
+3. Compare visual elevation and borders → the invite card matches `--shadow-raised` elevation and surface styling consistent with other side panel cards (AC-1, UI-9, ADR-0003).
+**Expected:** The invite card visually integrates into the side panel with identical margins, padding, and corner radius as surrounding roster cards.
+**Proves:** AC-1, UI-9, ADR-0003.
+**Status:** passed 2026-10-28
+
+### TC-F13.1.7 — Board container integrity and pan/scroll containment on iPhone 14 Pro viewport
+**Kind:** manual · **Needs:** single tab or DevTools device simulation; iPhone 14 Pro viewport (393px × 852px)
+**Preconditions:** Game started, rendered on an iPhone 14 Pro viewport (393px width in portrait).
+**Steps:**
+1. Load the game screen in DevTools set to iPhone 14 Pro (393px × 852px) → the viewport renders the mobile layout with collapsed roster summary and fixed controls bar (AC-5, NFR-6).
+2. Inspect the `.board` container layout box → the board element enforces `min-inline-size: max-content;` and `box-sizing: border-box;`, preventing layout collapse or horizontal container clipping (AC-5, NFR-6).
+3. Pan and scroll horizontally and vertically across the board surface → the board pans smoothly across all spaces without breaking container boundaries, overflowing into adjacent UI bars, or causing horizontal body viewport jitter (AC-5, NFR-6).
+4. Tap spaces on the edges and corners of the board → spaces remain fully interactable, and deed modal dialogs open correctly within the viewport bounds (AC-3, AC-5, NFR-6).
+**Expected:** The board container maintains boundary integrity and proper pan/scroll containment on 393px mobile viewports like iPhone 14 Pro without clipping or overflow artifacts.
+**Proves:** AC-5, NFR-6, D16(8).
+**Status:** passed 2026-10-28
+
 **Resolutions / notes:**
 - *Clarification (2026-10-20, all five via user Q&A — defaults confirmed):*
   - **Space names:** F13.1 ships neutral placeholder names ("Brown Site 1",
@@ -162,5 +185,8 @@ orientations, with balances and controls always at hand.
   - **Mobile floor:** support down to **360 px** width; the three-region
     collapse (board pans, roster → summary, feed + controls fixed) applies at
     ≤767 px breakpoints per UI-9/D16; portrait + landscape usable (NFR-6).
+- *Bug fix & mobile refinement (2026-10-28):*
+  - **Side panel card visual consistency:** Normalized `.invite` in `app-invite-card` to `margin: 0`, `padding: 0.5rem`, and `border-radius: 10px` to match side panel cards and adhere to depth & elevation styling (UI-9, ADR-0003).
+  - **Mobile board containment (iPhone 14 Pro / 393px):** Added `min-inline-size: max-content;` and `box-sizing: border-box;` on `.board` to preserve container boundaries and ensure reliable pan/scroll containment on 393px viewports such as iPhone 14 Pro (AC-5, NFR-6).
 - The log region's semantics belong to [[us-f13.4-notifications-messages]]; the
   controls bar's contents belong to [[us-f13.3-state-controls-mapping]].

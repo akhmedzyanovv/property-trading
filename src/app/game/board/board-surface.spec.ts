@@ -241,4 +241,12 @@ describe('BoardSurface', () => {
       expect(el.querySelector('.centre-well__hint')?.textContent).toContain('Property Trading');
     });
   });
+
+  it('enforces min-inline-size: max-content on .board to prevent mobile overflow (NFR-6, D16)', () => {
+    render();
+    const boardRule = compiledRules().find((r) => /board\[[^\]]*\]/.test(r) && !r.includes('board-viewport'));
+    expect(boardRule).toBeDefined();
+    expect(boardRule).toContain('min-inline-size: max-content');
+    expect(boardRule).toContain('box-sizing: border-box');
+  });
 });

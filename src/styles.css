@@ -74,6 +74,12 @@ h6 {
   font-family: var(--font-display);
 }
 
+button {
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
 html,
 body {
   margin: 0;

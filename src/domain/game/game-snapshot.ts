@@ -70,9 +70,33 @@ export type ActiveFlow =
       readonly cause: 'decline' | 'bankruptcy' | 'stock-shortage';
     }
   /** UI-5/UI-8 escalated debt resolution — blocking per D13. */
-  | { readonly kind: 'debt-resolution'; readonly debtor: PlayerId; readonly creditor: PlayerId }
+  | DebtResolutionFlow
   /** UI-3 open trade offer awaiting counterparty response or initiator confirmation. */
   | TradeOfferFlow;
+
+/** A single property offer with its agreed valuation in a debt settlement proposal. */
+export interface PropertySettlementOffer {
+  readonly spaceId: SpaceId;
+  readonly valuation: number;
+}
+
+/** Active structured proposal in a debt settlement flow (FR-N1, FR-N2). */
+export interface DebtProposal {
+  readonly cash: number;
+  readonly properties: readonly PropertySettlementOffer[];
+  readonly proposedBy: PlayerId;
+}
+
+/** UI-5/UI-8 escalated debt resolution flow — blocking per D13. */
+export interface DebtResolutionFlow {
+  readonly kind: 'debt-resolution';
+  readonly debtor: PlayerId;
+  readonly creditor: PlayerId;
+  readonly amount: number;
+  readonly rolledDoubles: boolean;
+  readonly proposal?: DebtProposal | null;
+  readonly spaceId?: SpaceId;
+}
 
 /** Items swapped in a trade offer (US-F9.1). */
 export interface TradeItems {

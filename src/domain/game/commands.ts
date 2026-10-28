@@ -1,7 +1,7 @@
 import type { PlayerId } from './player';
 import type { CardDeckId } from '../board/cards';
 import type { SpaceId } from '../board/space';
-import type { TradeItems } from './game-snapshot';
+import type { PropertySettlementOffer, TradeItems } from './game-snapshot';
 
 /**
  * US-F2.3 — engine commands carry their own randomness (NFR-3, ADR-0001
@@ -97,6 +97,40 @@ export interface RejectTradeCommand {
   readonly playerId: PlayerId;
 }
 
+/** US-F11.1 — debtor proffers cash and building-free property at agreed values (FR-N1, FR-N2). */
+export interface ProposeSettlementCommand {
+  readonly kind: 'propose-settlement';
+  readonly playerId: PlayerId;
+  readonly cash: number;
+  readonly properties: readonly PropertySettlementOffer[];
+}
+
+/** US-F11.1 — creditor counter-offers terms to the debtor (FR-N1, FR-N2, AC-5). */
+export interface CounterSettlementCommand {
+  readonly kind: 'counter-settlement';
+  readonly playerId: PlayerId;
+  readonly cash: number;
+  readonly properties: readonly PropertySettlementOffer[];
+}
+
+/** US-F11.1 — counterparty accepts the active settlement proposal (FR-N1, FR-N2). */
+export interface AcceptSettlementCommand {
+  readonly kind: 'accept-settlement';
+  readonly playerId: PlayerId;
+}
+
+/** US-F11.1 — counterparty rejects the active settlement proposal (FR-N1, FR-N2). */
+export interface RejectSettlementCommand {
+  readonly kind: 'reject-settlement';
+  readonly playerId: PlayerId;
+}
+
+/** US-F11.1 — debtor pays the full original debt in cash after raising funds (TC-F11.1.2 step 4). */
+export interface PayDebtCommand {
+  readonly kind: 'pay-debt';
+  readonly playerId: PlayerId;
+}
+
 /**
  * The full engine command family. Dispatch is state-based (`applyCommand`
  * inspects the snapshot, not the kind): the same 'roll' family already serves
@@ -115,4 +149,9 @@ export type GameCommand =
   | LiftMortgageCommand
   | ProposeTradeCommand
   | AcceptTradeCommand
-  | RejectTradeCommand;
+  | RejectTradeCommand
+  | ProposeSettlementCommand
+  | CounterSettlementCommand
+  | AcceptSettlementCommand
+  | RejectSettlementCommand
+  | PayDebtCommand;

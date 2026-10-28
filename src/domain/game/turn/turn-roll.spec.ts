@@ -669,16 +669,19 @@ describe('US-F5.1 turn roll — Site rent on landing', () => {
     expect(final.log.some((e) => e.kind === 'rent')).toBe(false);
   });
 
-  it('throws pre-F5.5 solvency error if active player cannot afford rent', () => {
+  it('transitions to debt-resolution flow if active player cannot afford rent (US-F11.1, D13)', () => {
     const base = replay([...rollOffFor(3)]);
     const stateWithOwnership: GameSnapshot = {
       ...base,
       ownership: { 3: 1 },
       players: base.players.map((p) => (p.id === 0 ? { ...p, cash: 2 } : p)),
     };
-    expect(() => applyTurnRoll(stateWithOwnership, roll(0, 1, 2))).toThrowError(
-      'player 0 cannot pay rent — debt flows lift with F5.5/F11 (D13)',
-    );
+    const next = applyTurnRoll(stateWithOwnership, roll(0, 1, 2));
+    expect(next.flow?.kind).toBe('debt-resolution');
+    if (next.flow?.kind === 'debt-resolution') {
+      expect(next.flow.debtor).toBe(0);
+      expect(next.flow.creditor).toBe(1);
+    }
   });
 });
 
@@ -806,16 +809,20 @@ describe('US-F5.2 turn roll — Station rent on landing', () => {
     expect(final.log.some((e) => e.kind === 'rent')).toBe(false);
   });
 
-  it('throws pre-F5.5 solvency error if active player cannot afford station rent', () => {
+  it('transitions to debt-resolution flow if active player cannot afford station rent', () => {
     const base = replay([...rollOffFor(3)]);
     const stateWithOwnership: GameSnapshot = {
       ...base,
       ownership: { 5: 1 },
       players: base.players.map((p) => (p.id === 0 ? { ...p, cash: 10 } : p)),
     };
-    expect(() => applyTurnRoll(stateWithOwnership, roll(0, 2, 3))).toThrowError(
-      'player 0 cannot pay rent — debt flows lift with F5.5/F11 (D13)',
-    );
+    const next = applyTurnRoll(stateWithOwnership, roll(0, 2, 3));
+    expect(next.flow?.kind).toBe('debt-resolution');
+    if (next.flow?.kind === 'debt-resolution') {
+      expect(next.flow.debtor).toBe(0);
+      expect(next.flow.creditor).toBe(1);
+      expect(next.flow.amount).toBe(25);
+    }
   });
 });
 
@@ -940,7 +947,7 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
     expect(final.log.some((e) => e.kind === 'rent')).toBe(false);
   });
 
-  it('throws pre-F5.5 solvency error if active player cannot afford utility rent', () => {
+  it('transitions to debt-resolution flow if active player cannot afford utility rent', () => {
     const base = replay([...rollOffFor(3)]);
     const stateWithOwnership: GameSnapshot = {
       ...base,
@@ -948,9 +955,13 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
       ownership: { 12: 1 },
       players: base.players.map((p) => (p.id === 0 ? { ...p, cash: 10 } : p)),
     };
-    expect(() => applyTurnRoll(stateWithOwnership, roll(0, 3, 4))).toThrowError(
-      'player 0 cannot pay rent — debt flows lift with F5.5/F11 (D13)',
-    );
+    const next = applyTurnRoll(stateWithOwnership, roll(0, 3, 4));
+    expect(next.flow?.kind).toBe('debt-resolution');
+    if (next.flow?.kind === 'debt-resolution') {
+      expect(next.flow.debtor).toBe(0);
+      expect(next.flow.creditor).toBe(1);
+      expect(next.flow.amount).toBe(28);
+    }
   });
 
   describe('US-F6.1 card circulation and replay', () => {

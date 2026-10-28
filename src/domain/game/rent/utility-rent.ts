@@ -196,9 +196,31 @@ export function applyUtilityRentLanding(
   }
 
   if (payer.cash < rent) {
-    throw new Error(
-      `player ${payerId} cannot pay rent — debt flows lift with F5.5/F11 (D13)`,
-    );
+    const debtLog: LogEntry = {
+      id: `debt-${state.log.length}-p${payerId}`,
+      kind: 'debt',
+      players: [payerId, ownerId],
+      blocking: true,
+      payload: {
+        kind: 'debt',
+        event: 'pending',
+        debtorId: payerId,
+        creditorId: ownerId,
+        amount: rent,
+      },
+    };
+    return {
+      ...state,
+      flow: {
+        kind: 'debt-resolution',
+        debtor: payerId,
+        creditor: ownerId,
+        amount: rent,
+        rolledDoubles,
+        spaceId: dest,
+      },
+      log: [...state.log, debtLog],
+    };
   }
 
   const rentLog: LogEntry = {

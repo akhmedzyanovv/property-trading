@@ -151,7 +151,7 @@ describe('GameEventsService', () => {
     scenarioOf(source, 'auction-passed');
     source.publish({
       ...createFixtureSnapshot('debt-debtor'),
-      flow: { kind: 'debt-resolution', debtor: 2, creditor: 3 },
+      flow: { kind: 'debt-resolution', debtor: 2, creditor: 3, amount: 100, rolledDoubles: false },
     });
     expect(service.toasts()).toEqual([]);
     expect(overlay.kind()).toBeNull();

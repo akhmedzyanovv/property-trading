@@ -217,7 +217,7 @@ describe('ControlsBar (US-F13.3)', () => {
     expect(button('Roll').disabled).toBe(true);
     button('Settlement').click();
     expect(overlay.kind()).toBe('settlement');
-    expect(sink.submitted).toEqual(['settlement']);
+    expect(sink.submitted).toEqual([]);
   });
 
   it('row 10: trade offer awaiting me — Accept/Reject active; pressing opens the trade dialog', () => {

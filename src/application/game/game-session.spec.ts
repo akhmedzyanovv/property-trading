@@ -3,7 +3,7 @@ import { GameSession } from './game-session';
 import type { DiceSource } from './dice-source';
 import { defaultRoster } from '../../domain/game/start/roster';
 import { createInitialGameState } from '../../domain/game/start/initial-state';
-import type { GameSnapshot } from '../../domain/game/game-snapshot';
+import type { DebtResolutionFlow, GameSnapshot } from '../../domain/game/game-snapshot';
 import { applyCommand } from '../../domain/game/apply-command';
 import { deriveControls } from '../../domain/game/view/controls-mapping';
 import { START_CASH, BUILDING_STOCK, TITLE_DEEDS } from '../../domain/board/board-data';
@@ -611,6 +611,75 @@ describe('GameSession auction submission (US-F4.2 / FR-E2)', () => {
       expect(replayState.decks).toEqual(snapA.decks);
       expect(replayState.decks?.chance).toEqual(snapA.decks?.chance);
       expect(replayState.activeCard).toBeNull();
+    });
+  });
+
+  describe('debt settlement commands (US-F11.1)', () => {
+    it('submits propose-settlement and accept-settlement through command sink', () => {
+      const diceSource = new FixedDiceSource();
+      const s = new GameSession(diceSource);
+      s.start(defaultRoster(2), 0, TOPIC);
+
+      // Rehydrate into debt-resolution state where seat 0 owes seat 1 £100
+      const debtState: GameSnapshot = {
+        ...s.snapshot(),
+        players: [
+          { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 50, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+          { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+        ],
+        ownership: { 1: 0 },
+        turn: { player: 0, phase: 'awaiting-roll', doublesCount: 0, doublesRollAgain: false },
+        flow: {
+          kind: 'debt-resolution',
+          debtor: 0,
+          creditor: 1,
+          amount: 100,
+          rolledDoubles: false,
+        },
+      };
+
+      rehydrate(s, debtState, 0);
+
+      s.submit('settlement', { cash: 20, properties: [{ spaceId: 1 as SpaceId, valuation: 80 }] });
+      expect(s.snapshot().flow?.kind).toBe('debt-resolution');
+      const flow = s.snapshot().flow as DebtResolutionFlow;
+      expect(flow.proposal?.cash).toBe(20);
+
+      // Switch viewer to seat 1 to accept
+      rehydrate(s, s.snapshot(), 1);
+      s.submit('accept-settlement');
+
+      expect(s.snapshot().flow).toBeNull();
+      expect(s.snapshot().ownership[1]).toBe(1);
+    });
+
+    it('submits pay-debt when debtor raises cash', () => {
+      const diceSource = new FixedDiceSource();
+      const s = new GameSession(diceSource);
+      s.start(defaultRoster(2), 0, TOPIC);
+
+      const debtState: GameSnapshot = {
+        ...s.snapshot(),
+        players: [
+          { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 150, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+          { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+        ],
+        turn: { player: 0, phase: 'awaiting-roll', doublesCount: 0, doublesRollAgain: false },
+        flow: {
+          kind: 'debt-resolution',
+          debtor: 0,
+          creditor: 1,
+          amount: 100,
+          rolledDoubles: false,
+        },
+      };
+
+      rehydrate(s, debtState, 0);
+      s.submit('pay-debt');
+
+      expect(s.snapshot().flow).toBeNull();
+      expect(s.snapshot().players[0].cash).toBe(50);
+      expect(s.snapshot().players[1].cash).toBe(300);
     });
   });
 });

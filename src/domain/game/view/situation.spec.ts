@@ -143,19 +143,19 @@ const CASES: readonly { readonly name: string; readonly state: GameSnapshot; rea
   // 'debt-creditor' (row 9, UI-5/D13): escalation concerns both participants.
   {
     name: 'debt-creditor — I am owed',
-    state: snapshot({ flow: { kind: 'debt-resolution', debtor: 2, creditor: 0 } }),
+    state: snapshot({ flow: { kind: 'debt-resolution', debtor: 2, creditor: 0, amount: 100, rolledDoubles: false } }),
     expected: 'settlement',
   },
   // 'debt-debtor' (row 9, UI-8/D13).
   {
     name: 'debt-debtor — I owe',
-    state: snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2 } }),
+    state: snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2, amount: 100, rolledDoubles: false } }),
     expected: 'settlement',
   },
   // Debt bystander: D13 marks the log, but no situation for me.
   {
     name: 'debt — neither participant',
-    state: snapshot({ flow: { kind: 'debt-resolution', debtor: 2, creditor: 3 } }),
+    state: snapshot({ flow: { kind: 'debt-resolution', debtor: 2, creditor: 3, amount: 100, rolledDoubles: false } }),
     expected: null,
   },
   // 'trade-offer' (row 10, UI-3): only the offer target answers.

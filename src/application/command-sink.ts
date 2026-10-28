@@ -1,7 +1,7 @@
 import type { ControlId } from '../domain/game/view/controls-mapping';
 import type { SpaceId } from '../domain/board/space';
 import type { PlayerId } from '../domain/game/player';
-import type { TradeItems } from '../domain/game/game-snapshot';
+import type { PropertySettlementOffer, TradeItems } from '../domain/game/game-snapshot';
 
 /**
  * Port for submitting a game command chosen by the US-F13.3 controls mapping
@@ -19,6 +19,8 @@ export interface CommandSink {
       to?: PlayerId;
       offer?: TradeItems;
       request?: TradeItems;
+      cash?: number;
+      properties?: readonly PropertySettlementOffer[];
     },
   ): void;
 }

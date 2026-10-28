@@ -1,0 +1,225 @@
+.settlement-dialog {
+  padding: 1.5rem;
+  background: var(--surface-bg, #ffffff);
+  color: var(--text-primary, #1e293b);
+  border-radius: 8px;
+  max-width: 540px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.settlement-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.settlement-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.close-button {
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.settlement-summary {
+  background: var(--surface-secondary, #f8fafc);
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.debt-amount {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #dc2626;
+}
+
+.parties {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.separator {
+  color: #64748b;
+}
+
+.pay-full-banner {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pay-full-hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #166534;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.input-cash,
+.input-valuation {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.property-selection-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+  padding: 0.5rem;
+  border-radius: 6px;
+}
+
+.property-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.4rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.property-row.disabled {
+  opacity: 0.6;
+}
+
+.prop-check-col {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mortgaged-badge {
+  font-size: 0.75rem;
+  background: #fef08a;
+  color: #854d0e;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  font-weight: 600;
+  margin-left: 0.3rem;
+}
+
+.refusal-reason {
+  font-size: 0.8rem;
+  color: #e11d48;
+}
+
+.valuation-col {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  margin-left: 1.5rem;
+}
+
+.val-label {
+  font-size: 0.85rem;
+}
+
+.composer-total,
+.total-banner,
+.total-value {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin: 0.75rem 0;
+  color: #0f172a;
+}
+
+.btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-submit {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.btn-accept {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.btn-reject {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.btn-counter {
+  background: #d97706;
+  color: #ffffff;
+}
+
+.btn-pay-full {
+  background: #15803d;
+  color: #ffffff;
+  align-self: flex-start;
+}
+
+.btn-cancel {
+  background: #94a3b8;
+  color: #ffffff;
+}
+
+.composer-actions,
+.review-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.proposal-property-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.empty-note {
+  font-style: italic;
+  color: #64748b;
+  margin: 0;
+}
+
+.waiting-text {
+  font-style: italic;
+  color: #475569;
+  text-align: center;
+  margin-top: 1rem;
+}

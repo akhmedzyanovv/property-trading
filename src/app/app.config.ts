@@ -16,7 +16,7 @@ import { AuctionComponent } from './game/overlays/auction/auction.component';
 import { BuyOfferComponent } from './game/overlays/buy-offer/buy-offer.component';
 import { TradeOfferComposerComponent } from './game/overlays/trade-offer/trade-offer-composer.component';
 import { JailStub } from './game/overlays/situation-stubs/jail-stub';
-import { SettlementStub } from './game/overlays/situation-stubs/settlement-stub';
+import { SettlementComponent } from './game/overlays/settlement/settlement.component';
 import { InsolvencyStub } from './game/overlays/situation-stubs/insolvency-stub';
 import { SITUATION_OVERLAYS } from './core/game/overlay/situation-overlay.token';
 import { RoomSession } from '../application/room/room-session';
@@ -135,7 +135,7 @@ export const appConfig: ApplicationConfig = {
         'buy-offer': BuyOfferComponent,
         'jail': JailStub,
         'trade': TradeOfferComposerComponent,
-        'settlement': SettlementStub,
+        'settlement': SettlementComponent,
         'insolvency': InsolvencyStub,
       } satisfies Record<SituationKind, unknown>,
     },

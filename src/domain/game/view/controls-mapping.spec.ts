@@ -191,17 +191,17 @@ describe('US-F13.3 controls mapping', () => {
     expect(derive(state).status?.code).toBe('auto-resolving-fine');
   });
 
-  it('row 9 — debt participants keep dialog controls; bystanders wait; any-time suspended (UI-5/UI-8, D13)', () => {
-    const debtor = snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2 } });
-    expect(enabled(debtor)).toEqual(expect.arrayContaining(['settlement', 'insolvency']));
+  it('row 9 — debt participants keep dialog controls; bystanders wait; trade suspended (UI-5/UI-8, D13)', () => {
+    const debtor = snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2, amount: 100, rolledDoubles: false } });
+    expect(enabled(debtor)).toEqual(expect.arrayContaining(['settlement', 'insolvency', 'build-sell', 'mortgage-lift']));
     expect(controlOf(debtor, 'roll')?.reason?.code).toBe('debt-resolution-in-progress');
 
-    const creditor = snapshot({ flow: { kind: 'debt-resolution', debtor: 2, creditor: 0 } });
+    const creditor = snapshot({ flow: { kind: 'debt-resolution', debtor: 2, creditor: 0, amount: 100, rolledDoubles: false } });
     expect(enabled(creditor)).toEqual(
-      expect.arrayContaining(['accept-settlement', 'reject-settlement', 'counter-settlement']),
+      expect.arrayContaining(['accept-settlement', 'reject-settlement', 'counter-settlement', 'build-sell', 'mortgage-lift']),
     );
 
-    const bystander = derive(snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2 } }), 3);
+    const bystander = derive(snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2, amount: 100, rolledDoubles: false } }), 3);
     expect(bystander.controls.find((c) => c.id === 'settlement')).toBeUndefined();
     expect(bystander.controls.find((c) => c.id === 'accept-settlement')).toBeUndefined();
     expect(bystander.controls.find((c) => c.id === 'trade')?.reason?.code).toBe('debt-resolution-in-progress');
@@ -346,7 +346,7 @@ describe('US-F13.3 controls mapping', () => {
         players: [{ ...ALICE, inJail: true }, CHIARA, DARIO],
         turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 },
       }),
-      snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2 } }),
+      snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2, amount: 100, rolledDoubles: false } }),
       snapshot({ flow: { kind: 'trade-offer', from: 2, to: 0 } }),
       snapshot({ turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false, doublesCount: 0 } }),
       snapshot({ turn: null, outcome: { winner: 0 } }),
@@ -383,9 +383,10 @@ describe('US-F13.3 controls mapping', () => {
     expect(controlOf(s4, 'build-sell')?.disabled).toBe(true);
     expect(controlOf(s4, 'build-sell')?.reason?.code).toBe('auction-in-progress');
 
-    // Suspended during debt resolution
-    const s5 = snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2 } });
-    expect(controlOf(s5, 'build-sell')?.disabled).toBe(true);
-    expect(controlOf(s5, 'build-sell')?.reason?.code).toBe('debt-resolution-in-progress');
+    // During debt resolution: trade is suspended, but build-sell and mortgage-lift stay available to raise funds (TC-F11.1.2)
+    const s5 = snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2, amount: 100, rolledDoubles: false } });
+    expect(controlOf(s5, 'build-sell')?.disabled).toBe(false);
+    expect(controlOf(s5, 'mortgage-lift')?.disabled).toBe(false);
+    expect(controlOf(s5, 'trade')?.reason?.code).toBe('debt-resolution-in-progress');
   });
 });

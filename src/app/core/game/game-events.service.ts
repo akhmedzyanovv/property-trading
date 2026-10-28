@@ -100,6 +100,9 @@ export class GameEventsService {
     if (this.overlay.kind() === 'trade' && snapshot.flow?.kind !== 'trade-offer') {
       this.overlay.close();
     }
+    if (this.overlay.kind() === 'settlement' && snapshot.flow?.kind !== 'debt-resolution') {
+      this.overlay.close();
+    }
     this.lastSituation = next;
     // Trigger 2: unseen log deltas for this viewer (confirmed default 2).
     for (const entry of snapshot.log) {

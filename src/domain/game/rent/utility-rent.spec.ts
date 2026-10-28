@@ -289,15 +289,19 @@ describe('US-F5.3 landing utility rent collection reducer (applyUtilityRentLandi
     });
   });
 
-  it('throws descriptive solvency error when player cannot afford rent (pre-F5.5 / D13)', () => {
+  it('transitions to debt-resolution flow when player cannot afford rent (D9, D13, US-F11.1)', () => {
     const base = testState({ ownership: { 12: 1 } });
     const poorState: GameSnapshot = {
       ...base,
       players: base.players.map((p) => (p.id === 0 ? { ...p, cash: 10 } : p)),
     };
 
-    expect(() => applyUtilityRentLanding(poorState, 12 as SpaceId, false, 7)).toThrowError(
-      'player 0 cannot pay rent — debt flows lift with F5.5/F11 (D13)',
-    );
+    const next = applyUtilityRentLanding(poorState, 12 as SpaceId, false, 7);
+    expect(next.flow?.kind).toBe('debt-resolution');
+    if (next.flow?.kind === 'debt-resolution') {
+      expect(next.flow.debtor).toBe(0);
+      expect(next.flow.creditor).toBe(1);
+      expect(next.flow.amount).toBe(28);
+    }
   });
 });

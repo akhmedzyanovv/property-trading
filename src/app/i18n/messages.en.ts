@@ -26,6 +26,7 @@ export const MESSAGES_EN = {
   'control.accept-settlement': 'Accept',
   'control.reject-settlement': 'Reject',
   'control.counter-settlement': 'Counter',
+  'control.pay-debt': 'Pay Debt',
   'control.winner-screen': 'Winner screen',
   'control.close-room': 'Close room',
 
@@ -306,6 +307,34 @@ export const MESSAGES_EN = {
   'trade_composer.stage_confirm': 'Offer accepted by {name} — confirm execution',
   'trade_composer.awaiting_counterparty': 'Waiting for response from {name}',
   'trade_composer.bystander_status': 'Trade in progress between {playerA} and {playerB}',
+
+  // Settlement overlay (US-F11.1 / UI-5)
+  'settlement.title': 'Structured Debt Settlement',
+  'settlement.debt_owed': 'Debt owed: {amount}',
+  'settlement.creditor_label': 'Creditor: {name}',
+  'settlement.debtor_label': 'Debtor: {name}',
+  'settlement.propose_title': 'Propose Settlement',
+  'settlement.counter_title': 'Counter Offer',
+  'settlement.cash_offer': 'Cash (£)',
+  'settlement.properties_offer': 'Building-Free Properties',
+  'settlement.no_properties': 'No properties available to offer',
+  'settlement.valuation': 'Agreed valuation (£)',
+  'settlement.total_valuation': 'Total proposal value: {amount}',
+  'settlement.propose_button': 'Propose Settlement',
+  'settlement.counter_button': 'Counter Offer',
+  'settlement.accept_button': 'Accept',
+  'settlement.reject_button': 'Reject',
+  'settlement.pay_debt_button': 'Pay in Full ({amount})',
+  'settlement.pay_debt_hint': 'You have raised enough cash to pay the debt in full directly.',
+  'settlement.waiting_counterparty': 'Waiting for {name} to respond to proposal...',
+  'settlement.awaiting_proposal': 'Awaiting proposal from {name}...',
+  'settlement.bystander_status': 'Debt resolution in progress between {debtor} and {creditor}. Next roll is held.',
+  'settlement.reason.group_has_buildings': 'Buildings stand on this colour group — sell all buildings in group first',
+  'settlement.reason.exceeds_cash': 'Cash offer cannot exceed current balance',
+  'settlement.close': 'Close',
+  'settlement.mortgaged_badge': 'Mortgaged',
+  'settlement.current_proposal': 'Current Proposal',
+  'settlement.counter_mode': 'Counter Terms',
 } as const;
 
 export type MessageId = keyof typeof MESSAGES_EN;

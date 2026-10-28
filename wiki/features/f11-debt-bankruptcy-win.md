@@ -35,7 +35,7 @@ One file per story under `wiki/features/stories/`.
 
 | Story | Behaviour | Status | Manual check |
 |---|---|---|---|
-| [[us-f11.1-structured-debt-settlement\|US-F11.1]] | Unpayable debt opens a structured part-cash/part-property dialog (accept/reject/counter, atomic); escalated debt holds the next roll | Ready | n/a |
+| [[us-f11.1-structured-debt-settlement\|US-F11.1]] | Unpayable debt opens a structured part-cash/part-property dialog (accept/reject/counter, atomic); escalated debt holds the next roll | Done (reviewed 2026-10-27) | passed 2026-10-28 |
 | [[us-f11.2-insolvency-wizard\|US-F11.2]] | Wizard enumerates sell/mortgage/trade options; bankruptcy only when D15 forced-sale value cannot cover the debt; evenness asserted | Ready | n/a |
 | [[us-f11.3-bankruptcy-to-bank\|US-F11.3]] | Cash + deeds to the Bank, each deed auctioned at the cleared moment; GOOJF returns to its deck; seat ends participation | Ready | n/a |
 | [[us-f11.4-bankruptcy-to-player\|US-F11.4]] | Buildings to the Bank at half cost, cash/deeds/GOOJF to the creditor; 10% per mortgaged deed, then lift or keep; one event set | Ready | n/a |

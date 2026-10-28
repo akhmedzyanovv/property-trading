@@ -1,6 +1,6 @@
 import type { ControlId } from '../../domain/game/view/controls-mapping';
 import type { PlayerId } from '../../domain/game/player';
-import type { GameSnapshot, TradeItems } from '../../domain/game/game-snapshot';
+import type { GameSnapshot, PropertySettlementOffer, TradeItems } from '../../domain/game/game-snapshot';
 import type { SpaceId } from '../../domain/board/space';
 import type { GameCommand } from '../../domain/game/commands';
 import { applyCommand } from '../../domain/game/apply-command';
@@ -119,6 +119,8 @@ export class GameSession implements GameStateSource, CommandSink {
       to?: PlayerId;
       offer?: TradeItems;
       request?: TradeItems;
+      cash?: number;
+      properties?: readonly PropertySettlementOffer[];
     },
   ): void {
     if (!this.started) {
@@ -183,6 +185,20 @@ export class GameSession implements GameStateSource, CommandSink {
       command = { kind: 'accept-trade', playerId: me };
     } else if (controlId === 'reject-trade') {
       command = { kind: 'reject-trade', playerId: me };
+    } else if (controlId === 'settlement') {
+      const cash = payload?.cash ?? 0;
+      const properties = payload?.properties ?? [];
+      command = { kind: 'propose-settlement', playerId: me, cash, properties };
+    } else if (controlId === 'counter-settlement') {
+      const cash = payload?.cash ?? 0;
+      const properties = payload?.properties ?? [];
+      command = { kind: 'counter-settlement', playerId: me, cash, properties };
+    } else if (controlId === 'accept-settlement') {
+      command = { kind: 'accept-settlement', playerId: me };
+    } else if (controlId === 'reject-settlement') {
+      command = { kind: 'reject-settlement', playerId: me };
+    } else if (controlId === 'pay-debt') {
+      command = { kind: 'pay-debt', playerId: me };
     } else {
       throw new Error(`command "${controlId}" is not implemented yet — it lands with its own story (F4/…)`);
     }

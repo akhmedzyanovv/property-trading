@@ -134,11 +134,15 @@ describe('createFixtureSnapshot', () => {
         kind: 'debt-resolution',
         debtor: 0,
         creditor: 2,
+        amount: 220,
+        rolledDoubles: false,
       });
       expect(createFixtureSnapshot('debt-creditor').flow).toEqual({
         kind: 'debt-resolution',
         debtor: 2,
         creditor: 0,
+        amount: 220,
+        rolledDoubles: false,
       });
       expect(createFixtureSnapshot('trade-offer').flow).toEqual({
         kind: 'trade-offer',

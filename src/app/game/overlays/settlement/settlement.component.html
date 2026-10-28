@@ -1,0 +1,210 @@
+<div class="settlement-dialog" role="dialog" [attr.aria-label]="translate.t('settlement.title')">
+  <div class="settlement-header">
+    <h2 class="settlement-title">{{ translate.t('settlement.title') }}</h2>
+    <button type="button" class="close-button" (click)="close()" [attr.aria-label]="translate.t('settlement.close')">×</button>
+  </div>
+
+  @if (flow(); as currentFlow) {
+    <div class="settlement-summary">
+      <div class="debt-callout">
+        <span class="debt-amount">
+          {{ translate.t('settlement.debt_owed', { amount: formatMoney(currentFlow.amount) }) }}
+        </span>
+      </div>
+      <div class="parties">
+        <span class="debtor-name">{{ translate.t('settlement.debtor_label', { name: debtor()?.name ?? '' }) }}</span>
+        <span class="separator">→</span>
+        <span class="creditor-name">{{ translate.t('settlement.creditor_label', { name: creditor()?.name ?? '' }) }}</span>
+      </div>
+    </div>
+
+    <!-- Direct cash pay option (AC-4, TC-F11.1.2 step 4) -->
+    @if (isDebtor() && canPayInFull()) {
+      <div class="pay-full-banner">
+        <p class="pay-full-hint">{{ translate.t('settlement.pay_debt_hint') }}</p>
+        <button type="button" class="btn btn-pay-full" (click)="payDebt()">
+          {{ translate.t('settlement.pay_debt_button', { amount: formatMoney(currentFlow.amount) }) }}
+        </button>
+      </div>
+    }
+
+    <!-- Mode 1: Bystander -->
+    @if (mode() === 'bystander') {
+      <div class="view-bystander">
+        <p class="status-message">
+          {{ translate.t('settlement.bystander_status', { debtor: debtor()?.name ?? '', creditor: creditor()?.name ?? '' }) }}
+        </p>
+      </div>
+    }
+
+    <!-- Mode 2: Waiting for counterparty -->
+    @if (mode() === 'waiting') {
+      <div class="view-waiting">
+        @if (proposal(); as activeProposal) {
+          <div class="active-proposal-box">
+            <h3>{{ translate.t('settlement.current_proposal') }}</h3>
+            <p><strong>Cash:</strong> {{ formatMoney(activeProposal.cash) }}</p>
+            @if (proposalProperties().length > 0) {
+              <ul class="proposal-property-list">
+                @for (prop of proposalProperties(); track prop.spaceId) {
+                  <li>
+                    {{ prop.name }} @ {{ formatMoney(prop.valuation) }}
+                    @if (prop.isMortgaged) {
+                      <span class="mortgaged-badge">{{ translate.t('settlement.mortgaged_badge') }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+            <p class="total-value">
+              {{ translate.t('settlement.total_valuation', { amount: formatMoney(totalProposalValuation()) }) }}
+            </p>
+          </div>
+          <p class="waiting-text">
+            {{ translate.t('settlement.waiting_counterparty', { name: isDebtor() ? (creditor()?.name ?? '') : (debtor()?.name ?? '') }) }}
+          </p>
+        } @else {
+          <p class="waiting-text">
+            {{ translate.t('settlement.awaiting_proposal', { name: debtor()?.name ?? '' }) }}
+          </p>
+        }
+      </div>
+    }
+
+    <!-- Mode 3: Review incoming proposal / counter -->
+    @if (mode() === 'review') {
+      <div class="view-review">
+        @if (proposal(); as activeProposal) {
+          <div class="review-box">
+            <h3>{{ translate.t('settlement.current_proposal') }}</h3>
+            <p class="cash-row">
+              <strong>{{ translate.t('settlement.cash_offer') }}:</strong> {{ formatMoney(activeProposal.cash) }}
+            </p>
+
+            <div class="properties-section">
+              <h4>{{ translate.t('settlement.properties_offer') }}</h4>
+              @if (proposalProperties().length === 0) {
+                <p class="empty-note">{{ translate.t('settlement.no_properties') }}</p>
+              } @else {
+                <ul class="proposal-property-list">
+                  @for (prop of proposalProperties(); track prop.spaceId) {
+                    <li>
+                      <span class="prop-name">{{ prop.name }}</span>
+                      <span class="prop-val">@ {{ formatMoney(prop.valuation) }}</span>
+                      @if (prop.isMortgaged) {
+                        <span class="mortgaged-badge">{{ translate.t('settlement.mortgaged_badge') }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+
+            <div class="total-banner">
+              {{ translate.t('settlement.total_valuation', { amount: formatMoney(totalProposalValuation()) }) }}
+            </div>
+
+            <div class="review-actions">
+              <button type="button" class="btn btn-accept" (click)="accept()">
+                {{ translate.t('settlement.accept_button') }}
+              </button>
+              <button type="button" class="btn btn-reject" (click)="reject()">
+                {{ translate.t('settlement.reject_button') }}
+              </button>
+              @if (isCreditor()) {
+                <button type="button" class="btn btn-counter" (click)="startCounter()">
+                  {{ translate.t('settlement.counter_button') }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Mode 4: Propose or Counter Composer -->
+    @if (mode() === 'propose' || mode() === 'counter') {
+      <div class="view-composer">
+        <h3>{{ mode() === 'counter' ? translate.t('settlement.counter_title') : translate.t('settlement.propose_title') }}</h3>
+
+        <!-- Cash input -->
+        <div class="form-group cash-group">
+          <label for="cashOffer">{{ translate.t('settlement.cash_offer') }} (Max: {{ formatMoney(debtor()?.cash ?? 0) }})</label>
+          <input
+            id="cashOffer"
+            type="number"
+            min="0"
+            [max]="debtor()?.cash ?? 0"
+            [ngModel]="cashInput()"
+            (ngModelChange)="cashInput.set($event)"
+            class="input-cash"
+          />
+        </div>
+
+        <!-- Property checklist -->
+        <div class="form-group properties-group">
+          <span class="form-label">{{ translate.t('settlement.properties_offer') }}</span>
+          @if (debtorProperties().length === 0) {
+            <p class="empty-note">{{ translate.t('settlement.no_properties') }}</p>
+          } @else {
+            <div class="property-selection-list">
+              @for (prop of debtorProperties(); track prop.spaceId) {
+                <div class="property-row" [class.disabled]="!prop.allowed" [class.selected]="isSelected(prop.spaceId)">
+                  <div class="prop-check-col">
+                    <input
+                      type="checkbox"
+                      [id]="'prop-' + prop.spaceId"
+                      [checked]="isSelected(prop.spaceId)"
+                      [disabled]="!prop.allowed"
+                      (change)="toggleProperty(prop)"
+                    />
+                    <label [for]="'prop-' + prop.spaceId" class="prop-label">
+                      {{ prop.name }}
+                      @if (prop.isMortgaged) {
+                        <span class="mortgaged-badge">{{ translate.t('settlement.mortgaged_badge') }}</span>
+                      }
+                    </label>
+                  </div>
+
+                  @if (!prop.allowed && prop.reason) {
+                    <span class="refusal-reason">{{ reasonText(prop.reason) }}</span>
+                  }
+
+                  @if (isSelected(prop.spaceId)) {
+                    <div class="valuation-col">
+                      <label [for]="'val-' + prop.spaceId" class="val-label">{{ translate.t('settlement.valuation') }}</label>
+                      <input
+                        [id]="'val-' + prop.spaceId"
+                        type="number"
+                        min="0"
+                        [ngModel]="getValuation(prop.spaceId)"
+                        (ngModelChange)="updateValuation(prop.spaceId, $event)"
+                        class="input-valuation"
+                      />
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Total valuation summary -->
+        <div class="composer-total">
+          {{ translate.t('settlement.total_valuation', { amount: formatMoney(currentFormValuation()) }) }}
+        </div>
+
+        <div class="composer-actions">
+          <button type="button" class="btn btn-submit" (click)="submitProposal()">
+            {{ mode() === 'counter' ? translate.t('settlement.counter_button') : translate.t('settlement.propose_button') }}
+          </button>
+          @if (mode() === 'counter') {
+            <button type="button" class="btn btn-cancel" (click)="cancelCounter()">
+              {{ translate.t('settlement.close') }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>

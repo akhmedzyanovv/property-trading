@@ -36,6 +36,7 @@ export type ControlId =
   | 'accept-settlement'
   | 'reject-settlement'
   | 'counter-settlement'
+  | 'pay-debt'
   | 'winner-screen'
   | 'close-room';
 
@@ -101,7 +102,7 @@ const ALL: ReadonlySet<ControlId> = new Set<ControlId>([
   'build-sell', 'build', 'sell', 'trade', 'mortgage-lift', 'mortgage', 'lift-mortgage',
   'accept-trade', 'reject-trade',
   'settlement', 'insolvency', 'accept-settlement', 'reject-settlement',
-  'counter-settlement', 'winner-screen', 'close-room',
+  'counter-settlement', 'pay-debt', 'winner-screen', 'close-room',
 ]);
 
 /** Small builder that hard-fails on unknown ids (keeps the table honest). */
@@ -317,8 +318,12 @@ export function deriveControls(state: GameSnapshot, me: PlayerId): ControlsView 
       if (turn !== null && me === turn.player) {
         controls.push(control('roll', { code: 'debt-resolution-in-progress' }));
       }
-      // Any-time stays suspended for everyone; participants work in their dialog.
-      controls.push(...anyTimeControls(state, { code: 'debt-resolution-in-progress' }));
+      // Trade stays suspended; build-sell and mortgage-lift remain accessible to raise cash (TC-F11.1.2)
+      controls.push(
+        control('build-sell'),
+        control('trade', { code: 'debt-resolution-in-progress' }),
+        control('mortgage-lift'),
+      );
       const status: StatusView = meIsDebtor
         ? { code: 'debt-debtor' }
         : meIsCreditor

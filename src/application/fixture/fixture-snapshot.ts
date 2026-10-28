@@ -327,7 +327,7 @@ function scenarioState(key: FixtureScenarioKey): {
       return {
         players,
         turn: turnFor(2),
-        flow: { kind: 'debt-resolution', debtor: 2, creditor: 0 },
+        flow: { kind: 'debt-resolution', debtor: 2, creditor: 0, amount: 220, rolledDoubles: false },
         outcome: null,
         log: [
           ...BASE_LOG,
@@ -338,7 +338,7 @@ function scenarioState(key: FixtureScenarioKey): {
       return {
         players,
         turn: turnFor(0),
-        flow: { kind: 'debt-resolution', debtor: 0, creditor: 2 },
+        flow: { kind: 'debt-resolution', debtor: 0, creditor: 2, amount: 220, rolledDoubles: false },
         outcome: null,
         log: [
           ...BASE_LOG,

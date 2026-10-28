@@ -87,6 +87,13 @@ export interface DebtProposal {
   readonly proposedBy: PlayerId;
 }
 
+/** One pending mini-settlement obligation in a multi-player card queue (US-F6.3). */
+export interface PendingObligation {
+  readonly debtor: PlayerId;
+  readonly creditor: PlayerId;
+  readonly amount: number;
+}
+
 /** UI-5/UI-8 escalated debt resolution flow — blocking per D13. */
 export interface DebtResolutionFlow {
   readonly kind: 'debt-resolution';
@@ -96,6 +103,7 @@ export interface DebtResolutionFlow {
   readonly rolledDoubles: boolean;
   readonly proposal?: DebtProposal | null;
   readonly spaceId?: SpaceId;
+  readonly pendingQueue?: readonly PendingObligation[];
 }
 
 /** Items swapped in a trade offer (US-F9.1). */

@@ -1,7 +1,7 @@
 import type { AcceptSettlementCommand } from '../commands';
 import type { DebtResolutionFlow, GameSnapshot } from '../game-snapshot';
 import type { LogEntry } from '../log-entry';
-import { concludeLanding } from '../turn/conclude-landing';
+import { concludeDebtResolution } from './conclude-debt-resolution';
 import { canAcceptSettlement } from './debt-rules';
 
 export function applyAcceptSettlement(
@@ -53,5 +53,5 @@ export function applyAcceptSettlement(
     log: [...state.log, entry],
   };
 
-  return concludeLanding(stateSettled, flow.rolledDoubles);
+  return concludeDebtResolution(stateSettled, flow);
 }

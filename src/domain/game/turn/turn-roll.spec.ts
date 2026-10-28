@@ -180,8 +180,8 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
       playerId: 0,
       amount: 200,
     });
-    // 1500 - 140 (space 11) + 200 (salary) = 1560
-    expect(final.players[0].cash).toBe(1560);
+    // 1500 - 140 (space 11) + 200 (salary) + 50 (Chance 6) + 200 (Chest 2) = 1810
+    expect(final.players[0].cash).toBe(1810);
   });
 
   it('a doubles wrap past GO still moves by the sum and grants the extra roll — and pays £200 salary once (US-F3.4 AC-1)', () => {
@@ -228,8 +228,8 @@ describe('US-F3.1 turn roll — AC-2 (token advances clockwise by the sum)', () 
     });
     // US-F3.4: crossing GO pays exactly £200 from the Bank, once.
     expect(final.log.some((entry) => entry.kind === 'salary')).toBe(true);
-    // 1500 - 140 (space 11) + 200 (salary) - 50 (US-F5.2 station rent to seat 2 owning 2 stations) = 1510
-    expect(final.players[0].cash).toBe(1510);
+    // 1500 - 140 (space 11) + 200 (salary) - 50 (US-F5.2 station rent to seat 2 owning 2 stations) + 50 (Chance 6) + 200 (Chest 2) = 1760
+    expect(final.players[0].cash).toBe(1760);
     expect(final.players[2].cash).toBe(1150); // 1500 - 200 (space 5) - 200 (space 15) + 50 (rent) = 1150
   });
 });
@@ -979,7 +979,9 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
           positions: { ...state.positions, [actingPlayer]: 0 as SpaceId },
         };
         state = applyTurnRoll(state, roll(actingPlayer, 3, 4));
-        const cardLog = [...state.log].reverse().find((l) => l.kind === 'card');
+        const cardLog = [...state.log]
+          .reverse()
+          .find((l) => l.kind === 'card' && 'cardNumber' in l.payload);
         expect(cardLog?.kind).toBe('card');
         const payload = cardLog?.payload as { cardNumber: number };
         drawn.push(payload.cardNumber);
@@ -1006,7 +1008,9 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
         positions: { ...state.positions, [actingPlayer]: 0 as SpaceId },
       };
       state = applyTurnRoll(state, roll(actingPlayer, 3, 4));
-      const cardLog17 = [...state.log].reverse().find((l) => l.kind === 'card')?.payload as { cardNumber: number };
+      const cardLog17 = [...state.log]
+        .reverse()
+        .find((l) => l.kind === 'card' && 'cardNumber' in l.payload)?.payload as { cardNumber: number };
       expect(cardLog17.cardNumber).toBe(chanceOrder[0]);
     });
 
@@ -1024,7 +1028,9 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
           positions: { ...state.positions, [actingPlayer]: 38 as SpaceId },
         };
         state = applyTurnRoll(state, roll(actingPlayer, 1, 3)); // 38 + 4 = 42 % 40 = 2 (Chest)
-        const cardLog = [...state.log].reverse().find((l) => l.kind === 'card');
+        const cardLog = [...state.log]
+          .reverse()
+          .find((l) => l.kind === 'card' && 'cardNumber' in l.payload);
         expect(cardLog?.kind).toBe('card');
         const payload = cardLog?.payload as { cardNumber: number };
         drawn.push(payload.cardNumber);
@@ -1051,7 +1057,9 @@ describe('US-F5.3 turn roll — Utility rent on landing', () => {
         positions: { ...state.positions, [actingPlayer]: 38 as SpaceId },
       };
       state = applyTurnRoll(state, roll(actingPlayer, 1, 3));
-      const cardLog17 = [...state.log].reverse().find((l) => l.kind === 'card')?.payload as { cardNumber: number };
+      const cardLog17 = [...state.log]
+        .reverse()
+        .find((l) => l.kind === 'card' && 'cardNumber' in l.payload)?.payload as { cardNumber: number };
       expect(cardLog17.cardNumber).toBe(chestOrder[0]);
     });
 

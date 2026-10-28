@@ -115,13 +115,43 @@ export function formatLogEntry(
       });
 
     case 'card': {
-      const card = CARD_DECKS[payload.deck].find(
-        (c) => c.id === `${payload.deck}-${payload.cardNumber}`,
-      );
-      const title = card ? card.title.en : '';
-      return payload.deck === 'chance'
-        ? t('log.card_chance', { name: nameOf(payload.playerId), title })
-        : t('log.card_chest', { name: nameOf(payload.playerId), title });
+      if ('deck' in payload) {
+        const card = CARD_DECKS[payload.deck].find(
+          (c) => c.id === `${payload.deck}-${payload.cardNumber}`,
+        );
+        const title = card ? card.title.en : '';
+        return payload.deck === 'chance'
+          ? t('log.card_chance', { name: nameOf(payload.playerId), title })
+          : t('log.card_chest', { name: nameOf(payload.playerId), title });
+      }
+      if (payload.event === 'receive-from-bank') {
+        return t('log.card_receive_bank', {
+          name: nameOf(payload.playerId),
+          amount: formatGBP(payload.amount),
+        });
+      }
+      if (payload.event === 'pay-bank') {
+        return t('log.card_pay_bank', {
+          name: nameOf(payload.playerId),
+          amount: formatGBP(payload.amount),
+        });
+      }
+      if (payload.event === 'repairs') {
+        return t('log.card_repairs', {
+          name: nameOf(payload.playerId),
+          amount: formatGBP(payload.amount),
+          houses: payload.houses ?? 0,
+          hotels: payload.hotels ?? 0,
+        });
+      }
+      if (payload.event === 'player-transfer') {
+        return t('log.card_player_transfer', {
+          from: nameOf(payload.fromId),
+          to: nameOf(payload.toId),
+          amount: formatGBP(payload.amount),
+        });
+      }
+      return '';
     }
 
     case 'debt':

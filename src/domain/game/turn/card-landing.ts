@@ -1,12 +1,15 @@
 import { BOARD_SPACES } from '../../board/board-data';
 import type { SpaceId } from '../../board/space';
 import type { CardDeckId } from '../../board/cards';
-import type { GameSnapshot, MovementEvent } from '../game-snapshot';
+import type { GameSnapshot, MovementEvent, PendingObligation } from '../game-snapshot';
 import type { LogEntry } from '../log-entry';
 import { drawTopCard, returnCardToBottom, type ActiveCard } from '../cards/deck-state';
 import { getCardEffect, resolveCardMovement } from '../cards/card-effect';
+import { calculateStreetRepairs } from '../cards/street-repairs';
+import { chargePlayerToBank, payPlayerFromBank } from '../bank';
 import { applyDirectJail } from '../jail/direct-jail';
 import { applyGoSalary } from '../go-salary';
+import { getOtherPlayersClockwise, processNextObligation } from '../debt/conclude-debt-resolution';
 import { concludeLanding } from './conclude-landing';
 import { resolveSpaceLanding } from './landing-resolution';
 
@@ -50,7 +53,7 @@ export function drawCard(state: GameSnapshot, deckId: CardDeckId): GameSnapshot 
 
 /**
  * Concludes an active card in flight: returns the card to the bottom of the deck,
- * clears activeCard, and resolves the card effect (US-F6.2).
+ * clears activeCard, and resolves the card effect (US-F6.2, US-F6.3).
  */
 export function resolveActiveCard(state: GameSnapshot, rolledDoubles: boolean): GameSnapshot {
   if (!state.activeCard) {
@@ -83,6 +86,97 @@ export function resolveActiveCard(state: GameSnapshot, rolledDoubles: boolean): 
       }),
     };
     return concludeLanding(stateWithHeldCard, rolledDoubles);
+  }
+
+  if (effect.kind === 'collect-from-each') {
+    const otherPlayers = getOtherPlayersClockwise(state.players, playerId);
+    const queue: PendingObligation[] = otherPlayers.map((debtorId) => ({
+      debtor: debtorId,
+      creditor: playerId,
+      amount: effect.amount,
+    }));
+    return processNextObligation(state, queue, rolledDoubles);
+  }
+
+  if (effect.kind === 'pay-each-player') {
+    const otherPlayers = getOtherPlayersClockwise(state.players, playerId);
+    const queue: PendingObligation[] = otherPlayers.map((creditorId) => ({
+      debtor: playerId,
+      creditor: creditorId,
+      amount: effect.amount,
+    }));
+    return processNextObligation(state, queue, rolledDoubles);
+  }
+
+  if (effect.kind === 'receive-from-bank') {
+    const nextDecks = returnCardToBottom(state.decks, deck, cardNumber);
+    const stateAfterReturn: GameSnapshot = {
+      ...state,
+      decks: nextDecks,
+      activeCard: null,
+    };
+    const stateWithCash = payPlayerFromBank(stateAfterReturn, playerId, effect.amount);
+    const moneyLog: LogEntry = {
+      id: `card-money-${stateWithCash.log.length}-p${playerId}`,
+      kind: 'card',
+      players: [playerId],
+      payload: {
+        kind: 'card',
+        event: 'receive-from-bank',
+        playerId,
+        amount: effect.amount,
+      },
+    };
+    return concludeLanding({ ...stateWithCash, log: [...stateWithCash.log, moneyLog] }, rolledDoubles);
+  }
+
+  if (effect.kind === 'pay-bank') {
+    // If drawer cash is insufficient, chargePlayerToBank throws per AC-7 / TC-F6.3.5
+    const stateWithCharge = chargePlayerToBank(state, playerId, effect.amount);
+    const nextDecks = returnCardToBottom(stateWithCharge.decks!, deck, cardNumber);
+    const stateAfterReturn: GameSnapshot = {
+      ...stateWithCharge,
+      decks: nextDecks,
+      activeCard: null,
+    };
+    const moneyLog: LogEntry = {
+      id: `card-money-${stateAfterReturn.log.length}-p${playerId}`,
+      kind: 'card',
+      players: [playerId],
+      payload: {
+        kind: 'card',
+        event: 'pay-bank',
+        playerId,
+        amount: effect.amount,
+      },
+    };
+    return concludeLanding({ ...stateAfterReturn, log: [...stateAfterReturn.log, moneyLog] }, rolledDoubles);
+  }
+
+  if (effect.kind === 'street-repairs') {
+    const repairs = calculateStreetRepairs(state, playerId, effect.houseCost, effect.hotelCost);
+    // If drawer cash is insufficient, chargePlayerToBank throws per AC-7 / TC-F6.3.5
+    const stateWithCharge = chargePlayerToBank(state, playerId, repairs.amount);
+    const nextDecks = returnCardToBottom(stateWithCharge.decks!, deck, cardNumber);
+    const stateAfterReturn: GameSnapshot = {
+      ...stateWithCharge,
+      decks: nextDecks,
+      activeCard: null,
+    };
+    const moneyLog: LogEntry = {
+      id: `card-money-${stateAfterReturn.log.length}-p${playerId}`,
+      kind: 'card',
+      players: [playerId],
+      payload: {
+        kind: 'card',
+        event: 'repairs',
+        playerId,
+        amount: repairs.amount,
+        houses: repairs.houses,
+        hotels: repairs.hotels,
+      },
+    };
+    return concludeLanding({ ...stateAfterReturn, log: [...stateAfterReturn.log, moneyLog] }, rolledDoubles);
   }
 
   const nextDecks = returnCardToBottom(state.decks, deck, cardNumber);

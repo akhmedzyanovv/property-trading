@@ -96,7 +96,9 @@ describe('US-F6.1 card landing reducer', () => {
 
     // Reset turn to player 1
     const secondLanding = applyCardLanding(firstDraw, 7 as SpaceId, false);
-    const cardLogs = secondLanding.log.filter((l) => l.kind === 'card');
+    const cardLogs = secondLanding.log.filter(
+      (l) => l.kind === 'card' && 'cardNumber' in l.payload,
+    );
     expect(cardLogs).toHaveLength(2);
     expect(cardLogs[1].payload).toEqual({
       kind: 'card',

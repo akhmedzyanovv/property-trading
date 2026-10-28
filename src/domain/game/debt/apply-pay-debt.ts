@@ -1,7 +1,7 @@
 import type { PayDebtCommand } from '../commands';
 import type { DebtResolutionFlow, GameSnapshot } from '../game-snapshot';
 import type { LogEntry } from '../log-entry';
-import { concludeLanding } from '../turn/conclude-landing';
+import { concludeDebtResolution } from './conclude-debt-resolution';
 import { canPayDebt } from './debt-rules';
 
 export function applyPayDebt(
@@ -47,5 +47,5 @@ export function applyPayDebt(
     log: [...state.log, entry],
   };
 
-  return concludeLanding(stateSettled, flow.rolledDoubles);
+  return concludeDebtResolution(stateSettled, flow);
 }

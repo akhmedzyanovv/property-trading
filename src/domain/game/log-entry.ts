@@ -75,12 +75,35 @@ export interface SalaryLogPayload {
   readonly amount: number;
 }
 
-export interface CardLogPayload {
+export interface CardLogDrawPayload {
   readonly kind: 'card';
+  readonly event?: 'draw';
   readonly playerId: PlayerId;
   readonly deck: 'chance' | 'chest';
   readonly cardNumber: CardNumber;
 }
+
+export interface CardLogMoneyPayload {
+  readonly kind: 'card';
+  readonly event: 'receive-from-bank' | 'pay-bank' | 'repairs';
+  readonly playerId: PlayerId;
+  readonly amount: number;
+  readonly houses?: number;
+  readonly hotels?: number;
+}
+
+export interface CardLogPlayerTransferPayload {
+  readonly kind: 'card';
+  readonly event: 'player-transfer';
+  readonly fromId: PlayerId;
+  readonly toId: PlayerId;
+  readonly amount: number;
+}
+
+export type CardLogPayload =
+  | CardLogDrawPayload
+  | CardLogMoneyPayload
+  | CardLogPlayerTransferPayload;
 
 export interface BuyLogPayload {
   readonly kind: 'buy';

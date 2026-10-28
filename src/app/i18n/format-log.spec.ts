@@ -44,6 +44,65 @@ describe('formatLogEntry (US-F15.1, US-F6.1)', () => {
     );
   });
 
+  it('formats card money movements (US-F6.3)', () => {
+    const receiveEntry: LogEntry = {
+      id: 'card-money-1-p0',
+      kind: 'card',
+      players: [0],
+      payload: {
+        kind: 'card',
+        event: 'receive-from-bank',
+        playerId: 0,
+        amount: 200,
+      },
+    };
+    expect(formatLogEntry(receiveEntry, players, t)).toBe('Alice collected £200 from the Bank.');
+
+    const payBankEntry: LogEntry = {
+      id: 'card-money-2-p1',
+      kind: 'card',
+      players: [1],
+      payload: {
+        kind: 'card',
+        event: 'pay-bank',
+        playerId: 1,
+        amount: 50,
+      },
+    };
+    expect(formatLogEntry(payBankEntry, players, t)).toBe('Bob paid £50 to the Bank.');
+
+    const repairsEntry: LogEntry = {
+      id: 'card-money-3-p0',
+      kind: 'card',
+      players: [0],
+      payload: {
+        kind: 'card',
+        event: 'repairs',
+        playerId: 0,
+        amount: 175,
+        houses: 3,
+        hotels: 1,
+      },
+    };
+    expect(formatLogEntry(repairsEntry, players, t)).toBe(
+      'Alice paid £175 to the Bank for repairs (3 houses, 1 hotels).',
+    );
+
+    const transferEntry: LogEntry = {
+      id: 'card-transfer-4-p1',
+      kind: 'card',
+      players: [1, 0],
+      payload: {
+        kind: 'card',
+        event: 'player-transfer',
+        fromId: 1,
+        toId: 0,
+        amount: 10,
+      },
+    };
+    expect(formatLogEntry(transferEntry, players, t)).toBe('Bob paid £10 to Alice.');
+  });
+
   it('formats standard game setup and roll logs', () => {
     const setupEntry: LogEntry = {
       id: 'setup-1',

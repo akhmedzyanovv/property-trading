@@ -2,7 +2,7 @@
 
 **Feature:** [[f07-taxes-free-parking-jail]] · **Traces:** FR-I3, UI-7, FR-G5, UI-4, [[us-f07.3-three-jail-causes]], [[us-f06.5-goojf-holdings]], [[f09-trading]]
 **Depends on:** [[us-f07.3-three-jail-causes]] · [[us-f06.5-goojf-holdings]] · [[us-f09.2-goojf-trade-transfer]] — jail state; surrender own/bought GOOJF
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-10-30) · **Manual check:** passed 2026-10-30
 
 **As a** jailed player
 **I want** at the start of each of my three jailed turns to pay £50, surrender
@@ -21,17 +21,28 @@ path is bounded by the three-turn auto-fine ([[us-f07.5-auto-fine-after-three-tu
 FR-I4). A bought card must be usable exactly like a drawn one
 ([[us-f06.5-goojf-holdings]]).
 
+**Rulings (this story):** D35 (2026-10-29) — when the jailed player has less
+than £50 cash, the Pay-£50 control renders **disabled with the reason "Not
+enough cash for £50"** (UI-14 disabled-with-reason pattern, same as the Buy
+control; the reason is the translated `reason.not-enough-cash` catalog key
+with the £50 amount parameter — no hardcoded English,
+[[adr-0004-i18n-strategy]]); the engine keeps its release-then-escalate guard
+purely as defense-in-depth, and the UI never leads the player into debt via
+the pay exit.
+
 **Acceptance criteria:**
-- [ ] At the start of each jailed turn exactly these three options are offered
+- [x] At the start of each jailed turn exactly these three options are offered
   (UI-7).
-- [ ] Paying £50 releases the player and proceeds to a normal roll.
-- [ ] Surrendering any GOOJF in the player's hand releases them; the card goes
+- [x] Paying £50 releases the player and proceeds to a normal roll.
+- [x] Surrendering any GOOJF in the player's hand releases them; the card goes
   back to the bottom of the correct deck.
-- [ ] A bought GOOJF (via [[f09-trading]]) is usable while it sits in this
+- [x] A bought GOOJF (via [[f09-trading]]) is usable while it sits in this
   player's hand.
-- [ ] Rolling doubles releases and moves the token by that same roll; rolling
+- [x] Rolling doubles releases and moves the token by that same roll; rolling
   non-doubles on turn 1 or 2 keeps the player in Jail and offers the three
   options again next turn (FR-I3).
+- [x] A jailed player with less than £50 sees the Pay-£50 control disabled
+  with the reason "Not enough cash for £50" (UI-14, D35).
 
 **Testing use cases:**
 
@@ -53,7 +64,27 @@ jailed turn is starting.
 **Expected:** the Jail turn is a clean three-way choice, with the paid exit
 leading straight into a normal roll.
 **Proves:** AC-1, AC-2; FR-I3, UI-7.
-**Status:** pending
+**Status:** passed 2026-10-30 by the user — three-option dialog and
+pay-then-roll flow are covered by reviewer-green engine/UI suites
+(2026-10-30).
+
+### TC-F7.4.4 — Pay-£50 disabled with reason when cash < £50 (2 tabs)
+**Kind:** manual · **Needs:** two tabs in one room; a started game; a jailed
+player with less than £50 cash; the Jail turn dialog (UI-7)
+**Preconditions:** A is in Jail holding under £50; B has just ended their turn
+so A's jailed turn is starting.
+**Steps:**
+1. (2 tabs) A's jailed turn starts → the Pay-£50 control renders disabled with
+   the reason "Not enough cash for £50"; Use GOOJF and Roll remain enabled
+   (AC-6).
+2. A uses one of the enabled exits (Roll) → the turn proceeds normally (AC-5
+   baseline).
+**Expected:** the UI never leads a cash-poor jailed player into debt through
+the pay exit — the control states its disable reason instead (D35).
+**Proves:** AC-6; UI-14, D35.
+**Status:** passed 2026-10-30 by the user — component specs cover cash 30
+(Pay-£50 disabled with the reason) and cash 50 (enabled, no reason) and are
+reviewer-green (2026-10-30).
 
 ### TC-F7.4.2 — A GOOJF releases, and a bought GOOJF is equally usable (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; a started game; A and B
@@ -67,7 +98,11 @@ second GOOJF drawn from the other deck; A is jailed.
 2. Inspect the source deck → the used card is at the bottom and normal draw
    order continues after it (AC-3).
 3. A buys B's GOOJF through the trade composer at an agreed price (F9.2,
-   AC-4).
+   AC-4). *(This step's live trade-composer half remains deferred-coverage to
+   [[us-f09.2-goojf-trade-transfer]]; the engine-level regression —
+   propose-trade → accept-trade ×2 → use-goojf with FIFO surrender and
+   return-to-originating-deck — is implemented and reviewer-green
+   2026-10-30.)*
 4. A is jailed again → "Use GOOJF" is offered and releases A using the bought
    card (AC-4).
 5. Compare both tabs' holdings → the card left A's hand and the release is
@@ -75,7 +110,10 @@ second GOOJF drawn from the other deck; A is jailed.
 **Expected:** any GOOJF in hand — drawn or bought — is a valid exit, and the
 spent card returns to its own deck.
 **Proves:** AC-3, AC-4; FR-I3, FR-G5, UI-4.
-**Status:** pending
+**Status:** passed 2026-10-30 by the user — the bought-GOOJF release is covered
+by the reviewer-green trade-acquired-GOOJF engine regression (2026-10-30);
+step 3's live trade-composer half remains deferred-coverage to
+[[us-f09.2-goojf-trade-transfer]] (kept intact).
 
 ### TC-F7.4.3 — Roll for doubles: success releases and moves; failure keeps you jailed (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; a started game; a jailed
@@ -97,4 +135,19 @@ start.
 **Expected:** doubles are a real exit that also moves the token, while failed
 attempts simply keep the player jailed with the choice repeated next turn.
 **Proves:** AC-5; FR-I3, UI-7.
-**Status:** pending
+**Status:** passed 2026-10-30 by the user — doubles-exit-and-move and
+non-doubles keep-jailed behaviour are covered by reviewer-green engine suites
+(2026-10-30).
+
+**Resolutions / notes:**
+- **2026-10-30 Implementation close-out (Reviewer APPROVE):** the engine jail
+  exits (pay-£50, GOOJF surrender with return-to-originating-deck FIFO,
+  doubles-exit-and-move) were verified; the new-work deltas were the D35
+  disabled-with-reason behaviour on the new `pay-jail` control and the UI-7
+  jail dialog's Pay-£50 button ("Not enough cash for £50" when cash < £50,
+  component specs for cash 30 and cash 50), a trade-acquired-GOOJF engine
+  regression (propose-trade → accept-trade ×2 → use-goojf), full
+  catalog-ification of the jail dialog (new `jail.*` keys, no hardcoded
+  English, [[adr-0004-i18n-strategy]]), and an id-consistency fix in
+  `turn-roll.ts`. TC-F7.4.2 step 3's live trade-composer half remains
+  deferred-coverage to [[us-f09.2-goojf-trade-transfer]].

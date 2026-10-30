@@ -201,6 +201,9 @@ describe('GameSession submit (US-F2.3)', () => {
 
     sessionWithInterceptor.submit('use-goojf');
     expect(intercepted.at(-1)).toEqual({ kind: 'use-goojf', playerId: 0 });
+
+    sessionWithInterceptor.submit('pay-jail');
+    expect(intercepted.at(-1)).toEqual({ kind: 'pay-jail-fine', playerId: 0 });
   });
 
   it('applies the viewer seat roll with the port dice; records the command; pushes (AC-3)', () => {
@@ -513,8 +516,8 @@ describe('GameSession auction submission (US-F4.2 / FR-E2)', () => {
       ...decidedTurnSeat0(),
       ownership: { 1: 0, 3: 0 },
       players: [
-        { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 1500, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
-        { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 1500, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+        { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 1500, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+        { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 1500, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
       ],
       turn: { player: 1, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 },
       buildings: {},
@@ -552,8 +555,8 @@ describe('GameSession auction submission (US-F4.2 / FR-E2)', () => {
       ...decidedTurnSeat0(),
       ownership: { 1: 0, 3: 0 },
       players: [
-        { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 1500, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
-        { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 1500, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+        { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 1500, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+        { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 1500, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
       ],
       turn: { player: 1, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 },
       buildings: {},
@@ -624,8 +627,8 @@ describe('GameSession auction submission (US-F4.2 / FR-E2)', () => {
       const debtState: GameSnapshot = {
         ...s.snapshot(),
         players: [
-          { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 50, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
-          { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+          { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 50, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+          { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
         ],
         ownership: { 1: 0 },
         turn: { player: 0, phase: 'awaiting-roll', doublesCount: 0, doublesRollAgain: false },
@@ -661,8 +664,8 @@ describe('GameSession auction submission (US-F4.2 / FR-E2)', () => {
       const debtState: GameSnapshot = {
         ...s.snapshot(),
         players: [
-          { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 150, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
-          { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+          { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 150, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+          { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
         ],
         turn: { player: 0, phase: 'awaiting-roll', doublesCount: 0, doublesRollAgain: false },
         flow: {

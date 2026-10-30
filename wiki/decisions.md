@@ -43,6 +43,8 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-25 | Over-capacity admission: the newcomer is always the refused party — the refused joiner is excluded from seat ordering and seated members' numbering is unaffected | [[us-f12.1-state-hash-self-heal]], FR-C1 (D32) |
 | 2026-10-25 | Consistency feedback posture: v1 stays silent — rejected intents drop consistently with no cue, repairing state invisible, unrepairable divergence shows the F1 failure state with no auto-leave; sequencer-stall interim limitation recorded; minimal cues are a v2 feature | [[us-f12.1-state-hash-self-heal]], NFR-6 (D33) |
 | 2026-10-26 | Version 2 Scope: 3 pillars (Russian UI, House Rules, Game Modes); v3+ backlog deferred | [[roadmap]], [[features]] (D34) |
+| 2026-10-29 | Pay-£50 jail exit with cash < £50 renders disabled-with-reason "not enough cash £50" (UI-14 pattern); engine release-then-escalate guard kept only as defense-in-depth | [[us-f07.4-jail-exit-options]], [[business-requirements]] UI-14/FR-I3 (D35) |
+| 2026-10-29 | Unpayable auto-fine sequencing confirmed (FR-I4): release anyway + immediate token move by the third roll; fine withheld in full; destination resolves only after the fine debt settles; GO salary crossing GO retained even if insolvent on the fine | [[us-f07.5-auto-fine-after-three-turns]], [[business-requirements]] FR-I4 (D36) |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -403,6 +405,33 @@ referenced from [[business-requirements]].
   audio, chat, custom board editor, anti-cheat, dark mode) are cataloged into
   the future versions backlog in [[roadmap]] to serve as the planning pool for
   Version 3. Traces: [[roadmap]], [[features]].
+
+- **D35 — Pay-£50 exit with insufficient cash: disabled control, never
+  debt-led (user decision 2026-10-29).** Architect-raised gap in US-F7.4
+  design: the story never fixed the sub-£50 posture for the "Pay £50 to leave
+  Jail" control. User chose posture (a), the ba recommendation: a jailed player
+  with less than £50 gets the Pay-£50 control **rendered disabled with the
+  reason "not enough cash £50"** — the UI-14 disabled-with-reason rule, the
+  same pattern as the Buy control. The UI never leads the player into debt via
+  the pay exit in v1. The engine keeps its internal release-then-escalate guard
+  (release from jail, escalate the £50 into the settlement/insolvency
+  machinery) purely as **defense-in-depth**; no user flow is expected to reach
+  it. Posture (b) (enabled button, immediate release + escalated debt) was
+  offered and declined. Traces: [[us-f07.4-jail-exit-options]],
+  [[business-requirements]] UI-14, FR-I3.
+
+- **D36 — Unpayable auto-fine sequencing confirmed (user decision
+  2026-10-29).** Architect asked confirmation of the FR-I4 flow when the
+  automatic £50 fine after the third consecutive failed jail roll cannot be
+  paid (cash < £50). All four points **confirmed as stated**: (1) the player is
+  **released from Jail anyway** — D13 blocks further rolls only while the fine
+  debt stays open — and the token moves immediately by that third roll; (2) the
+  fine is **withheld in full** — no partial debit, balance stays ≥ 0; (3) the
+  destination space resolves (rent/buy/etc.) **only after** the fine debt is
+  settled or bankruptcy completes; (4) any **GO salary earned crossing GO by
+  that roll is retained** even if the player goes insolvent on the fine.
+  Traces: [[us-f07.5-auto-fine-after-three-turns]],
+  [[business-requirements]] FR-I4, [[decisions]] D13.
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

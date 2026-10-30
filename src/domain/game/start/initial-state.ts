@@ -83,6 +83,7 @@ export function createInitialGameState(
     mark: entry.mark,
     cash: START_CASH,
     inJail: false,
+    jailTurns: 0,
     goojfCards: 0,
     goojfHeld: [],
     bankrupt: false,

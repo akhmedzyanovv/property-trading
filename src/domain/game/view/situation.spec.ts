@@ -21,6 +21,7 @@ const ALICE: PlayerState = {
   mark: { colour: 'red', glyph: 'A' },
   cash: 1500,
   inJail: false,
+  jailTurns: 0,
   goojfCards: 0,
   goojfHeld: [],
   bankrupt: false,
@@ -127,7 +128,7 @@ const CASES: readonly { readonly name: string; readonly state: GameSnapshot; rea
     name: 'jailed-turn-no-goojf — no GOOJF held',
     state: snapshot({
       turn: turnAwaiting(0),
-      players: [{ ...ALICE, inJail: true, goojfCards: 0 }],
+      players: [{ ...ALICE, inJail: true, jailTurns: 0, goojfCards: 0 }],
     }),
     expected: 'jail',
   },

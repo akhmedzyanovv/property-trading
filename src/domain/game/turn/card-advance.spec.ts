@@ -139,7 +139,7 @@ describe('US-F6.2 Advance-to-named-space cards with salary rules', () => {
     const result = applyCardLanding(stateAt7, 7 as SpaceId, false);
 
     expect(result.positions[0]).toBe(4);
-    expect(result.players[0].cash).toBe(START_CASH); // No salary paid
+    expect(result.players[0].cash).toBe(START_CASH - 200); // Income Tax collected; no GO salary paid
     expect(result.lastMovement?.kind).toBe('card');
     expect(result.lastMovement?.path).toEqual([7, 6, 5, 4]);
   });

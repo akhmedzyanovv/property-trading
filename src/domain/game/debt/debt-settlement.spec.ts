@@ -8,8 +8,8 @@ function createDebtState(overrides?: Partial<GameSnapshot>): GameSnapshot {
     decks: null,
     activeCard: null,
     players: [
-      { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 50, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
-      { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+      { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 50, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+      { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
     ],
     ownership: { 1: 0, 3: 0 },
     turn: { player: 0, phase: 'awaiting-roll', doublesCount: 0, doublesRollAgain: false },
@@ -154,8 +154,8 @@ describe('debt settlement reducers', () => {
   it('pay-debt pays the full amount in cash, clears flow, and concludes landing', () => {
     const s0 = createDebtState({
       players: [
-        { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 120, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
-        { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+        { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 120, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+        { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
       ],
     });
 
@@ -176,6 +176,43 @@ describe('debt settlement reducers', () => {
       event: 'settled',
       debtorId: 0,
       amount: 100,
+    });
+  });
+
+  it('pay-debt pays the full amount to the Bank when creditor is bank', () => {
+    const s0 = createDebtState({
+      players: [
+        { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 250, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+        { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+      ],
+      flow: {
+        kind: 'debt-resolution',
+        debtor: 0,
+        creditor: 'bank',
+        amount: 200,
+        rolledDoubles: false,
+      },
+    });
+
+    const s1 = applyCommand(s0, {
+      kind: 'pay-debt',
+      playerId: 0,
+    });
+
+    expect(s1.flow).toBeNull();
+    expect(s1.players.find((p) => p.id === 0)?.cash).toBe(50);
+    // Bob received nothing
+    expect(s1.players.find((p) => p.id === 1)?.cash).toBe(200);
+    expect(s1.turn?.player).toBe(1);
+
+    const lastLog = s1.log[s1.log.length - 1];
+    expect(lastLog.kind).toBe('debt');
+    expect(lastLog.players).toEqual([0]);
+    expect(lastLog.payload).toEqual({
+      kind: 'debt',
+      event: 'settled',
+      debtorId: 0,
+      amount: 200,
     });
   });
 });

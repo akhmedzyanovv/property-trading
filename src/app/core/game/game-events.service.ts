@@ -130,7 +130,9 @@ export class GameEventsService {
       case 'settlement': {
         const flow = snapshot.flow;
         return flow?.kind === 'debt-resolution' && flow.debtor === me
-          ? this.translate.t('toast.settlement_debtor', { name: nameOf(flow.creditor) })
+          ? this.translate.t('toast.settlement_debtor', {
+              name: flow.creditor === 'bank' ? this.translate.t('common.bank') : nameOf(flow.creditor),
+            })
           : flow?.kind === 'debt-resolution'
             ? this.translate.t('toast.settlement_creditor', { name: nameOf(flow.debtor) })
             : this.translate.t('toast.settlement_other');

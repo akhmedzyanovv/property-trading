@@ -7,6 +7,7 @@ export type DebtRefusalReason =
   | 'not-debtor'
   | 'not-creditor'
   | 'not-counterparty'
+  | 'bank-debt-cash-only'
   | 'no-active-proposal'
   | 'cannot-accept-own-proposal'
   | 'cannot-reject-own-proposal'
@@ -31,6 +32,10 @@ export function canProposeSettlement(
 
   if (playerId !== flow.debtor) {
     return { allowed: false, reason: 'not-debtor' };
+  }
+
+  if (flow.creditor === 'bank') {
+    return { allowed: false, reason: 'bank-debt-cash-only' };
   }
 
   if (cash < 0) return { allowed: false, reason: 'negative-cash' };

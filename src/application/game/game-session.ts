@@ -149,6 +149,8 @@ export class GameSession implements GameStateSource, CommandSink {
       command = { kind: 'pass', playerId: me };
     } else if (controlId === 'use-goojf') {
       command = { kind: 'use-goojf', playerId: me };
+    } else if (controlId === 'pay-jail') {
+      command = { kind: 'pay-jail-fine', playerId: me };
     } else if (controlId === 'build') {
       const spaceId = payload?.spaceId;
       if (typeof spaceId !== 'number') {

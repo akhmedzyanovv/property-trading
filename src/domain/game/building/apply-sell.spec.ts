@@ -9,6 +9,7 @@ const ALICE: PlayerState = {
   mark: { colour: 'red', glyph: 'A' },
   cash: 1000,
   inJail: false,
+  jailTurns: 0,
   goojfCards: 0,
   goojfHeld: [],
   bankrupt: false,

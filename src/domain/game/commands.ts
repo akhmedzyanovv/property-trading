@@ -48,6 +48,12 @@ export interface UseGoojfCommand {
   readonly deck?: CardDeckId;
 }
 
+/** US-F7.4 — paying £50 to the Bank to exit Jail (FR-I3, UI-7). */
+export interface PayJailFineCommand {
+  readonly kind: 'pay-jail-fine';
+  readonly playerId: PlayerId;
+}
+
 /** US-F8.1/F8.2 — building on an owned site. */
 export interface BuildCommand {
   readonly kind: 'build';
@@ -143,6 +149,7 @@ export type GameCommand =
   | BidCommand
   | PassCommand
   | UseGoojfCommand
+  | PayJailFineCommand
   | BuildCommand
   | SellCommand
   | MortgageCommand

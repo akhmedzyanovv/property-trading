@@ -1,0 +1,68 @@
+<div class="jail-dialog" role="dialog" [attr.aria-label]="translate.t('jail.title')">
+  <div class="jail-header">
+    <div class="jail-header-text">
+      <h2 class="jail-title">{{ translate.t('jail.title') }}</h2>
+      <span class="jail-turn-badge">
+        {{ translate.t('jail.turn_counter', { current: currentTurnNumber() }) }}
+      </span>
+    </div>
+    <button type="button" class="close-button" (click)="close()" [attr.aria-label]="translate.t('toast.dismiss')">×</button>
+  </div>
+
+  <div class="jail-body">
+    <p class="jail-instruction">{{ translate.t('jail.instruction') }}</p>
+
+    <div class="jail-actions">
+      <!-- 1. Pay £50: disabled when cash < £50 (D35/AC-6); reason stays visible (UI-14). -->
+      <button
+        type="button"
+        class="btn btn-action btn-pay-fine"
+        [class.btn-action--disabled]="!hasCash()"
+        [disabled]="!hasCash()"
+        [attr.aria-disabled]="!hasCash()"
+        (click)="payFine()"
+      >
+        <span class="action-title">{{ translate.t('jail.pay_fine') }}</span>
+        <span class="action-desc">{{ translate.t('jail.pay_fine_desc') }}</span>
+      </button>
+      @if (payReasonText(); as reason) {
+        <p class="action-reason">{{ reason }}</p>
+      }
+
+      <!-- 2. Use GOOJF (only when cards held) -->
+      @if (goojfCount() > 0) {
+        <button
+          type="button"
+          class="btn btn-action btn-goojf"
+          (click)="useGoojf()"
+        >
+          <span class="action-title">
+            {{ translate.t('jail.use_goojf', { count: goojfCount() }) }}
+          </span>
+          <span class="action-desc">{{ translate.t('jail.use_goojf_desc') }}</span>
+        </button>
+      }
+
+      <!-- 3. Roll for doubles -->
+      <button
+        type="button"
+        class="btn btn-action btn-roll"
+        (click)="rollDoubles()"
+      >
+        <span class="action-title">{{ translate.t('jail.roll_doubles') }}</span>
+        <span class="action-desc">
+          {{ translate.t(currentTurnNumber() === 3 ? 'jail.roll_doubles_final_desc' : 'jail.roll_doubles_desc') }}
+        </span>
+      </button>
+    </div>
+
+    <div class="jail-footer-hint">
+      <span class="hint-label">{{ translate.t('jail.raise_funds_hint') }}</span>
+      <div class="hint-buttons">
+        <button type="button" class="link-btn" (click)="openBuildSell()">{{ translate.t('control.build-sell') }}</button>
+        <span class="dot-separator">·</span>
+        <button type="button" class="link-btn" (click)="openMortgageLift()">{{ translate.t('control.mortgage-lift') }}</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -99,11 +99,6 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
   if (actor === undefined) {
     throw new Error(`${nameOf(state, playerId)} is not a seat in this game`);
   }
-  if (actor.inJail) {
-    throw new Error(
-      `${actor.name} is in jail — jailed turn rolls land with US-F7 (jail turn rules)`,
-    );
-  }
   if (actor.bankrupt) {
     throw new Error(`${actor.name} is bankrupt — bankrupt turn rolls land with US-F11`);
   }
@@ -113,6 +108,147 @@ export function applyTurnRoll(state: GameSnapshot, command: RollCommand): GameSn
   }
 
   const total = dieA + dieB;
+
+  if (actor.inJail) {
+    const rollLog: LogEntry = {
+      id: `roll-${state.log.length}-p${playerId}`,
+      kind: 'roll',
+      payload: {
+        kind: 'roll',
+        event: 'turn-roll',
+        context: 'turn',
+        playerId,
+        dice: [dieA, dieB],
+        total,
+      },
+      players: [playerId],
+    };
+
+    // 1. Doubles rolled while in Jail -> release and move by this roll; turn concludes (no extra roll, FR-I3)
+    if (dieA === dieB) {
+      const dest = ((from + total) % 40) as SpaceId;
+      const path: SpaceId[] = [];
+      for (let space = from; ; space = ((space + 1) % 40) as SpaceId) {
+        path.push(space as SpaceId);
+        if (space === dest) break;
+      }
+
+      const movement: GameSnapshot['lastMovement'] = {
+        id: `mvt-roll-${state.log.length}-p${playerId}`,
+        kind: 'roll',
+        playerId,
+        path,
+        dice: [dieA, dieB],
+      };
+
+      const stateAfterMove: GameSnapshot = {
+        ...state,
+        positions: { ...state.positions, [playerId]: dest },
+        players: state.players.map((p) =>
+          p.id === playerId ? { ...p, inJail: false, jailTurns: 0 } : p,
+        ),
+        lastMovement: movement,
+        log: [...state.log, rollLog],
+      };
+
+      const stateWithSalary = applyGoSalary(stateAfterMove, movement, playerId);
+      return resolveSpaceLanding(stateWithSalary, dest, false, total);
+    }
+
+    // 2. Non-doubles on Turns 1 and 2 (jailTurns < 2): no move, increment turn count, end turn
+    const turnsSpent = actor.jailTurns ?? 0;
+    if (turnsSpent < 2) {
+      const stateWithUpdatedTurns: GameSnapshot = {
+        ...state,
+        players: state.players.map((p) =>
+          p.id === playerId ? { ...p, jailTurns: turnsSpent + 1 } : p,
+        ),
+        log: [...state.log, rollLog],
+      };
+      return concludeLanding(stateWithUpdatedTurns, false);
+    }
+
+    // 3. Non-doubles on Turn 3 (turnsSpent >= 2): Auto-fine £50 and move by this 3rd roll (FR-I4)
+    const dest = ((from + total) % 40) as SpaceId;
+    const path: SpaceId[] = [];
+    for (let space = from; ; space = ((space + 1) % 40) as SpaceId) {
+      path.push(space as SpaceId);
+      if (space === dest) break;
+    }
+
+    const movement: GameSnapshot['lastMovement'] = {
+      id: `mvt-roll-${state.log.length}-p${playerId}`,
+      kind: 'roll',
+      playerId,
+      path,
+      dice: [dieA, dieB],
+    };
+
+    if (actor.cash >= 50) {
+      const fineLog: LogEntry = {
+        id: `jail-${state.log.length}-p${playerId}`,
+        kind: 'jail',
+        payload: {
+          kind: 'jail',
+          event: 'fine',
+          playerId,
+          amount: 50,
+        },
+        players: [playerId],
+      };
+
+      const stateAfterFineAndMove: GameSnapshot = {
+        ...state,
+        positions: { ...state.positions, [playerId]: dest },
+        players: state.players.map((p) =>
+          p.id === playerId ? { ...p, cash: p.cash - 50, inJail: false, jailTurns: 0 } : p,
+        ),
+        lastMovement: movement,
+        log: [...state.log, rollLog, fineLog],
+      };
+
+      const stateWithSalary = applyGoSalary(stateAfterFineAndMove, movement, playerId);
+      return resolveSpaceLanding(stateWithSalary, dest, false, total);
+    }
+
+    // Cash < 50: Auto fine escalates to debt resolution (D13)
+    const debtLog: LogEntry = {
+      id: `debt-${state.log.length}-p${playerId}`,
+      kind: 'debt',
+      blocking: true,
+      payload: {
+        kind: 'debt',
+        event: 'pending',
+        debtorId: playerId,
+        creditorId: 'bank',
+        amount: 50,
+      },
+      players: [playerId],
+    };
+
+    const stateAfterMoveToDebt: GameSnapshot = {
+      ...state,
+      positions: { ...state.positions, [playerId]: dest },
+      players: state.players.map((p) =>
+        p.id === playerId ? { ...p, inJail: false, jailTurns: 0 } : p,
+      ),
+      lastMovement: movement,
+      flow: {
+        kind: 'debt-resolution',
+        debtor: playerId,
+        creditor: 'bank',
+        amount: 50,
+        rolledDoubles: false,
+        spaceId: dest,
+        // D36 (US-F7.5): the token has moved and the player is released — the
+        // destination landing resolves only after this fine debt settles.
+        resumeLanding: { spaceId: dest, diceTotal: total },
+      },
+      log: [...state.log, rollLog, debtLog],
+    };
+
+    return applyGoSalary(stateAfterMoveToDebt, movement, playerId);
+  }
 
   /**
    * US-F3.3/FR-D3 — the third consecutive doubles never moves the token. The

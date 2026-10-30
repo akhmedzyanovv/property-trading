@@ -85,6 +85,7 @@ export function applyUseGoojf(state: GameSnapshot, command: UseGoojfCommand): Ga
       ? {
           ...p,
           inJail: false,
+          jailTurns: 0,
           goojfHeld: nextGoojfHeld,
           goojfCards: nextGoojfHeld.length,
         }

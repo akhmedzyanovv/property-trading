@@ -5,6 +5,7 @@ import { applyTurnRoll } from './turn/turn-roll';
 import { applyBuy, applyDeclineBuy } from './turn/buy-offer';
 import { applyBid, applyPass } from './turn/auction';
 import { applyUseGoojf } from './jail/use-goojf';
+import { applyPayJailFine } from './jail/pay-jail-fine';
 import { applyBuild } from './building/apply-build';
 import { applySell } from './building/apply-sell';
 import { applyMortgage } from './mortgage/apply-mortgage';
@@ -51,6 +52,8 @@ export function applyCommand(state: GameSnapshot, command: GameCommand): GameSna
       return applyPass(state, command);
     case 'use-goojf':
       return applyUseGoojf(state, command);
+    case 'pay-jail-fine':
+      return applyPayJailFine(state, command);
     case 'build':
       return applyBuild(state, command);
     case 'sell':

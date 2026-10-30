@@ -17,6 +17,9 @@ export function applyAcceptSettlement(
   const proposal = flow.proposal!;
   const debtorId = flow.debtor;
   const creditorId = flow.creditor;
+  if (creditorId === 'bank') {
+    throw new Error('cannot accept settlement proposal: Bank does not accept barter');
+  }
 
   const nextPlayers = state.players.map((p) => {
     if (p.id === debtorId) {

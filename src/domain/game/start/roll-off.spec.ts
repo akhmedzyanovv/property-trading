@@ -223,7 +223,8 @@ describe('US-F2.3 roll-off — guards (honest throws)', () => {
     const turned = applyCommand(decided, roll(1, 1, 3));
     expect(turned.turn).toEqual({ player: 0, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 });
     expect(turned.positions[1]).toBe(4); // moved 0 → 4 by the sum (Income Tax, auto-concludes)
-    expect(turned.log.at(-1)).toMatchObject({ id: 'roll-5-p1', kind: 'roll' });
+    expect(turned.log.at(-2)).toMatchObject({ id: 'roll-5-p1', kind: 'roll' });
+    expect(turned.log.at(-1)).toMatchObject({ kind: 'tax' });
   });
 
   it('rejects unknown command kinds', () => {

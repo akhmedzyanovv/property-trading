@@ -198,7 +198,7 @@ export interface DebtPendingPayload {
   readonly kind: 'debt';
   readonly event: 'pending';
   readonly debtorId: PlayerId;
-  readonly creditorId: PlayerId;
+  readonly creditorId: PlayerId | 'bank';
   readonly amount: number;
 }
 

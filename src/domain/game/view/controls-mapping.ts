@@ -116,6 +116,9 @@ function deedPriceOf(space: number): number | null {
   return TITLE_DEEDS[space as SpaceId]?.price ?? null;
 }
 
+/** The fixed £50 jail fine (US-F7.4/D35): the pay-exit control's price. */
+const JAIL_FINE = 50;
+
 /** Suspends the any-time family during open auctions (A2) / D13 debt. */
 function suspensionReason(state: GameSnapshot): ReasonView | null {
   switch (state.flow?.kind) {
@@ -188,8 +191,19 @@ function awaitingRollControls(state: GameSnapshot, me: PlayerId, turn: TurnInfo)
     const jailed = mePlayer?.inJail ?? false;
     if (jailed) {
       const cards = mePlayer?.goojfCards ?? 0;
+      const cash = mePlayer?.cash ?? 0;
+      // D35 (US-F7.4 AC-6): the pay exit never leads a cash-poor player into
+      // debt — when cash < the £50 fine the control renders disabled with the
+      // same not-enough-cash reason the Buy control uses (UI-14). The engine
+      // keeps its release-then-escalate guard in `applyPayJailFine` purely as
+      // defense-in-depth.
       const controls: ControlView[] = [
-        control('pay-jail'),
+        control(
+          'pay-jail',
+          cash < JAIL_FINE
+            ? { code: 'not-enough-cash', params: { amount: JAIL_FINE } }
+            : undefined,
+        ),
       ];
       // Hidden while no GOOJF card is owned (FR-I3); never shown disabled.
       if (cards > 0) controls.push(control('use-goojf'));

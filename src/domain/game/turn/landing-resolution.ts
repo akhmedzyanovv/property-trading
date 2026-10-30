@@ -6,6 +6,7 @@ import { applySiteRentLanding } from '../rent/site-rent';
 import { applyStationRentLanding } from '../rent/station-rent';
 import { applyUtilityRentLanding } from '../rent/utility-rent';
 import { applyCardLanding } from './card-landing';
+import { applyTaxLanding } from '../tax/tax-landing';
 import { concludeLanding } from './conclude-landing';
 
 /**
@@ -75,6 +76,10 @@ export function resolveSpaceLanding(
 
   if (BOARD_SPACES[dest].kind === 'free-parking') {
     return concludeLanding(state, rolledDoubles);
+  }
+
+  if (BOARD_SPACES[dest].kind === 'tax') {
+    return applyTaxLanding(state, dest, rolledDoubles);
   }
 
   return concludeLanding(state, rolledDoubles);

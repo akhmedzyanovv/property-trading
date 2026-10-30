@@ -64,7 +64,7 @@ export function applyDirectJail(
   return {
     ...state,
     positions: { ...state.positions, [playerId]: JAIL_SPACE_ID },
-    players: state.players.map((p) => (p.id === playerId ? { ...p, inJail: true } : p)),
+    players: state.players.map((p) => (p.id === playerId ? { ...p, inJail: true, jailTurns: 0 } : p)),
     lastMovement: movement,
     log: [...state.log, logEntry],
   };

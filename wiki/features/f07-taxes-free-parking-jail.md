@@ -26,9 +26,9 @@ One file per story under `wiki/features/stories/`.
 
 | Story | Behaviour | Status | Manual check |
 |---|---|---|---|
-| [[us-f07.1-tax-spaces\|US-F7.1]] | Income/Luxury Tax debit their fixed amounts to the Bank; unpayable tax escalates and holds the roll | Ready | n/a |
+| [[us-f07.1-tax-spaces\|US-F7.1]] | Income/Luxury Tax debit their fixed amounts to the Bank; unpayable tax escalates and holds the roll | Done (reviewed 2026-10-30) | passed 2026-10-30 |
 | [[us-f07.2-free-parking-no-effect\|US-F7.2]] | Free Parking moves no money; all transactions stay available; no jackpot or toggle | Done (reviewed 2026-10-27) | passed 2026-10-27 |
 | [[us-f07.3-three-jail-causes\|US-F7.3]] | Exactly three jailing causes, each ending the turn with no salary; nothing else jails | Done (reviewed 2026-10-27) | passed 2026-10-27 |
-| [[us-f07.4-jail-exit-options\|US-F7.4]] | Each jailed turn offers exactly pay £50 / use GOOJF / roll doubles | Ready | n/a |
-| [[us-f07.5-auto-fine-after-three-turns\|US-F7.5]] | Third failed double roll auto-charges £50 and moves the token; unpaid fine escalates | Ready | n/a |
+| [[us-f07.4-jail-exit-options\|US-F7.4]] | Each jailed turn offers exactly pay £50 / use GOOJF / roll doubles | Done (reviewed 2026-10-30) | passed 2026-10-30 |
+| [[us-f07.5-auto-fine-after-three-turns\|US-F7.5]] | Third failed double roll auto-charges £50 and moves the token; unpaid fine escalates | Done (reviewed 2026-10-30) | passed 2026-10-30 |
 | [[us-f07.6-jail-privileges-visiting\|US-F7.6]] | Full transaction rights from Jail; Just Visiting has no penalty or rent | Ready | n/a |

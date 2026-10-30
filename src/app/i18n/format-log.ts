@@ -162,7 +162,7 @@ export function formatLogEntry(
           })
         : t('log.debt_pending', {
             debtor: nameOf(payload.debtorId),
-            creditor: nameOf(payload.creditorId),
+            creditor: payload.creditorId === 'bank' ? t('common.bank') : nameOf(payload.creditorId),
             amount: formatGBP(payload.amount),
           });
 

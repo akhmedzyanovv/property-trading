@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyUseGoojf } from './use-goojf';
+import { applyCommand } from '../apply-command';
+import type { GameCommand } from '../commands';
 import type { GameSnapshot } from '../game-snapshot';
 import type { PlayerState } from '../player';
 import { START_CASH } from '../../board/board-data';
@@ -18,6 +20,7 @@ function makeState(overrides: Partial<GameSnapshot> = {}): GameSnapshot {
       mark: { colour: 'red', glyph: 'A' },
       cash: START_CASH,
       inJail: true,
+      jailTurns: 0,
       goojfCards: 1,
       goojfHeld: ['chance'],
       bankrupt: false,
@@ -28,6 +31,7 @@ function makeState(overrides: Partial<GameSnapshot> = {}): GameSnapshot {
       mark: { colour: 'blue', glyph: 'B' },
       cash: START_CASH,
       inJail: false,
+      jailTurns: 0,
       goojfCards: 0,
       goojfHeld: [],
       bankrupt: false,
@@ -186,5 +190,57 @@ describe('US-F6.5 applyUseGoojf', () => {
       dice: [2, 3],
     });
     expect(rolled.positions[0]).toBe(15);
+  });
+
+  it('a GOOJF acquired through the US-F9.1 trade execution is usable exactly like a drawn one (US-F7.4 AC-4)', () => {
+    const base = makeState();
+    // Bob (seat 1) holds a drawn Community Chest GOOJF; both deck halves miss
+    // the circulating card until it returns (Chance #7 is still with Alice).
+    const cardsExDecks = {
+      ...base.decks!,
+      chance: base.decks!.chance.filter((c) => c !== 7),
+      chest: base.decks!.chest.filter((c) => c !== 5),
+    };
+    // Trade the chest GOOJF from Bob to Alice via the two-phase atomic flow.
+    const tradedState: GameSnapshot = {
+      ...base,
+      decks: cardsExDecks,
+      players: base.players.map((p) => {
+        if (p.id === 1) return { ...p, goojfCards: 1, goojfHeld: ['chest'] as const };
+        return p;
+      }),
+    };
+
+    const script: readonly GameCommand[] = [
+      { kind: 'propose-trade', playerId: 1, to: 0, offered: { cash: 0, properties: [], goojf: ['chest'] }, requested: { cash: 0, properties: [], goojf: [] } },
+      { kind: 'accept-trade', playerId: 0 }, // recipient answers 'proposed' → awaiting-confirmation
+      { kind: 'accept-trade', playerId: 1 }, // initiator confirms → atomic execution
+    ];
+    const afterExecution = script.reduce(applyCommand, tradedState);
+
+    // The bought card now sits in Alice's hand behind her drawn card (US-F9.2).
+    expect(afterExecution.players[0].goojfHeld).toEqual(['chance', 'chest']);
+    expect(afterExecution.players[0].goojfCards).toBe(2);
+    expect(afterExecution.players[1].goojfHeld).toEqual([]);
+    expect(afterExecution.players[0].inJail).toBe(true); // still jailed; the card awaits her exit
+
+    // FIFO (US-F6.5 AC-3): the first-used card is the drawn one…
+    const afterFirst = applyUseGoojf(afterExecution, { kind: 'use-goojf', playerId: 0 });
+    expect(afterFirst.players[0].inJail).toBe(false);
+    expect(afterFirst.players[0].goojfHeld).toEqual(['chest']);
+    expect(afterFirst.decks!.chance.at(-1)).toBe(7); // drawn card returned to Chance bottom
+    expect(afterFirst.decks!.chest).toHaveLength(15); // bought card remains held
+
+    // …then — jailed again — the trade-acquired card releases and returns to its own deck.
+    const jailedAgain: GameSnapshot = {
+      ...afterFirst,
+      players: afterFirst.players.map((p) => (p.id === 0 ? { ...p, inJail: true } : p)),
+    };
+    const afterSecond = applyUseGoojf(jailedAgain, { kind: 'use-goojf', playerId: 0 });
+    expect(afterSecond.players[0].inJail).toBe(false);
+    expect(afterSecond.players[0].goojfHeld).toEqual([]);
+    expect(afterSecond.players[0].goojfCards).toBe(0);
+    expect(afterSecond.decks!.chest.at(-1)).toBe(5); // bought card returned to Chest bottom (FR-G5)
+    expect(afterSecond.decks!.chance).toHaveLength(16);
   });
 });

@@ -181,6 +181,21 @@ describe('GameEventsService', () => {
     expect(service.toasts()[0].text).toContain('Chiara paid £20 rent to Alice');
   });
 
+  it('a tax landing toasts the payer with the US-F7.1 wording (UI-13)', () => {
+    const { source, service } = setup();
+    const base = createFixtureSnapshot('ambient');
+    source.publish({
+      ...base,
+      log: [
+        ...base.log,
+        // The viewer (seat 0) is the tax payer: the landing debits £200 flat.
+        { id: 'f-log-910', kind: 'tax', players: [0], payload: { kind: 'tax', playerId: 0, amount: 200 } },
+      ],
+    });
+    expect(kinds(service.toasts())).toEqual(['tax']);
+    expect(service.toasts()[0].text).toBe('Alice paid £200 tax to the Bank.');
+  });
+
   it('toast ids stay monotonic and toasts auto-dismiss on the clock', () => {
     const { source, clock, service } = setup();
     scenarioOf(source, 'debt-debtor');

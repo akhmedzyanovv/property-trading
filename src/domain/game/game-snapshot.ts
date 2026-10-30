@@ -98,12 +98,20 @@ export interface PendingObligation {
 export interface DebtResolutionFlow {
   readonly kind: 'debt-resolution';
   readonly debtor: PlayerId;
-  readonly creditor: PlayerId;
+  readonly creditor: PlayerId | 'bank';
   readonly amount: number;
   readonly rolledDoubles: boolean;
   readonly proposal?: DebtProposal | null;
   readonly spaceId?: SpaceId;
   readonly pendingQueue?: readonly PendingObligation[];
+  /**
+   * US-F7.5/D36: set only by the escalated jail auto-fine branch — the
+   * destination space and dice total of the third roll whose landing may not
+   * resolve until this fine debt settles (`conclude-debt-resolution` resumes
+   * it). Optional and additive; canonicalization skips `undefined`, so the
+   * state hash stays stable for every other debt flow (NFR-3).
+   */
+  readonly resumeLanding?: { readonly spaceId: SpaceId; readonly diceTotal: number };
 }
 
 /** Items swapped in a trade offer (US-F9.1). */

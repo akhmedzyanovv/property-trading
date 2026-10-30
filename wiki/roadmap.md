@@ -13,7 +13,7 @@ Related: [[features]], [[business-requirements]], [[decisions]], [[glossary]].
 flowchart TD
     v1["Version 1: Core Foundation (In Progress / Wave Delivery)\n• Strict Classic Monopoly Rules Engine (NFR-2)\n• Serverless WebRTC P2P Full Mesh (ADR-0001)\n• Append-Only Command Log + Turn Lock (NFR-3/5)\n• English UI with typed i18n infrastructure (ADR-0004)\n• 'Paper / Warm Editorial' Design System (ADR-0003)"]
 
-    v2["Version 2: Localization & Gameplay Flexibility (Target)\n• Full Russian UI Enablement (F15.2, D20/D21/D22/D35/D36)\n• Configurable House Rules & Toggles (D3)\n• Alternative Game Modes (Short Game & Time Limit Game, D1)"]
+    v2["Version 2: Localization & Gameplay Flexibility (Target)\n• Full Russian UI Enablement (F15.2, D20/D21/D22)\n• Configurable House Rules & Toggles (D3)\n• Alternative Game Modes (Short Game & Time Limit Game, D1)"]
 
     v3["Version 3+: Future Versions Backlog (Planning Pool)\n• Social & Identity (Custom Names, In-Room Restart, Chat)\n• Session Resilience (All-Tabs Persistence, Spectator Mode)\n• Audio & Tactile Feedback\n• Intelligence & Analytics (AI Bots, Match Replay, Statistics)\n• Extended Customization (Board Editor, Anti-Cheat, Dark Mode)"]
 
@@ -27,18 +27,18 @@ flowchart TD
 Version 2 delivers three key pillars: full Russian localization (completing cross-cutting feature [[f15-localization]]), configurable house rules, and alternative faster game modes.
 
 ### Pillar 1: Russian UI Enablement ([[f15-localization]] F15.2)
-- **Traces:** NFR-9, FR-B1 (£), NFR-2, NFR-4, NFR-7 · [[decisions]] D19, D20, D21, D22, D35, D36 · [[adr-0004-i18n-strategy]], [[adr-0003-visual-design-typography]].
+- **Traces:** NFR-9, FR-B1 (£), NFR-2, NFR-4, NFR-7 · [[decisions]] D19, D20, D21, D22 · [[adr-0004-i18n-strategy]], [[adr-0003-visual-design-typography]].
 - **Requirements & Scope:**
   1. **Typed Russian Translation Catalog**: `src/app/i18n/messages.ru.ts` implementing `Record<MessageId, string>` with 100% key coverage.
   2. **Automated Key Parity Test**: `src/app/i18n/i18n-parity.spec.ts` guaranteeing bidirectional equality `keys(messages.ru) === keys(messages.en)` and identical `{param}` placeholders.
-  3. **Cyrillic Display Typography (D35 / ADR-0004 §6)**:
+  3. **Cyrillic Display Typography (ADR-0004 §6; v2 decision pending)**:
      - Self-host `@fontsource/playfair-display` (weights 600, 700) via npm (NFR-4 offline, zero CDN).
      - Scoped CSS display font override: `:root[lang="ru"] { --font-display: 'Playfair Display', Georgia, serif; }`.
      - Body (*Inter*) and numerics (*IBM Plex Mono*) retain existing Cyrillic support.
-  4. **Domain Static Data Quality Pass (D36)**:
+  4. **Domain Static Data Quality Pass (D20/D22)**:
      - Canonical Russian names for neutral board spaces: СТАРТ (`GO`), Общественная казна (`Community Chest`), Подоходный налог (`Income Tax`), Шанс (`Chance`), Тюрьма (Просто посетитель) (`Jail (Just Visiting)`), Бесплатная парковка (`Free Parking`), Отправляйтесь в тюрьму (`Go To Jail`), Налог на роскошь (`Luxury Tax`).
      - St. Petersburg railway termini and default utilities bilingually authored.
-  5. **Russian Card Prose (D22 / D36)**:
+  5. **Russian Card Prose (D22)**:
      - User-approved Russian paraphrased titles and descriptions for all 16 Chance and 16 Community Chest cards.
   6. **Dynamic Locale Selection & Persistence (D21)**:
      - Browser auto-detect on initial launch (`navigator.language` starting with `ru` → `ru`, else `en`).

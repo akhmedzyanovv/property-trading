@@ -22,7 +22,7 @@ export function applyPayDebt(
     if (p.id === debtorId) {
       return { ...p, cash: p.cash - amount };
     }
-    if (p.id === creditorId) {
+    if (creditorId !== 'bank' && p.id === creditorId) {
       return { ...p, cash: p.cash + amount };
     }
     return p;
@@ -31,7 +31,7 @@ export function applyPayDebt(
   const entry: LogEntry = {
     id: `debt-settled-${state.log.length}-p${debtorId}`,
     kind: 'debt',
-    players: [debtorId, creditorId],
+    players: creditorId === 'bank' ? [debtorId] : [debtorId, creditorId],
     payload: {
       kind: 'debt',
       event: 'settled',

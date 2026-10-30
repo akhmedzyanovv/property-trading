@@ -15,7 +15,7 @@ import { RoomSessionStore } from './core/room/room-session-store';
 import { AuctionComponent } from './game/overlays/auction/auction.component';
 import { BuyOfferComponent } from './game/overlays/buy-offer/buy-offer.component';
 import { TradeOfferComposerComponent } from './game/overlays/trade-offer/trade-offer-composer.component';
-import { JailStub } from './game/overlays/situation-stubs/jail-stub';
+import { JailComponent } from './game/overlays/jail/jail.component';
 import { SettlementComponent } from './game/overlays/settlement/settlement.component';
 import { InsolvencyStub } from './game/overlays/situation-stubs/insolvency-stub';
 import { SITUATION_OVERLAYS } from './core/game/overlay/situation-overlay.token';
@@ -133,7 +133,7 @@ export const appConfig: ApplicationConfig = {
       useValue: {
         'auction': AuctionComponent,
         'buy-offer': BuyOfferComponent,
-        'jail': JailStub,
+        'jail': JailComponent,
         'trade': TradeOfferComposerComponent,
         'settlement': SettlementComponent,
         'insolvency': InsolvencyStub,

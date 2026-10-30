@@ -263,6 +263,32 @@ describe('formatLogEntry (US-F15.1, US-F6.1)', () => {
     expect(formatLogEntry(liftEntry, players, t)).toBe('Alice lifted the mortgage on Old Kent Road for £33.');
   });
 
+  it('formats both flat tax spaces as "paid {amount} tax to the Bank." (US-F7.1, Q3 wording)', () => {
+    const incomeTax: LogEntry = {
+      id: 'tax-1-p0',
+      kind: 'tax',
+      players: [0],
+      payload: {
+        kind: 'tax',
+        playerId: 0,
+        amount: 200, // Income Tax fixed amount
+      },
+    };
+    expect(formatLogEntry(incomeTax, players, t)).toBe('Alice paid £200 tax to the Bank.');
+
+    const luxuryTax: LogEntry = {
+      id: 'tax-2-p1',
+      kind: 'tax',
+      players: [1],
+      payload: {
+        kind: 'tax',
+        playerId: 1,
+        amount: 100, // Luxury Tax fixed amount
+      },
+    };
+    expect(formatLogEntry(luxuryTax, players, t)).toBe('Bob paid £100 tax to the Bank.');
+  });
+
   it('formats trade log entries (US-F9.1)', () => {
     const tradeAccepted: LogEntry = {
       id: 'trade-1-p0',

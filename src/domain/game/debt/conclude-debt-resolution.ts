@@ -3,6 +3,7 @@ import type { PlayerId, PlayerState } from '../player';
 import type { LogEntry } from '../log-entry';
 import { returnCardToBottom } from '../cards/deck-state';
 import { concludeLanding } from '../turn/conclude-landing';
+import { resolveSpaceLanding } from '../turn/landing-resolution';
 
 /**
  * Returns other active (non-bankrupt) players in clockwise turn order from drawer (US-F6.3).
@@ -119,6 +120,10 @@ export function processNextObligation(
 /**
  * Concludes a debt resolution step, resuming remaining pendingQueue obligations if present,
  * or recirculating the in-flight card and concluding landing if queue is finished (US-F6.3).
+ *
+ * US-F7.5/D36: when the flow carries `resumeLanding` (escalated jail auto-fine
+ * only) and the debtor did NOT go bankrupt, the deferred destination landing
+ * resolves here instead of concluding the turn.
  */
 export function concludeDebtResolution(
   state: GameSnapshot,
@@ -141,6 +146,26 @@ export function concludeDebtResolution(
       decks: nextDecks,
       activeCard: null,
     };
+  }
+
+  // D36 (US-F7.5): an escalated jail auto-fine defers its destination landing.
+  // The debtor was released and the token moved by the third roll — now that
+  // the fine debt has settled, the landing finally resolves. Existing
+  // rent/tax/card escalations never set `resumeLanding`, so their conclusion
+  // keeps the plain `concludeLanding` tail. The bankrupt guard is
+  // defense-in-depth: completing insolvency (US-F11.3 Bankruptcy-to-bank, not
+  // part of this story) will own that path and must NOT re-resolve a landing
+  // for a debtor who went bankrupt on this debt.
+  if (flow.resumeLanding !== undefined) {
+    const bankrupt = finalState.players.find((p) => p.id === flow.debtor)?.bankrupt ?? false;
+    if (!bankrupt) {
+      return resolveSpaceLanding(
+        finalState,
+        flow.resumeLanding.spaceId,
+        false,
+        flow.resumeLanding.diceTotal,
+      );
+    }
   }
 
   return concludeLanding(finalState, flow.rolledDoubles);

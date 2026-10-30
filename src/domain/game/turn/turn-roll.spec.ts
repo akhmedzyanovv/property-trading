@@ -7,6 +7,7 @@ import { applyUseGoojf } from '../jail/use-goojf';
 import type { GameCommand, RollCommand } from '../commands';
 import type { GameSnapshot } from '../game-snapshot';
 import type { SpaceId } from '../../board/space';
+import type { DebtPendingPayload, JailLogPayload } from '../log-entry';
 import { deckOrder } from '../deck-order';
 
 /**
@@ -393,13 +394,8 @@ describe('US-F3.1 turn roll — guards (honest throws)', () => {
     expect(() => applyCommand(fakePhase, roll(0, 1, 1))).toThrow(/arrives only while awaiting-roll/);
   });
 
-  it('rejects jailed and bankrupt actors (F7/F11 scope) and a missing position (corrupt state)', () => {
+  it('rejects bankrupt actors (F11 scope) and a missing position (corrupt state)', () => {
     const base = replay([...rollOffFor(3)]);
-    const jailed: GameSnapshot = {
-      ...base,
-      players: base.players.map((p) => (p.id === 0 ? { ...p, inJail: true } : p)),
-    };
-    expect(() => applyCommand(jailed, roll(0, 1, 1))).toThrow(/in jail.*US-F7/);
     const bankrupt: GameSnapshot = {
       ...base,
       players: base.players.map((p) => (p.id === 0 ? { ...p, bankrupt: true } : p)),
@@ -407,6 +403,211 @@ describe('US-F3.1 turn roll — guards (honest throws)', () => {
     expect(() => applyCommand(bankrupt, roll(0, 1, 1))).toThrow(/bankrupt.*US-F11/);
     const corrupt: GameSnapshot = { ...base, positions: {} };
     expect(() => applyCommand(corrupt, roll(0, 1, 1))).toThrow(/corrupt state/);
+  });
+});
+
+describe('US-F7.4 & US-F7.5 jailed turn rolls', () => {
+  it('doubles roll releases player from jail, moves token by roll, and does not grant extra roll (US-F7.4 AC-5)', () => {
+    const base = replay([...rollOffFor(3)]);
+    const jailed: GameSnapshot = {
+      ...base,
+      positions: { ...base.positions, 0: 10 },
+      players: base.players.map((p) => (p.id === 0 ? { ...p, inJail: true, jailTurns: 1 } : p)),
+    };
+
+    // Roll doubles [2, 2] -> sum 4 -> moves from space 10 to space 14
+    const next = applyCommand(jailed, roll(0, 2, 2));
+
+    const p0 = next.players.find((p) => p.id === 0)!;
+    expect(p0.inJail).toBe(false);
+    expect(p0.jailTurns).toBe(0);
+    expect(next.positions[0]).toBe(14);
+    // Doubles in jail do not grant an extra roll
+    expect(next.turn?.player).toBe(0); // in buy-decision flow on space 14
+    expect(next.flow?.kind).toBe('buy-decision');
+    expect(next.turn?.doublesRollAgain).toBe(false);
+  });
+
+  it('non-doubles on turns 1 and 2 keeps player jailed and passes turn (US-F7.4 AC-5)', () => {
+    const base = replay([...rollOffFor(3)]);
+    const jailedTurn1: GameSnapshot = {
+      ...base,
+      positions: { ...base.positions, 0: 10 },
+      players: base.players.map((p) => (p.id === 0 ? { ...p, inJail: true, jailTurns: 0 } : p)),
+    };
+
+    // Turn 1: roll non-doubles [1, 2]
+    const afterTurn1 = applyCommand(jailedTurn1, roll(0, 1, 2));
+    const p0Turn1 = afterTurn1.players.find((p) => p.id === 0)!;
+    expect(p0Turn1.inJail).toBe(true);
+    expect(p0Turn1.jailTurns).toBe(1);
+    expect(afterTurn1.positions[0]).toBe(10);
+    expect(afterTurn1.turn?.player).toBe(1); // turn passed to Bob
+
+    // Turn 2 for Alice
+    const jailedTurn2: GameSnapshot = {
+      ...afterTurn1,
+      turn: { player: 0, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 },
+    };
+    const afterTurn2 = applyCommand(jailedTurn2, roll(0, 2, 3));
+    const p0Turn2 = afterTurn2.players.find((p) => p.id === 0)!;
+    expect(p0Turn2.inJail).toBe(true);
+    expect(p0Turn2.jailTurns).toBe(2);
+    expect(afterTurn2.positions[0]).toBe(10);
+    expect(afterTurn2.turn?.player).toBe(1); // turn passed to Bob
+  });
+
+  it('non-doubles on turn 3 auto-charges £50, releases player, and moves token by 3rd roll (US-F7.5 AC-1, AC-2)', () => {
+    const base = replay([...rollOffFor(3)]);
+    const jailedTurn3: GameSnapshot = {
+      ...base,
+      positions: { ...base.positions, 0: 10 },
+      players: base.players.map((p) => (p.id === 0 ? { ...p, inJail: true, jailTurns: 2, cash: 1500 } : p)),
+    };
+
+    // Turn 3: roll non-doubles [1, 3] -> sum 4 -> moves from space 10 to space 14
+    const next = applyCommand(jailedTurn3, roll(0, 1, 3));
+
+    const p0 = next.players.find((p) => p.id === 0)!;
+    expect(p0.inJail).toBe(false);
+    expect(p0.jailTurns).toBe(0);
+    expect(p0.cash).toBe(1450); // £50 fine auto-debited
+    expect(next.positions[0]).toBe(14);
+
+    // Logs contain roll and fine
+    const fineLog = next.log.find((l) => l.kind === 'jail');
+    expect(fineLog).toBeDefined();
+    const jailPayload = fineLog!.payload as JailLogPayload;
+    expect(jailPayload.event).toBe('fine');
+    expect(jailPayload.amount).toBe(50);
+  });
+
+  it('non-doubles on turn 3 with cash < £50 moves token and escalates fine to debt resolution (US-F7.5 AC-3)', () => {
+    const base = replay([...rollOffFor(3)]);
+    const jailedTurn3Poor: GameSnapshot = {
+      ...base,
+      positions: { ...base.positions, 0: 10 },
+      players: base.players.map((p) => (p.id === 0 ? { ...p, inJail: true, jailTurns: 2, cash: 30 } : p)),
+    };
+
+    // Roll non-doubles [1, 3] -> sum 4 -> space 14
+    const next = applyCommand(jailedTurn3Poor, roll(0, 1, 3));
+
+    const p0 = next.players.find((p) => p.id === 0)!;
+    expect(p0.inJail).toBe(false);
+    expect(p0.jailTurns).toBe(0);
+    expect(p0.cash).toBe(30); // not deducted yet
+    expect(next.positions[0]).toBe(14);
+
+    // Escalated to debt resolution with Bank; D36 defers the landing behind
+    // the fine debt via resumeLanding (third roll total 4).
+    expect(next.flow).toEqual({
+      kind: 'debt-resolution',
+      debtor: 0,
+      creditor: 'bank',
+      amount: 50,
+      rolledDoubles: false,
+      spaceId: 14,
+      resumeLanding: { spaceId: 14, diceTotal: 4 },
+    });
+
+    const debtLog = next.log.find((l) => l.kind === 'debt');
+    expect(debtLog).toBeDefined();
+    expect(debtLog!.blocking).toBe(true);
+    const debtPayload = debtLog!.payload as DebtPendingPayload;
+    expect(debtPayload.event).toBe('pending');
+    expect(debtPayload.creditorId).toBe('bank');
+    expect(debtPayload.amount).toBe(50);
+  });
+});
+
+describe('US-F7.5 escalated auto-fine resumes landing (D36)', () => {
+  /**
+   * Seeds a jailed turn-3 player whose £50 fine cannot be paid (cash < 50, D36):
+   * the roll still moves the token and the destination landing must resolve only
+   * after the fine debt settles — and any GO salary from the crossing roll is
+   * retained (D36 point 4). `jailTurns` is asserted as present in the pinned
+   * US-F7.5 jail-turn block; here we seed it explicitly.
+   */
+  function poorTurn3(ownership: GameSnapshot['ownership']): GameSnapshot {
+    const base = replay([...rollOffFor(3)]);
+    return {
+      ...base,
+      positions: { ...base.positions, 0: 10 },
+      ownership,
+      players: base.players.map((p) =>
+        p.id === 0 ? { ...p, inJail: true, jailTurns: 2, cash: 30 } : p,
+      ),
+    };
+  }
+
+  it('(a) an unpayable fine releases and holds the destination landing; GO salary retained (D36)', () => {
+    const state = poorTurn3({ 1: 0 });
+    const rolled = applyCommand(state, roll(0, 1, 3)); // 10 + 4 → 14, unowned
+    // Released from Jail already and fine withheld in full (D36 point 2).
+    const p0 = rolled.players.find((p) => p.id === 0)!;
+    expect(p0.inJail).toBe(false);
+    expect(p0.cash).toBe(30);
+    expect(rolled.positions[0]).toBe(14 as SpaceId);
+    expect(rolled.flow).toMatchObject({ kind: 'debt-resolution', amount: 50, creditor: 'bank' });
+  });
+
+  it('(a) after the fine debt settles the destination rent resolves (G1)', () => {
+    const state = replay([...rollOffFor(3)]);
+    const poor: GameSnapshot = {
+      ...state,
+      positions: { ...state.positions, 0: 39 as SpaceId },
+      ownership: { 3: 1 }, // seat 1 owns Pivo (space 3, unimproved rent £4)
+      players: state.players.map((p) =>
+        p.id === 0 ? { ...p, inJail: true, jailTurns: 2, cash: 30 } : p,
+      ),
+    };
+    // 39 + 4 → 3 crossing GO: the salary must stay even though the fine escalates,
+    // and the salary itself later covers the £50 fine (pay-debt settles it).
+    const script: readonly GameCommand[] = [roll(0, 1, 3), { kind: 'pay-debt', playerId: 0 }];
+    const final = script.reduce(applyCommand, poor);
+
+    // After settlement: £50 fine debited in full, rent on space 3 (£4) collected.
+    const p0 = final.players.find((p) => p.id === 0)!;
+    expect(p0.cash).toBe(30 + 200 - 50 - 4); // GO salary retained (D36 point 4)
+    const rent = final.log.find((e) => e.kind === 'rent');
+    expect(rent?.payload).toEqual({
+      kind: 'rent',
+      payerId: 0,
+      recipientId: 1,
+      amount: 4,
+    });
+    expect(final.turn?.player).toBe(1); // landing concluded after settlement
+    expect(final.flow).toBeNull();
+  });
+
+  it('(b) after the fine debt settles the unowned destination opens the buy decision (G1)', () => {
+    const state = poorTurn3({ 1: 0 }); // own Pivo row site 1 to raise cash via mortgage
+    const script: readonly GameCommand[] = [
+      roll(0, 1, 3), // 10 + 4 → 14 (TRANSIT site, unowned) — fine escalates
+      { kind: 'mortgage', playerId: 0, spaceId: 1 }, // raise £30 → £60
+      { kind: 'pay-debt', playerId: 0 }, // settle the £50 fine
+    ];
+    const final = script.reduce(applyCommand, state);
+
+    expect(final.flow).toEqual({
+      kind: 'buy-decision',
+      player: 0,
+      space: 14,
+    });
+    expect(final.players[0].cash).toBe(10); // £30 + £30 mortgage − £50 fine
+  });
+
+  it('the escalated-fine settlement script replays twice to identical states (NFR-3)', () => {
+    const poor = (): GameSnapshot => {
+      const state = poorTurn3({ 3: 1 });
+      return { ...state, positions: { ...state.positions, 0: 39 as SpaceId } };
+    };
+    const script: readonly GameCommand[] = [roll(0, 1, 3), { kind: 'pay-debt', playerId: 0 }];
+    const first = script.reduce(applyCommand, poor());
+    const second = script.reduce(applyCommand, poor());
+    expect(second).toEqual(first);
+    expect(second.log.map((entry) => entry.id)).toEqual(first.log.map((entry) => entry.id));
   });
 });
 

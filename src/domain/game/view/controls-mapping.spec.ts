@@ -18,6 +18,7 @@ const ALICE: PlayerState = {
   mark: { colour: 'red', glyph: 'A' },
   cash: 1500,
   inJail: false,
+  jailTurns: 0,
   goojfCards: 0,
   goojfHeld: [],
   bankrupt: false,
@@ -164,20 +165,37 @@ describe('US-F13.3 controls mapping', () => {
 
   it('row 6 — jailed turn: exactly Pay £50 / Use GOOJF / Roll plus any-time (FR-I5)', () => {
     const state = snapshot({
-      players: [{ ...ALICE, inJail: true, goojfCards: 1, goojfHeld: ['chance'] }, CHIARA, DARIO],
+      players: [{ ...ALICE, inJail: true, jailTurns: 0, goojfCards: 1, goojfHeld: ['chance'] }, CHIARA, DARIO],
     });
     expect(enabled(state)).toEqual(expect.arrayContaining(['pay-jail', 'use-goojf', 'roll']));
     expect(derive(state).status).toBeNull();
   });
 
   it('row 6 — no GOOJF card: Use GOOJF hidden, never disabled (FR-I3)', () => {
-    const state = snapshot({ players: [{ ...ALICE, inJail: true, goojfCards: 0 }, CHIARA, DARIO] });
+    const state = snapshot({ players: [{ ...ALICE, inJail: true, jailTurns: 0, goojfCards: 0 }, CHIARA, DARIO] });
     expect(controlOf(state, 'use-goojf')).toBeUndefined();
     expect(controlOf(state, 'pay-jail')?.disabled).toBe(false);
   });
 
-  it('row 6 — pay £50 always offered: pressing routes to the debt machinery when short (F7.5 pattern)', () => {
-    const state = snapshot({ players: [{ ...ALICE, inJail: true, cash: 30 }, CHIARA, DARIO] });
+  it('row 6 — pay £50 disabled with the not-enough-cash reason when cash < £50 (D35/AC-6)', () => {
+    const short = snapshot({
+      players: [{ ...ALICE, inJail: true, cash: 30 }, CHIARA, DARIO],
+    });
+    const pay = controlOf(short, 'pay-jail');
+    expect(pay?.disabled).toBe(true);
+    expect(pay?.reason?.code).toBe('not-enough-cash');
+    expect(pay?.reason?.params?.['amount']).toBe(50);
+    // Roll and any-time family stay enabled (TC-F7.4.4).
+    expect(controlOf(short, 'roll')?.disabled).toBe(false);
+    expect(controlOf(short, 'trade')?.disabled).toBe(false);
+
+    const afford = snapshot({ players: [{ ...ALICE, inJail: true, cash: 50 }, CHIARA, DARIO] });
+    expect(controlOf(afford, 'pay-jail')?.disabled).toBe(false);
+    expect(controlOf(afford, 'pay-jail')?.reason).toBeUndefined();
+  });
+
+  it('row 6 — pay £50 offered enabled when cash ≥ £50: pressing routes/hints the dialog (D35 boundary)', () => {
+    const state = snapshot({ players: [{ ...ALICE, inJail: true, cash: 100 }, CHIARA, DARIO] });
     expect(controlOf(state, 'pay-jail')?.disabled).toBe(false);
   });
 
@@ -341,7 +359,7 @@ describe('US-F13.3 controls mapping', () => {
       snapshot({ flow: { kind: 'auction', slot: 0, highBidder: null, passed: [], currentBid: 0, cause: 'decline' } }),
       snapshot({ flow: { kind: 'auction', slot: 2, highBidder: 2, passed: [0], currentBid: 10, cause: 'decline' } }),
       snapshot({ turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 } }),
-      snapshot({ players: [{ ...ALICE, inJail: true, goojfCards: 1, goojfHeld: ['chance'] }, CHIARA, DARIO] }),
+      snapshot({ players: [{ ...ALICE, inJail: true, jailTurns: 0, goojfCards: 1, goojfHeld: ['chance'] }, CHIARA, DARIO] }),
       snapshot({
         players: [{ ...ALICE, inJail: true }, CHIARA, DARIO],
         turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 },

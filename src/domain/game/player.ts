@@ -16,6 +16,8 @@ export interface PlayerState {
   /** Current cash balance (£). */
   readonly cash: number;
   readonly inJail: boolean;
+  /** Consecutive jailed turns spent attempting doubles rolls (US-F7.4, US-F7.5). */
+  readonly jailTurns: number;
   /** Get-Out-Of-Jail-Free cards held. */
   readonly goojfCards: number;
   /** Decks from which each held GOOJF card was drawn (US-F6.5). */

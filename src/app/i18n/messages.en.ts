@@ -30,6 +30,8 @@ export const MESSAGES_EN = {
   'control.winner-screen': 'Winner screen',
   'control.close-room': 'Close room',
 
+  'common.bank': 'the Bank',
+
   // Control reasons
   'reason.auction-in-progress': 'Auction in progress',
   'reason.debt-resolution-in-progress': 'Debt resolution in progress',
@@ -188,7 +190,7 @@ export const MESSAGES_EN = {
   'log.buy': '{name} bought {space} for {amount}.',
   'log.rent': '{payer} paid {amount} rent to {recipient} — collected automatically, no roll blocked (D9).',
   'log.rent_mortgaged': '{space} is mortgaged — no rent due.',
-  'log.tax': '{name} paid {amount} tax.',
+  'log.tax': '{name} paid {amount} tax to the Bank.',
   'log.card_chance': '{name} draws a Chance card: "{title}".',
   'log.card_chest': '{name} draws a Community Chest card: "{title}".',
   'log.card_receive_bank': '{name} collected {amount} from the Bank.',
@@ -339,6 +341,19 @@ export const MESSAGES_EN = {
   'settlement.mortgaged_badge': 'Mortgaged',
   'settlement.current_proposal': 'Current Proposal',
   'settlement.counter_mode': 'Counter Terms',
+
+  // Jail overlay (US-F7.4 / UI-7)
+  'jail.title': 'Jail',
+  'jail.turn_counter': 'Jailed turn {current} of 3',
+  'jail.instruction': 'Choose how you want to exit jail:',
+  'jail.pay_fine': 'Pay £50 fine',
+  'jail.pay_fine_desc': 'Pay £50 to the Bank and roll normally',
+  'jail.use_goojf': 'Use Get Out of Jail Free card ({count} held)',
+  'jail.use_goojf_desc': 'Return card to deck bottom and roll normally',
+  'jail.roll_doubles': 'Roll for doubles',
+  'jail.roll_doubles_desc': 'Doubles release and move; non-doubles keeps you in Jail',
+  'jail.roll_doubles_final_desc': 'Final attempt: failure will auto-charge £50 and move by this roll',
+  'jail.raise_funds_hint': 'Need to raise cash to pay the fine?',
 } as const;
 
 export type MessageId = keyof typeof MESSAGES_EN;

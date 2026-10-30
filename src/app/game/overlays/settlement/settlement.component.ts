@@ -47,7 +47,11 @@ export class SettlementComponent {
 
   protected readonly creditor = computed(() => {
     const f = this.flow();
-    return f ? this.store.playerById(f.creditor) : null;
+    if (!f) return null;
+    if (f.creditor === 'bank') {
+      return { id: -1, name: this.translate.t('common.bank') };
+    }
+    return this.store.playerById(f.creditor);
   });
 
   protected readonly isDebtor = computed(() => this.me() === this.flow()?.debtor);

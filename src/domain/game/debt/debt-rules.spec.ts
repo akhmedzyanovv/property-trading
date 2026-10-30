@@ -14,8 +14,8 @@ function createDebtState(overrides?: Partial<GameSnapshot>): GameSnapshot {
     decks: null,
     activeCard: null,
     players: [
-      { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 50, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
-      { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+      { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 50, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+      { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
     ],
     ownership: { 1: 0, 3: 0 }, // Alice owns spaces 1 and 3 (Brown group)
     turn: { player: 0, phase: 'awaiting-roll', doublesCount: 0, doublesRollAgain: false },
@@ -187,8 +187,8 @@ describe('debt-rules', () => {
     it('allows debtor to pay in full when cash is sufficient', () => {
       const state = createDebtState({
         players: [
-          { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 150, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
-          { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+          { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 150, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+          { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
         ],
       });
       expect(canPayDebt(state, 0)).toEqual({ allowed: true });
@@ -197,8 +197,8 @@ describe('debt-rules', () => {
     it('rejects pay-debt when cash is insufficient', () => {
       const state = createDebtState({
         players: [
-          { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 50, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
-          { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+          { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 50, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+          { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
         ],
       });
       expect(canPayDebt(state, 0)).toEqual({ allowed: false, reason: 'insufficient-cash-to-pay' });
@@ -207,8 +207,8 @@ describe('debt-rules', () => {
     it('rejects pay-debt when called by non-debtor', () => {
       const state = createDebtState({
         players: [
-          { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 150, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
-          { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, goojfCards: 0, goojfHeld: [], bankrupt: false },
+          { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 150, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+          { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
         ],
       });
       expect(canPayDebt(state, 1)).toEqual({ allowed: false, reason: 'not-debtor' });

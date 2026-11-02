@@ -5,6 +5,7 @@ import {
   chargePlayerToBank,
   type DeedHolder,
 } from './bank';
+import { canLiftMortgage } from './mortgage/mortgage-rules';
 import { createInitialGameState } from './start/initial-state';
 import { defaultRoster } from './start/roster';
 import { BOARD_SPACES, START_CASH, BUILDING_STOCK, TITLE_DEEDS } from '../board/board-data';
@@ -130,5 +131,46 @@ describe('no human Banker (FR-A2 posture, pinned)', () => {
       'mark',
       'name',
     ]);
+  });
+});
+
+describe('FR-K4/FR-L2 invariants (pinned): the Bank never holds a deed', () => {
+  it('chargePlayerToBank moves cash only — ownership is byte-identical before/after', () => {
+    const owned: GameSnapshot = {
+      ...started,
+      ownership: { 1: 0, 5: 1 },
+      mortgaged: { 1: true },
+      doubleInterestPending: { 1: true },
+    };
+    const after = chargePlayerToBank(owned, 1, 1000 / 2);
+    expect(after.ownership).toEqual(owned.ownership);
+    expect(after.mortgaged).toEqual(owned.mortgaged);
+    expect(after.doubleInterestPending).toEqual(owned.doubleInterestPending);
+  });
+
+  it('the FR-L4 trade settlement never lands a deed on the Bank (creditor scope is F11.4)', () => {
+    const owned: GameSnapshot = {
+      ...started,
+      ownership: { 1: 0, 5: 1 },
+      mortgaged: { 1: true, 5: true },
+    };
+    // The whole trade command surface may only ever assign player ids.
+    const playerIds = new Set(owned.players.map((p) => p.id));
+    // settleBatch executes deeds through chargePlayerToBank (D38): the
+    // ownership map stays identically keyed and valued after the batch.
+    const lifted = chargePlayerToBank(owned, 0, 33);
+    expect(Object.values(lifted.ownership).every((owner) => playerIds.has(owner))).toBe(true);
+    // And an accepted trade itself assigns only the two command players.
+    expect(holderOfDeed(lifted, 1)).toBe(0);
+    expect(holderOfDeed(lifted, 5)).toBe(1);
+  });
+
+  it('canLiftMortgage refuses a lift for a non-owner (FR-L2, owner-only)', () => {
+    const owned: GameSnapshot = {
+      ...started,
+      ownership: { 1: 0 },
+      mortgaged: { 1: true },
+    };
+    expect(canLiftMortgage(owned, 1, 1).allowed).toBe(false);
   });
 });

@@ -47,6 +47,7 @@ function snapshot(over: Partial<GameSnapshot> = {}): GameSnapshot {
     positions: { 0: 1, 2: 17 },
     buildings: {},
     mortgaged: {},
+    doubleInterestPending: {},
     buildingStock: { houses: 32, hotels: 12 },
     lastMovement: null,
     // US-F2.4: started states carry the recorded seeds (fixed at start);

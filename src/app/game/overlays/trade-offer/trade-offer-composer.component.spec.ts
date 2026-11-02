@@ -42,6 +42,12 @@ const CHARLIE: PlayerState = {
   bankrupt: false,
 };
 
+type L4Choice = 'lift-now' | 'keep-mortgaged';
+
+function comp_selectL4(fixture: ComponentFixture<TradeOfferComposerComponent>, option: L4Choice): void {
+  (fixture.componentInstance as unknown as { selectL4Choice: (o: L4Choice) => void }).selectL4Choice(option);
+}
+
 describe('TradeOfferComposerComponent (US-F9.1)', () => {
   let fixture: ComponentFixture<TradeOfferComposerComponent>;
   let sink: { submit: ReturnType<typeof vi.fn> };
@@ -181,7 +187,7 @@ describe('TradeOfferComposerComponent (US-F9.1)', () => {
     const acceptBtn = el.querySelector('.trade-composer__btn--primary') as HTMLButtonElement;
     expect(acceptBtn.textContent).toContain('Accept');
     acceptBtn.click();
-    expect(sink.submit).toHaveBeenCalledWith('accept-trade');
+    expect(sink.submit).toHaveBeenCalledWith('accept-trade', undefined);
 
     const rejectBtn = el.querySelector('.trade-composer__btn--danger') as HTMLButtonElement;
     expect(rejectBtn.textContent).toContain('Reject');
@@ -189,10 +195,122 @@ describe('TradeOfferComposerComponent (US-F9.1)', () => {
     expect(sink.submit).toHaveBeenCalledWith('reject-trade');
   });
 
-  it('renders confirm mode when recipient accepted and initiator must confirm (AC-4)', () => {
-    // Alice's offer to Bob was accepted by Bob; now Alice confirms
+  it('renders labeled GOOJF cards from the catalog, not raw deck ids (US-F9.2)', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const offeringPanel = el.querySelectorAll('.trade-composer__panel')[0]!;
+    const gooItem = offeringPanel.querySelector('.trade-composer__goojf-item')!;
+    // Catalog label, not a raw `{{ card }}` interpolation leak.
+    expect(gooItem.textContent).toContain('Chance deck');
+    expect(gooItem.textContent).not.toContain('(chance)');
+  });
+
+  it('review mode: FR-L4 radio pair for the mortgaged deeds the recipient receives; accept disabled until chosen (US-F10.3/D39/D40)', () => {
+    // Bob (from 1) offers Alice his mortgaged station 5 (m=100) + £50.
+    const reviewSnapshot: GameSnapshot = {
+      ...sourceSnapshot,
+      ownership: { 1: 1, 5: 0 },
+      mortgaged: { 5: true },
+      flow: {
+        kind: 'trade-offer',
+        from: 1,
+        to: 0,
+        offered: { cash: 50, properties: [5], goojf: [] },
+        requested: { cash: 0, properties: [], goojf: [] },
+        stage: 'proposed',
+      },
+    };
+    push(reviewSnapshot);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const radios = el.querySelectorAll<HTMLInputElement>('.trade-composer__l4-option input[type="radio"]');
+    expect(radios.length).toBe(2);
+
+    const optionText = el.querySelector('.trade-composer__l4-question')!.textContent!;
+    expect(optionText).toContain('FR-L4');
+    // Σ per-deed batch amounts on the labels: lift £110, instalment £10, later lift £120.
+    const optionLabels = [...el.querySelectorAll('.trade-composer__l4-option')].map((n) => n.textContent!);
+    expect(optionLabels.some((x) => x.includes('£110'))).toBe(true);
+    expect(optionLabels.some((x) => x.includes('£10'))).toBe(true);
+    expect(optionLabels.some((x) => x.includes('£120'))).toBe(true);
+
+    // Accept is disabled with the cataloged hint until the batch choice is made.
+    const acceptBtn = el.querySelector('.trade-composer__btn--primary') as HTMLButtonElement;
+    expect(acceptBtn.disabled).toBe(true);
+    expect(el.querySelector('.trade-composer__l4-required')?.textContent).toContain('Choose an FR-L4 option');
+
+    (comp_selectL4(fixture, 'lift-now'));
+    fixture.detectChanges();
+    expect((el.querySelector('.trade-composer__btn--primary') as HTMLButtonElement).disabled).toBe(false);
+    (el.querySelector('.trade-composer__btn--primary') as HTMLButtonElement).click();
+    expect(sink.submit).toHaveBeenCalledWith('accept-trade', { mortgageOption: 'lift-now' });
+  });
+
+  it('review mode: ONE radio pair for a multi-deed batch, Σ per-deed amounts (D40)', () => {
+    const reviewSnapshot: GameSnapshot = {
+      ...sourceSnapshot,
+      ownership: { 5: 1, 15: 1 },
+      mortgaged: { 5: true, 15: true },
+      flow: {
+        kind: 'trade-offer',
+        from: 1,
+        to: 0,
+        offered: { cash: 0, properties: [5, 15], goojf: [] },
+        requested: { cash: 0, properties: [], goojf: [] },
+        stage: 'proposed',
+      },
+    };
+    push(reviewSnapshot);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll<HTMLInputElement>('.trade-composer__l4-option input[type="radio"]').length).toBe(2);
+    const optionLabels = [...el.querySelectorAll('.trade-composer__l4-option')].map((n) => n.textContent!);
+    expect(optionLabels.some((x) => x.includes('£220'))).toBe(true); // Σ round(m×1.1) per deed
+    expect(optionLabels.some((x) => x.includes('£20'))).toBe(true); // Σ round(m×0.1) per deed
+  });
+
+  it('confirm mode: radios for the deeds the initiator receives + read-only echo of the recorded recipient choice (D39)', () => {
     const confirmSnapshot: GameSnapshot = {
       ...sourceSnapshot,
+      ownership: { 1: 0, 5: 1 },
+      mortgaged: { 5: true },
+      flow: {
+        kind: 'trade-offer',
+        from: 0,
+        to: 1,
+        offered: { cash: 100, properties: [1], goojf: [] },
+        requested: { cash: 0, properties: [5], goojf: [] },
+        stage: 'awaiting-confirmation',
+        offeredMortgageOption: 'keep-mortgaged',
+        mortgagedAtAccept: [1, 5],
+      },
+    };
+    push(confirmSnapshot);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    // Recorded recipient (Bob) choice is echoed read-only — no prompt for it.
+    const echo = el.querySelector('.trade-composer__l4-echo')?.textContent ?? '';
+    expect(echo).toContain('Bob chose to keep the mortgage with double interest pending');
+    expect(el.querySelector('.trade-composer__title')?.textContent).toContain('Offer accepted by Bob — confirm execution');
+    // Radios are for Alice's own incoming mortgaged deed (space 5, station).
+    expect(el.querySelectorAll<HTMLInputElement>('.trade-composer__l4-option input[type="radio"]').length).toBe(2);
+
+    const confirmBtn = el.querySelector('.trade-composer__btn--primary') as HTMLButtonElement;
+    expect(confirmBtn.textContent).toContain('Confirm Trade');
+    expect(confirmBtn.disabled).toBe(true);
+    (comp_selectL4(fixture, 'lift-now'));
+    fixture.detectChanges();
+    expect((el.querySelector('.trade-composer__btn--primary') as HTMLButtonElement).disabled).toBe(false);
+    (el.querySelector('.trade-composer__btn--primary') as HTMLButtonElement).click();
+    expect(sink.submit).toHaveBeenCalledWith('accept-trade', { mortgageOption: 'lift-now' });
+  });
+
+  it('confirm mode with mortgage-free requested side: no radios, payload omits mortgageOption (byte-stable plain trade)', () => {
+    const confirmSnapshot: GameSnapshot = {
+      ...sourceSnapshot,
+      ownership: { 1: 0, 5: 1 },
       flow: {
         kind: 'trade-offer',
         from: 0,
@@ -200,17 +318,15 @@ describe('TradeOfferComposerComponent (US-F9.1)', () => {
         offered: { cash: 200, properties: [1], goojf: [] },
         requested: { cash: 50, properties: [5], goojf: [] },
         stage: 'awaiting-confirmation',
+        mortgagedAtAccept: [],
       },
     };
     push(confirmSnapshot);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.trade-composer__title')?.textContent).toContain('Offer accepted by Bob — confirm execution');
-
-    const confirmBtn = el.querySelector('.trade-composer__btn--primary') as HTMLButtonElement;
-    expect(confirmBtn.textContent).toContain('Confirm Trade');
-    confirmBtn.click();
-    expect(sink.submit).toHaveBeenCalledWith('accept-trade');
+    expect(el.querySelectorAll('.trade-composer__l4-option').length).toBe(0);
+    (el.querySelector('.trade-composer__btn--primary') as HTMLButtonElement).click();
+    expect(sink.submit).toHaveBeenCalledWith('accept-trade', undefined);
   });
 });

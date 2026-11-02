@@ -49,6 +49,7 @@ export const LOBBY_STATE: GameSnapshot = {
   positions: {},
   buildings: {},
   mortgaged: {},
+  doubleInterestPending: {}, // FR-L4 markers are trade/bankruptcy-scope (US-F10.3)
   buildingStock: { ...BUILDING_STOCK },
   lastMovement: null,
   rollOff: null, // the roll-off is a started-game state (US-F2.3)
@@ -125,6 +126,7 @@ export function createInitialGameState(
     positions,
     buildings: {},
     mortgaged: {},
+    doubleInterestPending: {}, // FR-L4 markers are trade/bankruptcy-scope (US-F10.3)
     buildingStock: { ...BUILDING_STOCK },
     lastMovement: null,
     rollOff,

@@ -26,6 +26,7 @@ function baseSnapshot(): GameSnapshot {
     positions: { 0: 0 },
     buildings: {},
     mortgaged: {},
+    doubleInterestPending: {},
     buildingStock: { houses: 32, hotels: 12 },
     lastMovement: null,
     deckSeeds: null,

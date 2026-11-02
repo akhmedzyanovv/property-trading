@@ -329,6 +329,51 @@ describe('formatLogEntry (US-F15.1, US-F6.1)', () => {
     expect(formatLogEntry(tradeRejected, players, t)).toBe('Bob rejected the trade offer.');
   });
 
+  it('appends FR-L4 settlement annexes to the composite accepted entry (US-F9.3/F10.3)', () => {
+    const entry: LogEntry = {
+      id: 'trade-l4-1-p0',
+      kind: 'trade',
+      players: [0, 1],
+      payload: {
+        kind: 'trade',
+        event: 'accepted',
+        playerA: 0,
+        playerB: 1,
+        l4: [
+          { spaceId: 1, buyerId: 1, variant: 'kept', interestCharged: 3, liftTotal: 36 },
+          // 5 = Kings Cross station; 12 not used here — space 11 (pink) exists? use 5.
+          { spaceId: 5, buyerId: 0, variant: 'lifted', interestCharged: 110 },
+        ],
+      },
+    };
+    const text = formatLogEntry(entry, players, t);
+    expect(text).toContain('A trade between Alice and Bob was accepted.');
+    // Space 1 / 5 render their localized board names via the translate service.
+    expect(text).toContain(
+      'Bob kept Golem Brewhouse mortgaged — £3 interest now; the later lift costs £36 (double interest pending).',
+    );
+    expect(text).toContain('Alice lifted the mortgage on Baltiysky — £110 interest to the Bank (FR-L4a).');
+  });
+
+  it('formats the l4-double lift variant distinctly (US-F10.3/D37)', () => {
+    const entry: LogEntry = {
+      id: 'lift-mortgage-double-1-p1',
+      kind: 'lift-mortgage',
+      players: [1],
+      payload: {
+        kind: 'lift-mortgage',
+        playerId: 1,
+        spaceId: 1,
+        spaceName: 'Old Kent Road',
+        amount: 36,
+        variant: 'l4-double',
+      },
+    };
+    expect(formatLogEntry(entry, players, t)).toBe(
+      'Bob lifted the double-interest mortgage on Old Kent Road for £36 (amount + 20%).',
+    );
+  });
+
   it('formats rent log entries including mortgaged zero-rent (US-F5.4, US-F5.1)', () => {
     const normalRent: LogEntry = {
       id: 'rent-1-p0',

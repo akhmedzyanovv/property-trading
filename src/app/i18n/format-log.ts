@@ -1,6 +1,7 @@
 import type { LogEntry } from '../../domain/game/log-entry';
 import type { PlayerId } from '../../domain/game/player';
 import { CARD_DECKS } from '../../domain/board/cards';
+import { BOARD_SPACES } from '../../domain/board/board-data';
 import type { TranslateService } from './translate.service';
 import { formatGBP } from './format-gbp';
 
@@ -202,10 +203,28 @@ export function formatLogEntry(
 
     case 'trade':
       if (payload.event === 'accepted') {
-        return t('log.trade_accepted', {
+        const base = t('log.trade_accepted', {
           playerA: nameOf(payload.playerA),
           playerB: nameOf(payload.playerB),
         });
+        // US-F9.3/F10.3: one composite accepted entry, the FR-L4 settlement
+        // lines appended in execution order (D37/D38/D40).
+        const annexes = payload.l4 ?? [];
+        const rendered = annexes.map((annex) =>
+          annex.variant === 'lifted'
+            ? t('log.trade_l4_annex_lifted', {
+                buyer: nameOf(annex.buyerId),
+                space: BOARD_SPACES[annex.spaceId]?.names.en ?? '',
+                amount: formatGBP(annex.interestCharged),
+              })
+            : t('log.trade_l4_annex_kept', {
+                buyer: nameOf(annex.buyerId),
+                space: BOARD_SPACES[annex.spaceId]?.names.en ?? '',
+                amount: formatGBP(annex.interestCharged),
+                liftTotal: formatGBP(annex.liftTotal ?? 0),
+              }),
+        );
+        return [base, ...rendered].join(' ');
       }
       if (payload.event === 'rejected') {
         return t('log.trade_rejected', {
@@ -281,11 +300,17 @@ export function formatLogEntry(
       });
 
     case 'lift-mortgage':
-      return t('log.lift_mortgage', {
-        name: nameOf(payload.playerId),
-        space: payload.spaceName,
-        amount: formatGBP(payload.amount),
-      });
+      return payload.variant === 'l4-double'
+        ? t('log.lift_mortgage_double', {
+            name: nameOf(payload.playerId),
+            space: payload.spaceName,
+            amount: formatGBP(payload.amount),
+          })
+        : t('log.lift_mortgage', {
+            name: nameOf(payload.playerId),
+            space: payload.spaceName,
+            amount: formatGBP(payload.amount),
+          });
   }
 
   return entry.id;

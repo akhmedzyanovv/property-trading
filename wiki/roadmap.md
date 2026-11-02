@@ -121,6 +121,14 @@ The items below represent postponed capabilities, architectural limitations acce
 
 ---
 
+## 3b. v1 Engineering Concerns (non-defect backlog)
+
+| Item | Origin | Description | Notes |
+|---|---|---|---|
+| **Build initial-budget overrun** | US-F9.2/F9.3/F10.3 close-out 2026-11-01 | The production build warns on the 500 kB initial bundle budget: HEAD alone is already ~24.7 kB over, and the F9.2/F9.3/F10.3 wave added ~8.1 kB more. Not a defect of those stories. | Candidate for a v1 hardening pass or v2 scope: bundle analysis + budget raise/lazy-load of dialog/composer chunks. |
+
+---
+
 ## 4. Maintenance Guidelines for Agents
 
 - **BA Agent**: When users propose new ideas or discuss feature requests during requirements triage, capture them under the appropriate cluster in §3 (**Future Versions Backlog**).

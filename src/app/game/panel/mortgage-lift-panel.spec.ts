@@ -103,6 +103,29 @@ describe('MortgageLiftPanel Component (US-F10.1, US-F10.2)', () => {
     expect(commandSink.payloads[0]).toEqual({ spaceId: 1 });
   });
 
+  it('renders a double-interest badge and the round(m×1.2) lift charge on a marked deed (US-F10.3/D37)', () => {
+    const current = store.snapshot();
+    const customSnapshot: GameSnapshot = {
+      ...current,
+      ownership: { 1: 0 },
+      buildings: {},
+      mortgaged: { 1: true },
+      doubleInterestPending: { 1: true },
+    };
+    harness.source.publish(customSnapshot);
+    store.openMortgageLift();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const badge = el.querySelector('.mortgage-lift-property__badge--double-interest');
+    expect(badge).toBeTruthy();
+    expect(badge?.textContent).toContain('Double interest pending');
+
+    const liftBtn = el.querySelector('.mortgage-lift-btn--lift') as HTMLButtonElement;
+    expect(liftBtn.textContent).toContain('Lift (-£36)');
+    expect(liftBtn.textContent).not.toContain('£33');
+  });
+
   it('disables Lift button when player has insufficient cash (US-F10.2)', () => {
     const current = store.snapshot();
     const poorPlayers = current.players.map((p) => (p.id === 0 ? { ...p, cash: 10 } : p));

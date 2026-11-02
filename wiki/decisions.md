@@ -45,6 +45,11 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-26 | Version 2 Scope: 3 pillars (Russian UI, House Rules, Game Modes); v3+ backlog deferred | [[roadmap]], [[features]] (D34) |
 | 2026-10-29 | Pay-£50 jail exit with cash < £50 renders disabled-with-reason "not enough cash £50" (UI-14 pattern); engine release-then-escalate guard kept only as defense-in-depth | [[us-f07.4-jail-exit-options]], [[business-requirements]] UI-14/FR-I3 (D35) |
 | 2026-10-29 | Unpayable auto-fine sequencing confirmed (FR-I4): release anyway + immediate token move by the third roll; fine withheld in full; destination resolves only after the fine debt settles; GO salary crossing GO retained even if insolvent on the fine | [[us-f07.5-auto-fine-after-three-turns]], [[business-requirements]] FR-I4 (D36) |
+| 2026-10-30 | FR-L4(b) canonical lift charge: one amount + 20% charge rounded once from the printed value (`round(m×1.2)`), transfer-time interest `round(m×0.1)` charged separately — total variant interest 30% (user Q&A; resolves the FR-L4/FR-M3 tension) | [[business-requirements]] FR-L4, [[us-f10.3-mortgaged-transfer-l4]] (D37) |
+| 2026-10-30 | FR-L4 transfer interest (both variants, both directions) is paid to the **Bank**, never the seller — wiki-derived from FR-A2/FR-M3 + the FR-L2 lift precedent, no user round needed | [[business-requirements]] FR-A2, FR-L4 (D38) |
+| 2026-10-30 | Mortgaged deeds may travel both directions in one trade; each buyer makes their own independent FR-L4 choice — recipient at accept, initiator at confirm (user Q&A) | [[business-requirements]] FR-L4, UI-3 (D39) |
+| 2026-10-30 | The FR-L4 (a)/(b) choice is one batch choice per buyer per trade covering every mortgaged deed that buyer receives; per-deed separate choices are not offered (user Q&A) | [[business-requirements]] FR-L4, UI-3 (D40) |
+| 2026-10-30 | A mortgage-state change between trade accept and confirm refuses the confirmation (`mortgage-state-changed`); the offer must be re-composed (user Q&A) | [[business-requirements]] FR-L4, UI-3, D17 (D41) |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -432,6 +437,65 @@ referenced from [[business-requirements]].
   that roll is retained** even if the player goes insolvent on the fine.
   Traces: [[us-f07.5-auto-fine-after-three-turns]],
   [[business-requirements]] FR-I4, [[decisions]] D13.
+
+- **D37 — FR-L4(b) canonical lift charge: one amount + 20% charge (user
+  decision 2026-10-30).** Architect-raised during the F9.3/F10.3 co-delivery
+  design: FR-L4(b) wording ("a further additional 10% when later lifting") and
+  FR-M3's "lift = paying off the amount; plus the additional 10%" read as a
+  20%-total-interest model, while the co-delivered stories state "lift costs
+  amount + 20% in total". User confirmed the **story-in-force model**: under
+  (b) the transfer-time payment is only the first interest instalment —
+  `round(m × 0.1)` — charged now, and the later lift is **one canonical charge
+  of `round(m × 1.2)`** (mortgage amount + 20%), rounded once from the printed
+  mortgage value. Total variant interest is **30% of the amount**, i.e. the
+  extra 10% deliberately stacks on top of the normal FR-L2 lift; the two
+  instalments are never reconciled as split sums (£175 mortgage: £18 now,
+  £210 at lift — the split `round(m×1.1) + round(m×0.1) = £211` total is not a
+  rule). Rounding follows the per-charge rule already in force for FR-L2
+  lifts (`round(m × 1.1)`, £75 → £83, £175 → £193; see
+  [[us-f10.2-lift-mortgage]] and the mortgage-rules domain note). The same
+  canonical charge applies whenever a (b) variant is inherited via bankruptcy
+  ([[us-f11.4-bankruptcy-to-player]]) — the marker belongs to the mortgage
+  state, not to who received it. Traces: [[business-requirements]] FR-L4,
+  [[us-f10.3-mortgaged-transfer-l4]], [[us-f09.3-mortgaged-transfer-l4]].
+
+- **D38 — FR-L4 interest recipient is the Bank (ba derived 2026-10-30,
+  wiki-based).** FR-L4's "+ 10% / + 20%" never names a recipient; FR-A2 fixes
+  the Bank as the collector of all mortgage-process money, FR-M3's creditor
+  sentence ("the creditor immediately pays the 10% interest") works only
+  against the Bank (the bankrupt debtor cannot receive it), and the identical
+  FR-L2 lift figure is charged player→Bank in [[us-f10.2-lift-mortgage]]
+  (Done, manual check passed). **Ruling:** in every FR-L4 transfer — both
+  (a) and (b), both trade directions and the FR-M3 creditor path — the
+  interest reaches the **Bank** (`chargePlayerToBank`); only the agreed price
+  reaches the seller. The user may override this derived ruling if intended
+  otherwise; no prior [[decisions]] entry covered the recipient. Traces:
+  [[business-requirements]] FR-A2, FR-L2, FR-L4.
+
+- **D39 — Both-direction mortgaged trades: per-buyer independence (user
+  decision 2026-10-30).** A trade may contain mortgaged deeds in **both**
+  directions. Each buyer of a mortgaged deed makes their own independent
+  FR-L4 (a)/(b) choice: the **recipient at accept**, the **initiator at
+  confirm**. The composer therefore allows such trades (no refusal posture);
+  testing coverage must include a two-way mortgaged trade. Traces:
+  [[business-requirements]] FR-L4, UI-3.
+
+- **D40 — FR-L4 choice is one batch choice per buyer per trade (user
+  decision 2026-10-30).** When one buyer receives several mortgaged deeds in
+  the same trade, a **single (a)/(b) choice (per trade direction) covers every
+  mortgaged deed that buyer receives**; each chosen-(b) deed is still recorded
+  and marked individually. Separate per-deed choices are not offered. This
+  matches what the composer prompt naturally supports. Traces:
+  [[business-requirements]] FR-L4, UI-3.
+
+- **D41 — Stale-mortgage race between accept and confirm refuses the
+  confirmation (user decision 2026-10-30).** If the mortgage state of any
+  traded deed changes between the recipient's accept and the initiator's
+  confirm (e.g. the owner lifts per the D17 any-time whitelist), the
+  confirmation is **refused** as `mortgage-state-changed`; both parties must
+  re-compose the offer against the deed's new state. The executed pricing is
+  never silently re-based on a post-negotiation state, and no balances move.
+  Traces: [[business-requirements]] FR-L4, UI-3, D17.
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

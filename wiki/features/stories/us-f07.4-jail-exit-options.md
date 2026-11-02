@@ -2,7 +2,7 @@
 
 **Feature:** [[f07-taxes-free-parking-jail]] · **Traces:** FR-I3, UI-7, FR-G5, UI-4, [[us-f07.3-three-jail-causes]], [[us-f06.5-goojf-holdings]], [[f09-trading]]
 **Depends on:** [[us-f07.3-three-jail-causes]] · [[us-f06.5-goojf-holdings]] · [[us-f09.2-goojf-trade-transfer]] — jail state; surrender own/bought GOOJF
-**Status:** Done (reviewed 2026-10-30) · **Manual check:** passed 2026-10-30
+**Status:** Done (reviewed 2026-10-30) · **Manual check:** passed 2026-10-30 (all deferred annotations since closed — TC-F7.4.2 step 3's engine half closed 2026-11-01, its live-composer manual half passed 2026-11-02 with [[us-f09.2-goojf-trade-transfer]]'s TC-F9.2.1)
 
 **As a** jailed player
 **I want** at the start of each of my three jailed turns to pay £50, surrender
@@ -98,11 +98,12 @@ second GOOJF drawn from the other deck; A is jailed.
 2. Inspect the source deck → the used card is at the bottom and normal draw
    order continues after it (AC-3).
 3. A buys B's GOOJF through the trade composer at an agreed price (F9.2,
-   AC-4). *(This step's live trade-composer half remains deferred-coverage to
-   [[us-f09.2-goojf-trade-transfer]]; the engine-level regression —
+   AC-4). *(Engine half CLOSED 2026-11-01: the engine-level regression —
    propose-trade → accept-trade ×2 → use-goojf with FIFO surrender and
-   return-to-originating-deck — is implemented and reviewer-green
-   2026-10-30.)*
+   return-to-originating-deck — was extended and reviewer-green by
+   [[us-f09.2-goojf-trade-transfer]], never weakened. The remaining
+   live-composer manual half is owned by that story's TC-F9.2.1 manual
+   run.)*
 4. A is jailed again → "Use GOOJF" is offered and releases A using the bought
    card (AC-4).
 5. Compare both tabs' holdings → the card left A's hand and the release is
@@ -112,8 +113,10 @@ spent card returns to its own deck.
 **Proves:** AC-3, AC-4; FR-I3, FR-G5, UI-4.
 **Status:** passed 2026-10-30 by the user — the bought-GOOJF release is covered
 by the reviewer-green trade-acquired-GOOJF engine regression (2026-10-30);
-step 3's live trade-composer half remains deferred-coverage to
-[[us-f09.2-goojf-trade-transfer]] (kept intact).
+step 3's engine half is CLOSED 2026-11-01 by [[us-f09.2-goojf-trade-transfer]]
+(extended `use-goojf.spec.ts` chain); its live trade-composer manual half
+passed 2026-11-02 with that story's TC-F9.2.1 manual run — the deferred
+item is fully closed.
 
 ### TC-F7.4.3 — Roll for doubles: success releases and moves; failure keeps you jailed (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; a started game; a jailed
@@ -151,3 +154,13 @@ non-doubles keep-jailed behaviour are covered by reviewer-green engine suites
   English, [[adr-0004-i18n-strategy]]), and an id-consistency fix in
   `turn-roll.ts`. TC-F7.4.2 step 3's live trade-composer half remains
   deferred-coverage to [[us-f09.2-goojf-trade-transfer]].
+- *2026-11-01 deferred-coverage update:* TC-F7.4.2 step 3's **engine half is
+  CLOSED 2026-11-01** — implemented and reviewer-verified by
+  [[us-f09.2-goojf-trade-transfer]] via the extended (never weakened)
+  `use-goojf.spec.ts` chain (FIFO consumption across drawn+bought cards,
+  return to the ORIGINATING deck). The live-composer **manual** half is now
+  owned by that story's TC-F9.2.1 manual run.
+- *2026-11-02 deferred-coverage resolution:* that TC-F9.2.1 manual run
+  **passed 2026-11-02** (user verification) — the last outstanding piece of
+  the TC-F7.4.2 step-3 deferred coverage is closed; nothing remains deferred
+  in this story.

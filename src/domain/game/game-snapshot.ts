@@ -121,6 +121,9 @@ export interface TradeItems {
   readonly goojf: readonly CardDeckId[];
 }
 
+/** US-F10.3/D39 — one FR-L4 batch choice: (a) lift now or (b) keep mortgaged. */
+export type TradeMortgageOption = 'lift-now' | 'keep-mortgaged';
+
 /** Two-phase atomic trade offer flow (US-F9.1, AC-4, FR-K5). */
 export interface TradeOfferFlow {
   readonly kind: 'trade-offer';
@@ -129,6 +132,17 @@ export interface TradeOfferFlow {
   readonly offered?: TradeItems;
   readonly requested?: TradeItems;
   readonly stage?: 'proposed' | 'awaiting-confirmation';
+  /**
+   * US-F10.3/D39: the FR-L4 batch choice the recipient (buyer of the offered
+   * deeds) recorded at accept, replayed read-only to the initiator at confirm.
+   */
+  readonly offeredMortgageOption?: TradeMortgageOption;
+  /**
+   * US-F10.3/D41: the mortgaged deeds traded at accept time. At confirm the
+   * recomputed set must still match, else the confirmation is refused as
+   * `mortgage-state-changed`.
+   */
+  readonly mortgagedAtAccept?: readonly SpaceId[];
 }
 
 /** FR-M4: the game is over; replay/summary flows own the details. */
@@ -197,6 +211,13 @@ export interface GameSnapshot {
   readonly buildingStock: BuildingStock;
   /** A mortgaged property stays owned (FR-L1/L3); this marks its visible state. */
   readonly mortgaged: Readonly<Partial<Record<SpaceId, true>>>;
+  /**
+   * US-F10.3/D37 — the "double interest pending" FR-L4(b) marker: mirrors
+   * `mortgaged` for every deed whose later lift costs one round(m×1.2)
+   * charge instead of round(m×1.1). Set per chosen-(b) deed at trade
+   * execution, cleared at that deed's lift.
+   */
+  readonly doubleInterestPending: Readonly<Partial<Record<SpaceId, true>>>;
   /** Last engine-authored movement, replayed identically on every peer (UI-11/D18). */
   readonly lastMovement: MovementEvent | null;
   /**

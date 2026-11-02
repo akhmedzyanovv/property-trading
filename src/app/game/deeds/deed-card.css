@@ -70,6 +70,20 @@
   margin-block-end: 0.5rem;
 }
 
+/* US-F10.3/D37: FR-L4(b) marker — double interest badge under the banner. */
+.deed__double-interest-badge {
+  background: var(--color-warning, #f59e0b);
+  color: #451a03;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  text-align: center;
+  margin-block-end: 0.5rem;
+}
+
 .deed__actions {
   margin-block-start: 1rem;
   display: flex;

@@ -17,6 +17,8 @@ export interface MortgagePropertyViewModel {
   readonly spaceId: SpaceId;
   readonly name: string;
   readonly isMortgaged: boolean;
+  /** US-F10.3/D37: the FR-L4(b) double-interest pending marker. */
+  readonly doubleInterestPending: boolean;
   readonly mortgageValue: number;
   readonly liftCost: number;
   readonly canMortgage: boolean;
@@ -76,14 +78,17 @@ export class MortgageLiftPanel {
           const deed = TITLE_DEEDS[space.id];
           if (!deed) continue;
           const isMortgaged = snap.mortgaged[space.id] === true;
+          const doubleInterestPending = snap.doubleInterestPending[space.id] === true;
           const mortgageCheck = canMortgageProperty(snap, space.id, me);
           const liftCheck = canLiftMortgage(snap, space.id, me);
-          const liftCost = calculateLiftCost(deed.mortgageValue);
+          // US-F10.3/D37: marked deeds lift at the canonical round(m×1.2).
+          const liftCost = calculateLiftCost(deed.mortgageValue, doubleInterestPending);
 
           sites.push({
             spaceId: space.id,
             name: this.translate.select(space.names),
             isMortgaged,
+            doubleInterestPending,
             mortgageValue: deed.mortgageValue,
             liftCost,
             canMortgage: mortgageCheck.allowed,
@@ -114,14 +119,17 @@ export class MortgageLiftPanel {
         const deed = TITLE_DEEDS[space.id];
         if (!deed) continue;
         const isMortgaged = snap.mortgaged[space.id] === true;
+        const doubleInterestPending = snap.doubleInterestPending[space.id] === true;
         const mortgageCheck = canMortgageProperty(snap, space.id, me);
         const liftCheck = canLiftMortgage(snap, space.id, me);
-        const liftCost = calculateLiftCost(deed.mortgageValue);
+        // US-F10.3/D37: marked deeds lift at the canonical round(m×1.2).
+        const liftCost = calculateLiftCost(deed.mortgageValue, doubleInterestPending);
 
         suProperties.push({
           spaceId: space.id,
           name: this.translate.select(space.names),
           isMortgaged,
+          doubleInterestPending,
           mortgageValue: deed.mortgageValue,
           liftCost,
           canMortgage: mortgageCheck.allowed,

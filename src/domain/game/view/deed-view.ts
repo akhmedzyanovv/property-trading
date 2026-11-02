@@ -21,6 +21,8 @@ export interface DeedListEntry {
   readonly name: string;
   readonly ownerId: PlayerId | null;
   readonly isMortgaged?: boolean;
+  /** US-F10.3/D37: set (true) only while the FR-L4(b) marker stands on this deed. */
+  readonly doubleInterestPending?: boolean;
 }
 
 export interface DeedListGroup {
@@ -44,6 +46,7 @@ export function groupedDeeds(
       name: space.names.en,
       ownerId: snapshot.ownership[space.id] ?? null,
       isMortgaged: snapshot.mortgaged[space.id] === true,
+      ...(snapshot.doubleInterestPending[space.id] === true ? { doubleInterestPending: true } : {}),
     };
     byGroup.set(groupId, [...(byGroup.get(groupId) ?? []), entry]);
   }

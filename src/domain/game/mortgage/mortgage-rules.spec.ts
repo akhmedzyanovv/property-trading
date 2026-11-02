@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GameSnapshot } from '../game-snapshot';
 import type { PlayerState } from '../player';
 import {
+  calculateL4Installment,
   calculateLiftCost,
   canLiftMortgage,
   canMortgageProperty,
@@ -42,6 +43,7 @@ function baseSnapshot(): GameSnapshot {
     positions: { 0: 0, 1: 0 },
     buildings: {},
     mortgaged: {},
+    doubleInterestPending: {},
     buildingStock: { houses: 32, hotels: 12 },
     lastMovement: null,
     deckSeeds: null,
@@ -64,6 +66,22 @@ describe('calculateLiftCost (US-F10.2 AC-1)', () => {
     expect(calculateLiftCost(75)).toBe(83);
     // Site 37 mortgage £175 -> 10% = 17.5 -> round to £193
     expect(calculateLiftCost(175)).toBe(193);
+  });
+
+  it('keeps the unmarked cost rounded half-up at the £30 floor (US-F10.2 baseline unchanged)', () => {
+    // Smallest mortgage value: £30 -> 10% = £3 exactly — no rounding-to-zero.
+    expect(calculateLiftCost(30)).toBe(33);
+  });
+});
+
+describe('calculateL4Installment (US-F10.3/D37 — FR-L4(b) transfer instalment)', () => {
+  it('charges round(m×0.1) now to the Bank for the smallest printed value £30', () => {
+    expect(calculateL4Installment(30)).toBe(3);
+  });
+
+  it('rounds half-up at £75 and £175', () => {
+    expect(calculateL4Installment(75)).toBe(8); // 7.5 -> 8
+    expect(calculateL4Installment(175)).toBe(18); // 17.5 -> 18
   });
 });
 
@@ -152,5 +170,52 @@ describe('canLiftMortgage (US-F10.2)', () => {
       mortgaged: { 1: true },
     };
     expect(canLiftMortgage(s, 1, 0)).toEqual({ allowed: true, liftCost: 33 });
+  });
+
+  it('charges the canonical round(m×1.2) cost on a (b)-marked deed (US-F10.3/D37)', () => {
+    const s: GameSnapshot = {
+      ...baseSnapshot(),
+      ownership: { 1: 0 },
+      mortgaged: { 1: true },
+      doubleInterestPending: { 1: true },
+    };
+    // £30 -> amount + 20% as ONE rounded charge, never reconciled against
+    // the round(m×0.1) instalment already paid at transfer.
+    expect(canLiftMortgage(s, 1, 0)).toEqual({ allowed: true, liftCost: 36 });
+  });
+
+  it('guards insufficient cash against the MARKED round(m×1.2) cost (US-F10.3 AC-2)', () => {
+    // Normal lift for £30 would be £33, but the marker raises it to £36.
+    const poorAlice: PlayerState = { ...ALICE, cash: 35 };
+    const s: GameSnapshot = {
+      ...baseSnapshot(),
+      players: [poorAlice, BOB],
+      ownership: { 1: 0 },
+      mortgaged: { 1: true },
+      doubleInterestPending: { 1: true },
+    };
+    expect(canLiftMortgage(s, 1, 0)).toEqual({ allowed: false, reason: 'insufficient-cash', liftCost: 36 });
+  });
+
+  it('prices the marked lift for £75 and £175 printed values (US-F10.3/D37)', () => {
+    const s: GameSnapshot = {
+      ...baseSnapshot(),
+      ownership: { 12: 0, 37: 0 },
+      mortgaged: { 12: true, 37: true },
+      doubleInterestPending: { 12: true, 37: true },
+    };
+    // £75 -> 90 (£75 + 20%), £175 -> 210 — never round(m×1.1)+round(m×0.1).
+    expect(canLiftMortgage(s, 12, 0)).toEqual({ allowed: true, liftCost: 90 });
+    expect(canLiftMortgage(s, 37, 0)).toEqual({ allowed: true, liftCost: 210 });
+  });
+
+  it('refuses any non-owner lifter on a (b)-marked deed, too (FR-L2 doesn\'t widen)', () => {
+    const s: GameSnapshot = {
+      ...baseSnapshot(),
+      ownership: { 1: 0 },
+      mortgaged: { 1: true },
+      doubleInterestPending: { 1: true },
+    };
+    expect(canLiftMortgage(s, 1, 1)).toEqual({ allowed: false, reason: 'not-owner' });
   });
 });

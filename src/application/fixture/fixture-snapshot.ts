@@ -408,6 +408,7 @@ export function createFixtureSnapshot(scenario: FixtureScenarioKey = 'ambient', 
     positions,
     buildings: { ...BUILDINGS_SEED },
     mortgaged: { ...MORTGAGED_SEED },
+    doubleInterestPending: {}, // demo seed stands clear of FR-L4 markers
     lastMovement: LAST_MOVEMENT_SEED,
     // US-F2.2: the demo seed stands mid-game — the Bank stock reflects the
     // builds standing on the board (BUILDINGS_SEED uses 10 houses + 1 hotel).

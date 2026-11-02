@@ -106,7 +106,7 @@
                         [checked]="offeredGoojf().includes(card)"
                         (change)="toggleOfferedGoojf(card)"
                       />
-                      <span>{{ t('trade_composer.goojf') }} ({{ card }})</span>
+                      <span>{{ goojfLabel(card) }}</span>
                     </label>
                   </li>
                 }
@@ -183,7 +183,7 @@
                         [checked]="requestedGoojf().includes(card)"
                         (change)="toggleRequestedGoojf(card)"
                       />
-                      <span>{{ t('trade_composer.goojf') }} ({{ card }})</span>
+                      <span>{{ goojfLabel(card) }}</span>
                     </label>
                   </li>
                 }
@@ -283,11 +283,60 @@
       </div>
     </div>
 
+    <!-- FR-L4 batch choice (US-F10.3/D39/D40): one (a)/(b) pair for the deeds
+         this buyer receives — offered side in review mode, requested side in
+         confirm mode. -->
+    @if (l4View(); as l4) {
+      <section class="trade-composer__l4">
+        <p class="trade-composer__l4-question">{{ t('trade_composer.l4_question') }}</p>
+        <label class="trade-composer__l4-option">
+          <input
+            type="radio"
+            name="l4-choice"
+            [checked]="l4Choice() === 'lift-now'"
+            (change)="selectL4Choice('lift-now')"
+          />
+          <span>{{ t('trade_composer.l4_lift_now', { amount: gbp(l4.lift) }) }}</span>
+        </label>
+        <label class="trade-composer__l4-option">
+          <input
+            type="radio"
+            name="l4-choice"
+            [checked]="l4Choice() === 'keep-mortgaged'"
+            (change)="selectL4Choice('keep-mortgaged')"
+          />
+          <span>{{ t('trade_composer.l4_keep_mortgaged', { amount: gbp(l4.keep), liftTotal: gbp(l4.keepLiftTotal) }) }}</span>
+        </label>
+        @if (l4Choice() === null) {
+          <p class="trade-composer__l4-required">{{ t('trade_composer.l4_required') }}</p>
+        }
+      </section>
+    }
+
+    @if (mode() === 'confirm') {
+      @if (flow(); as currentFlow) {
+        @if (currentFlow.offeredMortgageOption === 'lift-now') {
+          <p class="trade-composer__l4-echo">
+            {{ t('trade_composer.l4_recorded_lift_now', { name: playerName(currentFlow.to) }) }}
+          </p>
+        } @else if (currentFlow.offeredMortgageOption === 'keep-mortgaged') {
+          <p class="trade-composer__l4-echo">
+            {{ t('trade_composer.l4_recorded_keep', { name: playerName(currentFlow.to) }) }}
+          </p>
+        }
+      }
+    }
+
     <!-- Actions according to mode -->
     <div class="trade-composer__actions">
       @switch (mode()) {
         @case ('review') {
-          <button type="button" class="trade-composer__btn trade-composer__btn--primary" (click)="accept()">
+          <button
+            type="button"
+            class="trade-composer__btn trade-composer__btn--primary"
+            [disabled]="!canAccept()"
+            (click)="accept()"
+          >
             {{ t('trade_composer.accept_button') }}
           </button>
           <button type="button" class="trade-composer__btn trade-composer__btn--danger" (click)="reject()">
@@ -295,7 +344,12 @@
           </button>
         }
         @case ('confirm') {
-          <button type="button" class="trade-composer__btn trade-composer__btn--primary" (click)="accept()">
+          <button
+            type="button"
+            class="trade-composer__btn trade-composer__btn--primary"
+            [disabled]="!canAccept()"
+            (click)="accept()"
+          >
             {{ t('trade_composer.confirm_button') }}
           </button>
           <button type="button" class="trade-composer__btn trade-composer__btn--danger" (click)="reject()">

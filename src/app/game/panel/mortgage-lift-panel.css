@@ -119,6 +119,13 @@
   font-weight: 700;
 }
 
+/* US-F10.3/D37: FR-L4(b) marker — double interest badge on marked deeds. */
+.mortgage-lift-property__badge--double-interest {
+  font-size: 0.75rem;
+  color: var(--color-danger, #b91c1c);
+  font-weight: 700;
+}
+
 .mortgage-lift-property__actions {
   display: flex;
   gap: 0.5rem;

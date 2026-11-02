@@ -63,7 +63,8 @@ export class DeedCard {
     const me = this.store.meId();
     if (view.isMortgaged) {
       const check = canLiftMortgage(snap, view.spaceId, me);
-      const cost = calculateLiftCost(view.deed.mortgageValue);
+      // US-F10.3/D37: the (b) marker raises this lift to the canonical round(m×1.2).
+      const cost = calculateLiftCost(view.deed.mortgageValue, view.doubleInterestPending === true);
       return {
         isMortgaged: true,
         canAct: check.allowed,

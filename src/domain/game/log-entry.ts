@@ -155,6 +155,23 @@ export type AuctionLogPayload =
   | AuctionPassPayload
   | AuctionPassAndBidPayload;
 
+/**
+ * US-F9.3/F10.3/D37 — one buyer's FR-L4 settlement line under one accepted
+ * trade. Interest always goes to the Bank (D38); only the agreed price
+ * reaches the seller.
+ */
+export interface TradeL4Annex {
+  readonly spaceId: SpaceId;
+  /** The player who bought the deed (recipient at accept / initiator at confirm, D39). */
+  readonly buyerId: PlayerId;
+  /** (a) lifted now — deed face-up; (b) kept mortgaged with a marker. */
+  readonly variant: 'lifted' | 'kept';
+  /** The interest this buyer charged to the Bank for this deed now. */
+  readonly interestCharged: number;
+  /** Only when variant 'kept': the canonical later lift charge round(m×1.2) (D37). */
+  readonly liftTotal?: number;
+}
+
 export interface TradeAcceptedPayload {
   readonly kind: 'trade';
   readonly event: 'accepted';
@@ -162,6 +179,8 @@ export interface TradeAcceptedPayload {
   readonly playerB: PlayerId;
   readonly offered?: TradeItems;
   readonly requested?: TradeItems;
+  /** One composite entry per buyer batch; absent for mortgaged-free trades (byte-stable). */
+  readonly l4?: readonly TradeL4Annex[];
 }
 
 export interface TradeOfferedPayload {
@@ -275,6 +294,8 @@ export interface LiftMortgageLogPayload {
   readonly spaceId: SpaceId;
   readonly spaceName: string;
   readonly amount: number;
+  /** US-F10.3/D37: 'l4-double' when the FR-L4(b) marker raised this to round(m×1.2). */
+  readonly variant?: 'l4-double';
 }
 
 export type LogPayload =

@@ -32,6 +32,7 @@ function createDebtState(overrides?: Partial<GameSnapshot>): GameSnapshot {
     buildings: {},
     buildingStock: { houses: 32, hotels: 12 },
     mortgaged: {},
+    doubleInterestPending: {},
     lastMovement: null,
     rollOff: null,
     ...overrides,

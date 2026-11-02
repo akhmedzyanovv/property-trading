@@ -1,6 +1,6 @@
 import type { ControlId } from '../../domain/game/view/controls-mapping';
 import type { PlayerId } from '../../domain/game/player';
-import type { GameSnapshot, PropertySettlementOffer, TradeItems } from '../../domain/game/game-snapshot';
+import type { GameSnapshot, PropertySettlementOffer, TradeItems, TradeMortgageOption } from '../../domain/game/game-snapshot';
 import type { SpaceId } from '../../domain/board/space';
 import type { GameCommand } from '../../domain/game/commands';
 import { applyCommand } from '../../domain/game/apply-command';
@@ -119,6 +119,7 @@ export class GameSession implements GameStateSource, CommandSink {
       to?: PlayerId;
       offer?: TradeItems;
       request?: TradeItems;
+      mortgageOption?: TradeMortgageOption;
       cash?: number;
       properties?: readonly PropertySettlementOffer[];
     },
@@ -184,7 +185,15 @@ export class GameSession implements GameStateSource, CommandSink {
       }
       command = { kind: 'propose-trade', playerId: me, to, offered: offer, requested: request };
     } else if (controlId === 'accept-trade') {
-      command = { kind: 'accept-trade', playerId: me };
+      // US-F10.3/D39: the FR-L4 batch choice rides on the accept payload
+      // (absent exactly when the traded deeds are mortgage-free for this
+      // buyer); the domain guard refuses an undefined choice when one is due.
+      const mortgageOption = payload?.mortgageOption;
+      command = {
+        kind: 'accept-trade',
+        playerId: me,
+        ...(mortgageOption !== undefined ? { mortgageOption } : {}),
+      };
     } else if (controlId === 'reject-trade') {
       command = { kind: 'reject-trade', playerId: me };
     } else if (controlId === 'settlement') {

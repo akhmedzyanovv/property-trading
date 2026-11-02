@@ -38,6 +38,7 @@ function snapshot(over: Partial<GameSnapshot> = {}): GameSnapshot {
     positions: { 0: 1, 2: 17, 3: 24 },
     buildings: {},
     mortgaged: {},
+    doubleInterestPending: {},
     buildingStock: { houses: 32, hotels: 12 },
     lastMovement: null,
     deckSeeds: { chance: 0x5e82bb285714ece0n, chest: 0x110abc9f50f8ff0cn },

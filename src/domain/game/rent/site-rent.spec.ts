@@ -88,6 +88,7 @@ describe('US-F5.1 site rent calculation — pure rules', () => {
     const unmortgagedState = testState({
       ownership: { 1: 1, 3: 1 },
       mortgaged: {},
+      doubleInterestPending: {},
     });
     expect(calculateSiteRent(unmortgagedState, 1 as SpaceId)).toBe(4);
   });

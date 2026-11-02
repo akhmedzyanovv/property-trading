@@ -14,6 +14,7 @@ const snapshot: GameSnapshot = {
   positions: {},
   buildings: {},
   mortgaged: {},
+  doubleInterestPending: {},
   buildingStock: { houses: 32, hotels: 12 },
   lastMovement: null,
   // US-F2.4: started states carry the recorded seeds (fixed at start); the
@@ -57,6 +58,19 @@ describe('groupedDeeds', () => {
     const brown = groupedDeeds(mortgagedSnapshot, BOARD_SPACES)[0];
     expect(brown.entries[0].isMortgaged).toBe(true);
     expect(brown.entries[1].isMortgaged).toBe(false);
+  });
+
+  it('carries the FR-L4(b) double-interest marker on deed entries (US-F10.3/D37)', () => {
+    const marked: GameSnapshot = {
+      ...snapshot,
+      mortgaged: { 1: true },
+      doubleInterestPending: { 1: true },
+    };
+    const brown = groupedDeeds(marked, BOARD_SPACES)[0];
+    expect(brown.entries[0].doubleInterestPending).toBe(true);
+    // The flag only materializes on marked deeds; unmarked entries omit it.
+    expect(brown.entries[1].doubleInterestPending).toBeUndefined();
+    expect(groupedDeeds(snapshot, BOARD_SPACES)[0].entries[0].doubleInterestPending).toBeUndefined();
   });
 
   it('reports null owner for unowned deeds', () => {

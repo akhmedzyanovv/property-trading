@@ -147,6 +147,7 @@ export const MESSAGES_EN = {
   'deed.hotel_cost': 'Hotel cost',
   'deed.mortgage_value': 'Mortgage value',
   'deed.mortgaged_badge': 'Mortgaged',
+  'deed.double_interest_pending': 'Double interest pending',
   'deed.mortgage_action': 'Mortgage (+{amount})',
   'deed.lift_action': 'Lift Mortgage (-{cost})',
   'deed.close': 'Close deed card',
@@ -270,6 +271,9 @@ export const MESSAGES_EN = {
   'log.sell_hotel': '{name} sold a hotel on {space} to the Bank for {amount}.',
   'log.mortgage': '{name} mortgaged {space} for {amount}.',
   'log.lift_mortgage': '{name} lifted the mortgage on {space} for {amount}.',
+  'log.lift_mortgage_double': '{name} lifted the double-interest mortgage on {space} for {amount} (amount + 20%).',
+  'log.trade_l4_annex_lifted': '{buyer} lifted the mortgage on {space} — {amount} interest to the Bank (FR-L4a).',
+  'log.trade_l4_annex_kept': '{buyer} kept {space} mortgaged — {amount} interest now; the later lift costs {liftTotal} (double interest pending).',
 
   // Mortgage & Lift panel (US-F10.1, US-F10.2)
   'mortgage_lift.dialog_title': 'Mortgage / Lift',
@@ -286,6 +290,7 @@ export const MESSAGES_EN = {
   'mortgage_lift.reason.already_mortgaged': 'Already mortgaged',
   'mortgage_lift.reason.not_mortgaged': 'Not mortgaged',
   'mortgage_lift.reason.insufficient_cash': 'Not enough cash to lift mortgage',
+  'mortgage_lift.double_interest_pending': 'Double interest pending — later lift costs {cost} (amount + 20%)',
 
   // Trade offer composer (US-F9.1)
   'trade.reason.group_has_buildings': 'Buildings stand on this colour group — sell all buildings in the group first',
@@ -294,6 +299,20 @@ export const MESSAGES_EN = {
   'trade.reason.group-has-buildings': 'Buildings stand on this colour group — sell all buildings in the group first',
   'trade.reason.not-owner': 'You do not own this property',
   'trade.reason.not-a-property': 'Not a property deed',
+  // US-F9.2/F9.3/F10.3 refusal ids (engine guard reasons, verbatim)
+  'trade.reason.goojf-not-held-offered': 'The offered card is not in your hand',
+  'trade.reason.goojf-not-held-requested': 'The requested card is not in the other player’s hand',
+  'trade.reason.mortgage-choice-required': 'Choose lift-now or keep-mortgaged for the mortgaged deeds in this trade (FR-L4)',
+  'trade.reason.insufficient-cash-l4': 'Not enough cash for the agreed price plus the FR-L4 interest charge',
+  'trade.reason.mortgage-state-changed': 'A traded deed’s mortgage state changed — the offer must be re-composed',
+  'trade_composer.goojf_chance': 'Get Out of Jail Free card (Chance deck)',
+  'trade_composer.goojf_chest': 'Get Out of Jail Free card (Community Chest deck)',
+  'trade_composer.l4_question': 'The deeds you receive are mortgaged — pick one outcome for all of them (FR-L4):',
+  'trade_composer.l4_lift_now': 'Lift now — {amount} interest to the Bank; the deeds arrive face-up',
+  'trade_composer.l4_keep_mortgaged': 'Keep mortgaged — {amount} interest now; the later lift costs {liftTotal} (double interest pending)',
+  'trade_composer.l4_required': 'Choose an FR-L4 option before accepting',
+  'trade_composer.l4_recorded_lift_now': '{name} chose to lift the mortgage immediately (FR-L4a).',
+  'trade_composer.l4_recorded_keep': '{name} chose to keep the mortgage with double interest pending (FR-L4b).',
   'trade_composer.title': 'Trade Offer',
   'trade_composer.select_player': 'Trade with',
   'trade_composer.offering': 'You offer',

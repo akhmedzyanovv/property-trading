@@ -17,6 +17,11 @@
         <div class="deed__mortgaged-banner" role="status">
           {{ t('deed.mortgaged_badge') }}
         </div>
+        @if (view.doubleInterestPending) {
+          <div class="deed__double-interest-badge" role="status">
+            {{ t('deed.double_interest_pending') }}
+          </div>
+        }
       }
       <p class="deed__eyebrow">{{ t('deed.title_deed') }}</p>
       <h3 class="deed__name">{{ spaceName(view) }}</h3>

@@ -1,6 +1,6 @@
 # US-F11.4 — Bankruptcy to another player: buildings to Bank, assets pass
 
-**Feature:** [[f11-debt-bankruptcy-win]] · **Traces:** FR-M3, FR-L4, FR-K2, FR-F5, [[glossary]] Bankruptcy, [[decisions]] D15
+**Feature:** [[f11-debt-bankruptcy-win]] · **Traces:** FR-M3, FR-L4, FR-K2, FR-F5, [[glossary]] Bankruptcy, [[decisions]] D15, D37, D38
 **Depends on:** [[us-f11.2-insolvency-wizard]] · [[us-f10.3-mortgaged-transfer-l4]] · [[us-f08.4-finite-building-stock]] — lift/keep-mortgaged choices; stock accounting
 **Status:** Ready · **Manual check:** n/a
 
@@ -13,9 +13,10 @@ game, including mortgaged transfers.
 **Context for the architect (rules in force):** buildings of the debtor go to
 the Bank at half their printed cost (the cash return follows FR-K2 mechanics).
 The creditor immediately pays the 10% interest on each mortgaged property
-received, then chooses per property: lift it fully (paying the mortgage amount,
-plus the additional-10% where the property came under FR-L4(b)) or keep it
-mortgaged ([[us-f10.3-mortgaged-transfer-l4]]). Received GOOJF cards stay with
+received (to the Bank — [[decisions]] D38), then chooses per property: lift it
+fully (paying the mortgage amount + 10% per FR-L2 — plus the FR-L4(b)
+variant's pending extra 10%, so a (b)-marked deed lifts at amount + 20%,
+D37) or keep it mortgaged ([[us-f10.3-mortgaged-transfer-l4]]). Received GOOJF cards stay with
 the creditor (differing from the Bankruptcy-to-Bank case, see
 [[business-requirements]] FR-M2). Stock accounting is shared with
 [[us-f08.4-finite-building-stock]]; the whole handover is one atomic event set.
@@ -27,8 +28,9 @@ the creditor (differing from the Bankruptcy-to-Bank case, see
 - [ ] The creditor receives all of the debtor's cash, Title Deeds and GOOJF
   cards.
 - [ ] For each mortgaged deed delivered, the creditor must immediately pay
-  10%; then per deed choose lift-now (amount, or amount + extra 10% under
-  the FR-L4(b) state) or keep mortgaged.
+  10% (to the Bank, D38); then per deed choose lift-now (amount + 10% per
+  FR-L2, or amount + 20% where the deed arrived under FR-L4(b) — D37) or keep
+  mortgaged.
 - [ ] The transfer is logged as one reproducible event set.
 
 **Testing use cases:**
@@ -50,10 +52,10 @@ value.
 3. Watch A's cash → the 10% interest on every mortgaged deed received is
    charged immediately (AC-3).
 4. For one received mortgaged deed A chooses lift-now → A pays the mortgage
-   amount and it turns face-up (AC-3).
+   amount + 10% (FR-L2) and it turns face-up (AC-3).
 5. For the FR-L4(b)-variant deed A chooses keep-mortgaged → it stays face-down
-   with the double-interest marker, and a later lift charges amount + 20%
-   (AC-3).
+   with the double-interest marker; a later lift is one rounded charge of
+   amount + 20% (AC-3, D37).
 6. Check the log on all three tabs → one reproducible event set covers the
    cash, deeds, GOOJF cards and buildings, identical on every peer (AC-4).
 **Expected:** a player-to-player bankruptcy is a full asset handover whose

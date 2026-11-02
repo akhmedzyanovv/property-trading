@@ -10,6 +10,10 @@ interface DeedCardHarness {
   fixture: ComponentFixture<DeedCard>;
   store: GameScreenStore;
   sink: SpyCommandSink;
+  source: {
+    publish: (snapshot: GameSnapshot) => void;
+    snapshot: () => GameSnapshot;
+  };
 }
 
 async function setupDeedCard(): Promise<DeedCardHarness> {
@@ -21,7 +25,7 @@ async function setupDeedCard(): Promise<DeedCardHarness> {
   const store = TestBed.inject(GameScreenStore);
   const fixture = TestBed.createComponent(DeedCard);
   fixture.detectChanges();
-  return { fixture, store, sink: harness.sink as SpyCommandSink };
+  return { fixture, store, sink: harness.sink as SpyCommandSink, source: harness.source };
 }
 
 function deedDialog(harness: DeedCardHarness): HTMLDialogElement {
@@ -151,6 +155,23 @@ describe('DeedCard', () => {
     liftBtn.click();
     expect(harness.sink.submitted).toContain('lift-mortgage');
     expect(harness.sink.payloads).toContainEqual({ spaceId: 26 });
+  });
+
+  it('renders the double-interest marker and the round(m×1.2) lift charge on a marked deed (US-F10.3/D37)', async () => {
+    const harness = await setupDeedCard();
+    // Space 26 is Alice's mortgaged deed (m=130): normal lift £143, marked £156.
+    harness.source.publish({ ...harness.source.snapshot(), doubleInterestPending: { 26: true } });
+    harness.store.openDeed(26);
+    harness.fixture.detectChanges();
+    const dlg = deedDialog(harness);
+
+    const badge = dlg.querySelector('.deed__double-interest-badge');
+    expect(badge).toBeTruthy();
+    expect(badge?.textContent).toContain('Double interest pending');
+
+    const liftBtn = dlg.querySelector('.deed__action-btn--lift') as HTMLButtonElement;
+    expect(liftBtn.textContent).toContain('Lift Mortgage (-£156)');
+    expect(liftBtn.textContent).not.toContain('£143');
   });
 
   it('renders mortgage button disabled when group has buildings (US-F10.1)', async () => {

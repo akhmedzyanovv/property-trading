@@ -1,7 +1,7 @@
 import type { PlayerId } from './player';
 import type { CardDeckId } from '../board/cards';
 import type { SpaceId } from '../board/space';
-import type { PropertySettlementOffer, TradeItems } from './game-snapshot';
+import type { PropertySettlementOffer, TradeItems, TradeMortgageOption } from './game-snapshot';
 
 /**
  * US-F2.3 — engine commands carry their own randomness (NFR-3, ADR-0001
@@ -91,10 +91,16 @@ export interface ProposeTradeCommand {
   readonly requested: TradeItems;
 }
 
-/** US-F9.1 — accepting a trade offer (recipient in 'proposed', initiator in 'awaiting-confirmation'). */
+/**
+ * US-F9.1 — accepting a trade offer (recipient in 'proposed', initiator in
+ * 'awaiting-confirmation'). US-F10.3/D39: when the flow's traded deeds are
+ * mortgaged for this buyer, the accept command carries the FR-L4 batch
+ * choice; it travels on the command ledger (NFR-3) so replays stay exact.
+ */
 export interface AcceptTradeCommand {
   readonly kind: 'accept-trade';
   readonly playerId: PlayerId;
+  readonly mortgageOption?: TradeMortgageOption;
 }
 
 /** US-F9.1 — rejecting or cancelling an open trade offer. */

@@ -57,6 +57,7 @@ function makeState(overrides: Partial<GameSnapshot> = {}): GameSnapshot {
     buildings: {},
     buildingStock: { houses: 32, hotels: 12 },
     mortgaged: {},
+    doubleInterestPending: {},
     lastMovement: null,
     rollOff: null,
     ...overrides,
@@ -212,11 +213,16 @@ describe('US-F6.5 applyUseGoojf', () => {
     };
 
     const script: readonly GameCommand[] = [
-      { kind: 'propose-trade', playerId: 1, to: 0, offered: { cash: 0, properties: [], goojf: ['chest'] }, requested: { cash: 0, properties: [], goojf: [] } },
+      { kind: 'propose-trade', playerId: 1, to: 0, offered: { cash: 0, properties: [], goojf: ['chest'] }, requested: { cash: 150, properties: [], goojf: [] } },
       { kind: 'accept-trade', playerId: 0 }, // recipient answers 'proposed' → awaiting-confirmation
       { kind: 'accept-trade', playerId: 1 }, // initiator confirms → atomic execution
     ];
     const afterExecution = script.reduce(applyCommand, tradedState);
+
+    // US-F9.2 (TC-F6.5.2/TC-F7.4.2-step-3, engine level): the card moved at a
+    // freely agreed £150 price — pure player↔player cash, no engine price.
+    expect(afterExecution.players[0].cash).toBe(1500 - 150);
+    expect(afterExecution.players[1].cash).toBe(1500 + 150);
 
     // The bought card now sits in Alice's hand behind her drawn card (US-F9.2).
     expect(afterExecution.players[0].goojfHeld).toEqual(['chance', 'chest']);

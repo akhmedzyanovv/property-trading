@@ -18,6 +18,7 @@ function createLobbySnapshot(): GameSnapshot {
     buildings: {},
     buildingStock: { houses: 32, hotels: 12 },
     mortgaged: {},
+    doubleInterestPending: {},
     lastMovement: null,
     rollOff: null,
   };
@@ -167,6 +168,17 @@ describe('stateHash (US-F12.1)', () => {
       ],
     };
     expect(stateHash(snap1)).not.toBe(stateHash(snap2));
+  });
+
+  it('is sensitive to FR-L4 double-interest marker changes (US-F10.3/D37)', () => {
+    const base = createLobbySnapshot();
+    const marked: GameSnapshot = { ...base, doubleInterestPending: { 1: true } };
+
+    expect(stateHash(marked)).not.toBe(stateHash(base));
+
+    // The canonicalization must not treat the marker as `undefined`-skip noise
+    // on reducer-originated states either way round.
+    expect(stateHash(base)).not.toBe(stateHash({ ...base, doubleInterestPending: { 5: true } }));
   });
 
   it('supports optional commands log sensitivity', () => {

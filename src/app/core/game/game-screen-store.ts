@@ -146,6 +146,9 @@ export class GameScreenStore {
       ownerId,
       owner: ownerId === null ? null : (this.playerById(ownerId)?.name ?? 'Unknown'),
       isMortgaged: this.mortgaged().has(spaceId),
+      // US-F10.3/D37: the FR-L4(b) marker drives the double-interest badge
+      // and the canonical round(m×1.2) lift charge on the deed card.
+      doubleInterestPending: this.snapshot().doubleInterestPending[spaceId] === true,
     };
   });
 

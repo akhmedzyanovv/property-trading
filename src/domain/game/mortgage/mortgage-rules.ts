@@ -17,13 +17,31 @@ export type LiftMortgageRefusalReason =
   | 'insufficient-cash';
 
 /**
- * US-F10.2: Exact redemption cost is mortgage amount + 10% interest.
- * Rounded to nearest whole integer pound per domain rule:
- * Math.round(mortgageValue * 1.1) (no Math.floor truncation).
+ * US-F10.2/D37: exact redemption cost for an UNMARKED deed is mortgage
+ * amount + 10% interest. Rounded to nearest whole integer pound per domain
+ * rule: Math.round(mortgageValue * 1.1) (no Math.floor truncation).
  * e.g. £75 -> £83, £175 -> £193, £30 -> £33, £50 -> £55, £100 -> £110.
+ *
+ * US-F10.3/D37: pass `doubleInterest = true` for a deed carrying the
+ * FR-L4(b) "double interest pending" marker — its later lift is ONE
+ * canonical charge of round(m×1.2) (amount + 20%), rounded once from the
+ * printed value and never reconciled against the round(m×0.1) instalment
+ * already paid at FR-L4(b) transfer. £30 -> £36, £75 -> £90, £175 -> £210.
  */
-export function calculateLiftCost(mortgageValue: number): number {
-  return Math.round(mortgageValue * 1.1);
+export function calculateLiftCost(mortgageValue: number, doubleInterest = false): number {
+  return Math.round(mortgageValue * (doubleInterest ? 1.2 : 1.1));
+}
+
+/**
+ * US-F10.3/D37: the FR-L4(b) transfer-time interest instalment — an
+ * immediate round(m×0.1) charge to the Bank when a mortgaged deed is taken
+ * over under option (b). Total (b)-variant interest is therefore 30% of the
+ * mortgage amount across the instalment plus the round(m×1.2) lift.
+ * Half-up rounding; smallest printed mortgage value £30 -> smallest
+ * instalment £3 (no rounding-to-zero exists).
+ */
+export function calculateL4Installment(mortgageValue: number): number {
+  return Math.round(mortgageValue * 0.1);
 }
 
 /**
@@ -64,7 +82,8 @@ export function canMortgageProperty(
 
 /**
  * FR-L2 / US-F10.2: checks if a mortgaged property may be unmortgaged (lifted).
- * Owner-only action; costs mortgageValue + 10%.
+ * Owner-only action (a third player can never pay); costs mortgageValue + 10%,
+ * or the canonical round(m×1.2) for an FR-L4(b) marked deed (US-F10.3/D37).
  */
 export function canLiftMortgage(
   state: GameSnapshot,
@@ -86,7 +105,10 @@ export function canLiftMortgage(
     return { allowed: false, reason: 'not-mortgaged' };
   }
 
-  const liftCost = calculateLiftCost(deed.mortgageValue);
+  const liftCost = calculateLiftCost(
+    deed.mortgageValue,
+    state.doubleInterestPending[spaceId] === true,
+  );
   const player = state.players.find((p) => p.id === playerId);
   if (!player || player.cash < liftCost) {
     return { allowed: false, reason: 'insufficient-cash', liftCost };

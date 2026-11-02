@@ -29,8 +29,10 @@ the bottom of its originating deck. Bankruptcy has its own return-to-deck path
   to the bottom of the deck it came from ([[f07-taxes-free-parking-jail]]).
 - [x] If the player holds both GOOJF cards, "Use GOOJF" from the controls bar
   defaults to consuming the first held card in FIFO order (`player.goojfHeld[0]`).
-- [ ] Selling it goes through the trade composer (UI-3/UI-4) at a mutually
-  agreed price ([[f09-trading]]; FR-G5). *(Covered in [[us-f09.2-goojf-trade-transfer]])*
+- [x] Selling it goes through the trade composer (UI-3/UI-4) at a mutually
+  agreed price ([[f09-trading]]; FR-G5). *(Covered in
+  [[us-f09.2-goojf-trade-transfer]] — Done reviewed 2026-11-01; engine half
+  closed, manual half owned by that story's TC-F9.2.1.)*
 
 **Testing use cases:**
 
@@ -58,7 +60,7 @@ only when spent.
 **Status:** passed 2026-10-27
 
 ### TC-F6.5.2 — Sell a GOOJF to another player at an agreed price (2 tabs)
-**Kind:** manual (deferred to [[us-f09.2-goojf-trade-transfer]]) · **Needs:** two tabs in one room; a started game; B holding a
+**Kind:** manual · **Needs:** two tabs in one room; a started game; B holding a
 GOOJF; the trade composer ([[us-f09.2-goojf-trade-transfer]] — required for
 this case)
 **Preconditions:** the trade flow exists; B holds a GOOJF; A has cash.
@@ -76,7 +78,19 @@ this case)
 **Expected:** GOOJF changes hands only by mutual agreement through the trade
 composer, after which the buyer can spend it like any owned card.
 **Proves:** AC-4; FR-G5, UI-3, UI-4.
-**Status:** pending (deferred until F9.2)
+**Status:** pending — **engine half CLOSED 2026-11-01:** the deferred
+engine-level coverage (trade-acquired GOOJF — FIFO consumption across
+drawn+bought cards and return to the ORIGINATING deck — plus held-at-
+propose/accept/confirm validation) was implemented and reviewer-verified by
+[[us-f09.2-goojf-trade-transfer]] via the extended `use-goojf.spec.ts`
+chain. The **live-composer manual half is now owned by that story's
+TC-F9.2.1 manual run**; steps 1–3/5 above may be exercised through
+TC-F9.2.1 when the user runs F9.2's outstanding manual check.
+**RESOLVED 2026-11-02:** TC-F9.2.1's manual run **passed 2026-11-02**
+(user verification) — the deferred-coverage annotation on this TC is now
+closed: the engine half was closed 2026-11-01 and the live-composer manual
+half passed with it the following day. No separate manual run of
+TC-F6.5.2 is outstanding.
 
 ### TC-F6.5.3 — Hold both GOOJF cards: "Use GOOJF" consumes first held card in FIFO order (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; a started game; player B
@@ -106,5 +120,5 @@ deterministically consumes the oldest card (FIFO), preserving remaining cards.
   - Deck origin provenance (`chance` vs `chest`) is preserved in holdings.
   - Using a GOOJF returns it to the bottom of its originating deck.
   - Multi-GOOJF usage defaults to FIFO order (`player.goojfHeld[0]`).
-  - Selling via trade composer is deferred to [[us-f09.2-goojf-trade-transfer]]; asset holding model supports transfer.
+  - Selling via trade composer is deferred to [[us-f09.2-goojf-trade-transfer]]; asset holding model supports transfer. *2026-11-01:* that story is Done — the TC-F6.5.2 engine half is CLOSED (see its status); the live-composer manual half is owned by its TC-F9.2.1 manual run. *2026-11-02:* that manual run passed — the deferred-coverage annotation is fully resolved.
   - Story marked `Done (reviewed 2026-10-27)` with `Manual check: passed 2026-10-27`.

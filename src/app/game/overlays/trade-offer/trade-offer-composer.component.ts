@@ -5,12 +5,13 @@ import { COMMAND_SINK } from '../../../core/game/game-state.token';
 import { SituationOverlayService } from '../../../core/game/overlay/situation-overlay.service';
 import { TranslateService } from '../../../i18n/translate.service';
 import { formatGBP } from '../../../i18n/format-gbp';
-import { BOARD_SPACES } from '../../../../domain/board/board-data';
+import { BOARD_SPACES, TITLE_DEEDS } from '../../../../domain/board/board-data';
 import type { SpaceId } from '../../../../domain/board/space';
 import type { CardDeckId } from '../../../../domain/board/cards';
 import type { PlayerId, PlayerState } from '../../../../domain/game/player';
-import type { TradeItems } from '../../../../domain/game/game-snapshot';
+import type { TradeItems, TradeMortgageOption } from '../../../../domain/game/game-snapshot';
 import { canProposeTrade, canTransferProperty } from '../../../../domain/game/trade/trade-rules';
+import { calculateL4Installment, calculateLiftCost } from '../../../../domain/game/mortgage/mortgage-rules';
 import type { MessageId } from '../../../i18n/messages.en';
 
 interface PropertyItemView {
@@ -95,6 +96,69 @@ export class TradeOfferComposerComponent {
 
   protected readonly offeredGoojf = signal<CardDeckId[]>([]);
   protected readonly requestedGoojf = signal<CardDeckId[]>([]);
+
+  // US-F10.3/D40: one FR-L4 batch (a)/(b) choice per buyer, whatever the
+  // number of mortgaged deeds incoming. Review mode answers for the offered
+  // side, confirm mode answers for the requested side (D39).
+  protected readonly l4Choice = signal<TradeMortgageOption | null>(null);
+
+  protected selectL4Choice(option: TradeMortgageOption): void {
+    this.l4Choice.set(option);
+  }
+
+  /** The traded deeds the viewer of a review-mode offer receives. */
+  protected readonly receivedMortgagedDeeds = computed<readonly SpaceId[]>(() => {
+    const flow = this.flow();
+    if (!flow || flow.to !== this.me() || (flow.stage ?? 'proposed') !== 'proposed') return [];
+    const s = this.snapshot();
+    return (flow.offered?.properties ?? []).filter((id) => s.mortgaged[id] === true);
+  });
+
+  /** The traded deeds the initiator of a confirm-mode offer receives. */
+  protected readonly confirmMortgagedDeeds = computed<readonly SpaceId[]>(() => {
+    const flow = this.flow();
+    if (!flow || flow.from !== this.me() || flow.stage !== 'awaiting-confirmation') return [];
+    const s = this.snapshot();
+    return (flow.requested?.properties ?? []).filter((id) => s.mortgaged[id] === true);
+  });
+
+  /**
+   * FR-L4 batch amounts for the radio pair — always the Σ of per-deed
+   * rounded charges, never round(Σm): lift = Σ round(m×1.1 (marked: ×1.2));
+   * keep = Σ round(m×0.1); keepLiftTotal = the later Σ round(m×1.2) preview.
+   */
+  protected readonly l4View = computed<null | {
+    readonly lift: number;
+    readonly keep: number;
+    readonly keepLiftTotal: number;
+  }>(() => {
+    const deeds =
+      this.mode() === 'review' ? this.receivedMortgagedDeeds() : this.confirmMortgagedDeeds();
+    if (deeds.length === 0) return null;
+    const s = this.snapshot();
+    let lift = 0;
+    let keep = 0;
+    let keepLiftTotal = 0;
+    for (const id of deeds) {
+      const deed = TITLE_DEEDS[id];
+      if (!deed) continue;
+      lift += calculateLiftCost(deed.mortgageValue, s.doubleInterestPending[id] === true);
+      keep += calculateL4Installment(deed.mortgageValue);
+      keepLiftTotal += calculateLiftCost(deed.mortgageValue, true);
+    }
+    return { lift, keep, keepLiftTotal };
+  });
+
+  protected readonly canAccept = computed(() => {
+    const mode = this.mode();
+    if (mode === 'review') {
+      return this.receivedMortgagedDeeds().length === 0 || this.l4Choice() !== null;
+    }
+    if (mode === 'confirm') {
+      return this.confirmMortgagedDeeds().length === 0 || this.l4Choice() !== null;
+    }
+    return true;
+  });
 
   // Property views
   protected readonly myProperties = computed<PropertyItemView[]>(() => {
@@ -209,6 +273,11 @@ export class TradeOfferComposerComponent {
     return this.store.playerById(id)?.name ?? 'Player';
   }
 
+  /** US-F9.2: a held GOOJF card is rendered from the catalog by deck, never as a raw deck id. */
+  protected goojfLabel(card: CardDeckId): string {
+    return this.t(card === 'chance' ? 'trade_composer.goojf_chance' : 'trade_composer.goojf_chest');
+  }
+
   protected offeredCashValue(): number {
     return this.flow()?.offered?.cash ?? 0;
   }
@@ -289,7 +358,10 @@ export class TradeOfferComposerComponent {
   }
 
   protected accept(): void {
-    this.sink.submit('accept-trade');
+    // US-F10.3/D39: the batch (a)/(b) choice rides on the accept payload;
+    // undefined exactly when the mortgage-free batch needs no prompt.
+    const choice = this.l4Choice();
+    this.sink.submit('accept-trade', choice ? { mortgageOption: choice } : undefined);
   }
 
   protected reject(): void {

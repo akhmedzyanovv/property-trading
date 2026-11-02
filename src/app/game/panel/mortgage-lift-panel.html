@@ -49,6 +49,11 @@
                 >
                   <div class="mortgage-lift-property__info">
                     <span class="mortgage-lift-property__name">{{ prop.name }}</span>
+                    @if (prop.doubleInterestPending) {
+                      <span class="mortgage-lift-property__badge mortgage-lift-property__badge--double-interest">
+                        {{ translate.t('mortgage_lift.double_interest_pending', { cost: gbp(prop.liftCost) }) }}
+                      </span>
+                    }
                     <span
                       class="mortgage-lift-property__status"
                       [class.mortgage-lift-property__status--mortgaged]="prop.isMortgaged"

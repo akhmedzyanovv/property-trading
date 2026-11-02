@@ -103,6 +103,14 @@ describe('createInitialGameState (US-F2.2)', () => {
     expect(state.mortgaged).toEqual({});
   });
 
+  it('starts with no FR-L4 double-interest markers, and the field is always present (US-F10.3/D37)', () => {
+    const state = derive(5);
+    expect(state.doubleInterestPending).toEqual({});
+    // Reducer-originated states always carry the marker map (NFR-3 hash
+    // stability): the lobby placeholder and every derive() include it.
+    expect(LOBBY_STATE.doubleInterestPending).toEqual({});
+  });
+
   it('authors two setup log entries: fixed arrangement, then deck seeds (US-F2.4)', () => {
     const state = derive(2);
     expect(state.log).toHaveLength(2);

@@ -74,18 +74,26 @@ describe('Domain Building Rules (US-F8.1, US-F8.4, US-F8.6)', () => {
       expect(canBuildOnSite(s, 3, 0)).toMatchObject({ allowed: true, cost: 50, nextLevel: 1 });
     });
 
-    it('converts 4 houses to hotel, but refuses building above hotel (US-F8.1 AC-3)', () => {
+    it('converts 4 houses to hotel, but refuses building above hotel (US-F8.1 AC-3, US-F8.3 AC-1)', () => {
       const s4 = makeSnapshot({
         ownership: { 1: 0, 3: 0 },
         buildings: { 1: 4, 3: 4 },
       });
-      expect(canBuildOnSite(s4, 1, 0)).toMatchObject({ allowed: true, nextLevel: 'hotel' });
+      expect(canBuildOnSite(s4, 1, 0)).toEqual({ allowed: true, cost: 50, nextLevel: 'hotel' });
 
       const sHotel = makeSnapshot({
         ownership: { 1: 0, 3: 0 },
         buildings: { 1: 'hotel', 3: 4 },
       });
       expect(canBuildOnSite(sHotel, 1, 0)).toEqual({ allowed: false, reason: 'already-max-hotel' });
+    });
+
+    it('refuses hotel conversion when group is uneven (US-F8.3 AC-2)', () => {
+      const sUneven = makeSnapshot({
+        ownership: { 1: 0, 3: 0 },
+        buildings: { 1: 4, 3: 3 },
+      });
+      expect(canBuildOnSite(sUneven, 1, 0)).toEqual({ allowed: false, reason: 'uneven-build' });
     });
 
     it('refuses build when house or hotel stock is exhausted (US-F8.4 AC-2)', () => {

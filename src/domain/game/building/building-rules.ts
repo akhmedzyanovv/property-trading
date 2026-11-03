@@ -105,7 +105,7 @@ export function canBuildOnSite(
   }
 
   const siteDeed = deed as SiteDeed;
-  const cost = siteDeed.houseCost;
+  const cost = currentLevel === 4 ? siteDeed.hotelCost : siteDeed.houseCost;
   const player = state.players.find((p) => p.id === playerId);
   if (!player || player.cash < cost) {
     return { allowed: false, reason: 'insufficient-cash' };

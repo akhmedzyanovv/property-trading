@@ -28,7 +28,7 @@ One file per story under `wiki/features/stories/`.
 |---|---|---|---|
 | [[us-f08.1-even-build-complete-group\|US-F8.1]] | Build only on a fully owned, unmortgaged group; refuse uneven builds and a 5th house | Done (reviewed 2026-10-27) | passed 2026-10-27 |
 | [[us-f08.2-build-sell-panel-any-time\|US-F8.2]] | Panel at any time, from Jail, with inline rules/stock/previews; owner-whitelisted commands | Done (reviewed 2026-10-27) | passed 2026-10-27 |
-| [[us-f08.3-hotel-conversion\|US-F8.3]] | 4 houses → 1 hotel at the printed hotel price, returning 4 houses to stock | Ready | n/a |
+| [[us-f08.3-hotel-conversion\|US-F8.3]] | 4 houses → 1 hotel at the printed hotel price, returning 4 houses to stock | Done (reviewed 2026-11-02) | passed 2026-11-03 |
 | [[us-f08.4-finite-building-stock\|US-F8.4]] | 32 houses / 12 hotels; exhausted stock refuses building; returns are immediately available | Done (reviewed 2026-10-27) | passed 2026-10-27 |
 | [[us-f08.5-shortage-auction\|US-F8.5]] | Failed build on exhausted stock opens the shared auction at the lowest house/hotel price (P2) | Ready | n/a |
 | [[us-f08.6-sell-buildings-to-bank\|US-F8.6]] | Sell only to the Bank at half price, evenly, any time; hotel break-down and mortgage interlock | Done (reviewed 2026-10-27) | passed 2026-10-27 |

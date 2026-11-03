@@ -2,7 +2,7 @@
 
 **Feature:** [[f08-building-selling]] · **Traces:** FR-J4, FR-J5, [[us-f08.4-finite-building-stock]], [[glossary]] House / Hotel
 **Depends on:** [[us-f08.1-even-build-complete-group]] · [[us-f08.4-finite-building-stock]] — conversion + stock
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-11-02) · **Manual check:** passed 2026-11-03
 
 **As a** player with a fully built Site
 **I want** to convert the 4 Houses into 1 Hotel by paying the deed's hotel
@@ -18,9 +18,9 @@ its previews are [[us-f08.2-build-sell-panel-any-time]]; the reverse operation
 (selling a Hotel back) is [[us-f08.6-sell-buildings-to-bank]].
 
 **Acceptance criteria:**
-- [ ] Conversion costs the deed's hotel price, and the 4 Houses return to the
+- [x] Conversion costs the deed's hotel price, and the 4 Houses return to the
   Bank's stock (FR-J4).
-- [ ] The conversion respects the overall even-build and stock rules (so
+- [x] The conversion respects the overall even-build and stock rules (so
   conversion is denied if Houses are unavailable/needed elsewhere or evenness
   in the group would break).
 
@@ -48,4 +48,4 @@ the Bank's house/hotel stock.
 houses back to the finite stock, and is refused where the rules do not allow
 it.
 **Proves:** AC-1, AC-2; FR-J4, FR-J5.
-**Status:** pending
+**Status:** passed

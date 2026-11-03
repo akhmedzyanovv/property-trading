@@ -107,7 +107,9 @@ export class BuildSellPanel {
           name: this.translate.select(space.names),
           levelDisplay,
           canBuild: buildCheck.allowed,
-          buildCost: buildCheck.allowed ? buildCheck.cost : deed?.houseCost ?? 0,
+          buildCost: buildCheck.allowed
+            ? buildCheck.cost
+            : (isHotelBuild ? deed?.hotelCost ?? 0 : deed?.houseCost ?? 0),
           isHotelBuild,
           buildDisabledReason: buildCheck.allowed
             ? undefined

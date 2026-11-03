@@ -71,4 +71,62 @@ describe('BuildSellPanel Component (US-F8.2, US-F8.4, US-F8.6)', () => {
     expect(commandSink.submitted).toContain('sell');
     expect(commandSink.payloads).toEqual(expect.arrayContaining([{ spaceId: 1 }]));
   });
+
+  it('renders "Build Hotel" button and cost when site has 4 houses (US-F8.3)', () => {
+    const current = store.snapshot();
+    const customSnapshot: GameSnapshot = {
+      ...current,
+      ownership: { 1: 0, 3: 0 },
+      buildings: { 1: 4, 3: 4 },
+      buildingStock: { houses: 24, hotels: 12 },
+    };
+    harness.source.publish(customSnapshot);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const buildBtn = el.querySelector('.build-sell-btn--build') as HTMLButtonElement;
+    expect(buildBtn.textContent).toContain('Build Hotel (+£50)');
+    expect(buildBtn.disabled).toBe(false);
+
+    buildBtn.click();
+    expect(commandSink.submitted).toContain('build');
+    expect(commandSink.payloads).toEqual(expect.arrayContaining([{ spaceId: 1 }]));
+  });
+
+  it('disables hotel build when Bank is out of hotels (US-F8.3 AC-2)', () => {
+    const current = store.snapshot();
+    const customSnapshot: GameSnapshot = {
+      ...current,
+      ownership: { 1: 0, 3: 0 },
+      buildings: { 1: 4, 3: 4 },
+      buildingStock: { houses: 24, hotels: 0 },
+    };
+    harness.source.publish(customSnapshot);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const buildBtn = el.querySelector('.build-sell-btn--build') as HTMLButtonElement;
+    expect(buildBtn.disabled).toBe(true);
+    expect(el.querySelector('.build-sell-site__reason')?.textContent).toContain('Bank is out of hotels');
+  });
+
+  it('disables hotel build on uneven group (US-F8.3 AC-2)', () => {
+    const current = store.snapshot();
+    const customSnapshot: GameSnapshot = {
+      ...current,
+      ownership: { 1: 0, 3: 0 },
+      buildings: { 1: 4, 3: 3 },
+      buildingStock: { houses: 24, hotels: 12 },
+    };
+    harness.source.publish(customSnapshot);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const siteRows = el.querySelectorAll('.build-sell-site');
+    const site1BuildBtn = siteRows[0].querySelector('.build-sell-btn--build') as HTMLButtonElement;
+    expect(site1BuildBtn.disabled).toBe(true);
+    expect(siteRows[0].querySelector('.build-sell-site__reason')?.textContent).toContain(
+      'Must build evenly across the group',
+    );
+  });
 });

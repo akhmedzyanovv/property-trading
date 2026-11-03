@@ -2,7 +2,7 @@
 
 **Feature:** [[f13-game-screen]] · **Traces:** UI-13, [[decisions]] D16
 **Depends on:** [[us-f13.4-notifications-messages]] — log rendering
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-11-03) · **Manual check:** passed 2026-11-03
 
 **As a** player
 **I want** the message log to always auto-scroll to the latest entry
@@ -27,14 +27,14 @@ This is a presentation-only simplification — no engine or state impact
 (NFR-2).
 
 **Acceptance criteria:**
-- [ ] The message log always shows the most recent entry at the bottom of the
+- [x] The message log always shows the most recent entry at the bottom of the
   visible area after any new log event (AC-1).
-- [ ] No `stuck` signal, `onScroll` handler, or `shouldStickToBottom()` function
+- [x] No `stuck` signal, `onScroll` handler, or `shouldStickToBottom()` function
   exists in the message log component (AC-2).
-- [ ] No `(scroll)` event binding exists in the message log template (AC-3).
-- [ ] Scrolling up to read history is still possible; upon the next log event,
+- [x] No `(scroll)` event binding exists in the message log template (AC-3).
+- [x] Scrolling up to read history is still possible; upon the next log event,
   the log scrolls back to the bottom (AC-4).
-- [ ] On mobile, the auto-scroll behaviour works identically (AC-5).
+- [x] On mobile, the auto-scroll behaviour works identically (AC-5).
 
 **Testing use cases:**
 
@@ -56,7 +56,7 @@ This is a presentation-only simplification — no engine or state impact
 **Expected:** The log is always anchored to the latest event; manual scrolling
 is overridden by the next incoming event.
 **Proves:** AC-1, AC-4; UI-13, D16.
-**Status:** pending
+**Status:** passed 2026-11-03
 
 ### TC-F13.9.2 — No conditional scroll logic remains in codebase
 **Kind:** automated · **Needs:** n/a
@@ -67,7 +67,7 @@ is overridden by the next incoming event.
 2. Search `message-log.html` for `(scroll)` → not found (AC-3).
 **Expected:** All conditional auto-scroll code has been removed.
 **Proves:** AC-2, AC-3.
-**Status:** pending
+**Status:** passed 2026-11-03
 
 **Resolutions / notes:**
 - The user explicitly requested removal of the conditional scroll-to-bottom

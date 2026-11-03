@@ -5,7 +5,6 @@
   role="log"
   [attr.aria-label]="t('log.aria_label')"
   data-test="log"
-  (scroll)="onScroll($any($event.target))"
 >
   @for (entry of store.log(); track entry.id) {
     <li

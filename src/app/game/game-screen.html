@@ -3,7 +3,7 @@
 } @else if (room.admission() === 'ended') {
   <app-game-ended data-test="game-ended-screen" />
 } @else if (store.started()) {
-<div class="screen" data-test="started-screen">
+<div class="screen" [class.screen--panel-collapsed]="store.isSidePanelCollapsed()" data-test="started-screen">
 <app-board-surface
   class="screen__board"
   data-region="board"
@@ -12,10 +12,22 @@
   [mortgagedBySpace]="store.mortgaged()"
   [tokens]="store.tokens()"
   [centreDice]="store.currentDice()"
+  [showCentrePlayerInfo]="store.isSidePanelCollapsed()"
+  [players]="store.players()"
   (spaceTapped)="store.openDeed($event)"
 />
 
   <app-side-panel data-region="panel" />
+
+  <button
+    type="button"
+    class="screen__panel-toggle"
+    data-test="panel-toggle"
+    [attr.aria-label]="store.isSidePanelCollapsed() ? t('side_panel.toggle_show') : t('side_panel.toggle_hide')"
+    (click)="store.toggleSidePanel()"
+  >
+    <span aria-hidden="true">{{ store.isSidePanelCollapsed() ? '◀' : '▶' }}</span>
+  </button>
 
   <app-controls-bar data-region="controls" />
 

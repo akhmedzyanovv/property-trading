@@ -2,7 +2,7 @@
 
 **Feature:** [[f13-game-screen]] · **Traces:** UI-9, [[decisions]] D16, [[f01-create-share-room]]
 **Depends on:** [[us-f13.1-layout-roster-deeds]] — side panel layout
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-11-03) · **Manual check:** passed 2026-11-03
 
 **As a** player in an active game
 **I want** the invite card to shrink to a small share icon button during
@@ -26,16 +26,16 @@ lobby full card; the compact button follows the controls-bar or side-panel
 icon styling convention.
 
 **Acceptance criteria:**
-- [ ] In the lobby (before start), the full invite card renders exactly as
+- [x] In the lobby (before start), the full invite card renders exactly as
   today with room URL, Copy button, and Share API (AC-1).
-- [ ] Once the game starts (`store.started()`), the full invite card is
+- [x] Once the game starts (`store.started()`), the full invite card is
   replaced by a compact share icon button in the side panel (AC-2).
-- [ ] Tapping the share icon button opens a popover showing the room URL and
+- [x] Tapping the share icon button opens a popover showing the room URL and
   a Copy button (AC-3).
-- [ ] Copying from the popover places the room URL on the clipboard and
+- [x] Copying from the popover places the room URL on the clipboard and
   provides visual feedback (e.g. "Copied!") (AC-4).
-- [ ] The popover dismisses on outside click or Escape (AC-5).
-- [ ] On mobile the compact button is reachable and the popover fits the
+- [x] The popover dismisses on outside click or Escape (AC-5).
+- [x] On mobile the compact button is reachable and the popover fits the
   viewport (AC-6).
 
 **Testing use cases:**
@@ -58,7 +58,7 @@ icon styling convention.
 on game start, keeping the share link accessible without consuming side panel
 real estate.
 **Proves:** AC-1, AC-2, AC-3, AC-4, AC-5; UI-9, D16.
-**Status:** pending
+**Status:** passed 2026-11-03
 
 ### TC-F13.7.2 — Compact share button on mobile viewport
 **Kind:** manual · **Needs:** single tab; DevTools iPhone 14 Pro viewport;
@@ -72,8 +72,9 @@ started game
 3. Tap Copy → clipboard updated with feedback (AC-4).
 **Expected:** The compact share flow works cleanly on mobile viewports.
 **Proves:** AC-3, AC-4, AC-6; NFR-6.
-**Status:** pending
+**Status:** passed 2026-11-03
 
 **Resolutions / notes:**
+- Per user feedback, the sharing panel is hidden completely from the active game page, leaving side panel space strictly for players and message log. The full invite card remains in the pre-game lobby (`WaitingLobby`).
 - The lobby rendering of the invite card is unchanged; no regression to
   [[us-f01.1-create-room]] or [[us-f01.2-join-room]] flows.

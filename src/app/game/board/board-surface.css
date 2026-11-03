@@ -1,20 +1,38 @@
-.board-viewport {
-  overflow: auto;
+:host {
+  display: block;
+  inline-size: 100%;
   block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.board-viewport {
+  overflow: hidden;
+  inline-size: 100%;
+  block-size: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   touch-action: pan-x pan-y;
   padding: 0.5rem;
   box-sizing: border-box;
+  container-type: size;
 }
 
 .board {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(13, minmax(2.6rem, 1fr));
-  grid-template-rows: repeat(13, minmax(2.6rem, 1fr));
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  grid-template-rows: repeat(13, minmax(0, 1fr));
   inline-size: min(100%, 44rem);
-  min-inline-size: max-content;
+  block-size: min(100%, 44rem);
+  inline-size: min(100cqi, 100cqb, 44rem);
+  block-size: min(100cqi, 100cqb, 44rem);
+  min-inline-size: 0;
+  min-block-size: 0;
   aspect-ratio: 1;
-  margin-inline: auto;
+  margin: auto;
   gap: 1px;
   background: var(--color-line);
   border: 2px solid var(--color-line-strong);
@@ -30,16 +48,9 @@
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--color-line);
-  background: color-mix(
-    in srgb,
-    var(--owner, var(--color-surface-raised)) 22%,
-    var(--color-surface-raised)
-  );
+  background: color-mix(in srgb, var(--owner, var(--color-surface-raised)) 22%, var(--color-surface-raised));
   color: var(--color-ink);
   cursor: pointer;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  min-height: 44px;
 }
 
 .space:hover,
@@ -53,42 +64,38 @@
   background: var(--band, var(--color-line-heavy, #c9c4b0));
 }
 
-/* Colour-group band palette keyed to ColourGroupId lives in styles.css (D4). */
-
 .space__name {
   display: block;
   align-self: stretch;
-  padding: 0.1rem;
-  font-size: 0.55rem;
-  line-height: 1.15;
+  padding: 1px 2px;
+  font-size: clamp(0.42rem, 1.8cqi, 0.55rem);
+  line-height: 1.08;
   text-align: center;
-  overflow-wrap: break-word;
+  overflow: hidden;
 }
 
 .space__art {
   display: flex;
   justify-content: flex-end;
-  padding: 0.05rem 0.15rem 0 0;
+  padding: 0 0.15rem;
 }
 
 .art {
-  inline-size: 0.9rem;
-  block-size: 0.9rem;
+  width: clamp(0.55rem, 2.5cqi, 0.9rem);
+  height: clamp(0.55rem, 2.5cqi, 0.9rem);
 }
 
-/* Mortgage (FR-L1): content greys to a face-down deed; band stays owner-tinted. */
-.space.is-mortgaged .space__name,
-.space.is-mortgaged .space__art {
+.space.is-mortgaged :is(.space__name, .space__art) {
   filter: grayscale(1);
   opacity: 0.55;
 }
 
 .space__deed-down {
   position: absolute;
-  inset-block-end: 12%;
-  inset-inline-end: 12%;
-  inline-size: 30%;
-  max-inline-size: 1.4rem;
+  bottom: 12%;
+  right: 12%;
+  width: 30%;
+  max-width: 1.4rem;
   aspect-ratio: 5 / 3;
   border: 1.5px solid var(--color-line-strong);
   border-radius: 2px;
@@ -97,35 +104,6 @@
     color-mix(in srgb, var(--color-surface-raised) 80%, var(--color-line));
 }
 
-/* Building markers (FR-J2): 1–4 houses or one hotel per Site. */
-.building {
-  position: absolute;
-  inset-block-start: calc(22% + 1px);
-  inset-inline: 0;
-  display: flex;
-  justify-content: center;
-  gap: 2px;
-  pointer-events: none;
-}
-
-.building__house,
-.building--hotel {
-  inline-size: 0.55rem;
-  block-size: 0.42rem;
-  border: 1px solid rgba(0, 0, 0, 0.35);
-}
-
-.building__house {
-  background: var(--color-ok);
-  clip-path: polygon(50% 0, 100% 45%, 100% 100%, 0 100%, 0 45%);
-}
-
-.building--hotel {
-  background: var(--color-danger);
-  clip-path: polygon(50% 0, 100% 30%, 100% 100%, 0 100%, 0 30%);
-}
-
-/* Jail corner (FR-I2/FR-I6): bars quadrant + visiting strip zones. */
 .jail-zone {
   position: absolute;
   pointer-events: none;
@@ -142,7 +120,6 @@
   inset-inline: 6% 50%;
 }
 
-/* Token layer: pointer-transparent overlay over the whole board. */
 .token-layer {
   position: absolute;
   inset: 0;
@@ -153,26 +130,24 @@
   position: absolute;
   display: grid;
   place-items: center;
-  inline-size: 1.15rem;
-  block-size: 1.15rem;
+  width: 1.15rem;
+  height: 1.15rem;
   border-radius: 50%;
   border: 1.5px solid rgba(0, 0, 0, 0.45);
   background: var(--token-colour, var(--color-faint));
   color: #fff;
-  font-size: 0.6rem;
-  font-weight: 700;
+  font: 700 0.6rem sans-serif;
   transform: translate(-50%, -50%);
   transition: left var(--token-step, 180ms) ease, top var(--token-step, 180ms) ease;
 }
 
 .token[data-jailed='true'] {
-  --token-step: 420ms; /* D18: one slower direct slide */
+  --token-step: 420ms;
 }
 
-/* Centre well: dice read-out (UI-11). */
 .centre-well {
   position: absolute;
-  inset: calc(200% / 13) calc(200% / 13);
+  inset: calc(200% / 13);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -185,15 +160,13 @@
 .die {
   display: grid;
   place-items: center;
-  inline-size: 2rem;
-  block-size: 2rem;
+  width: 2rem;
+  height: 2rem;
   border-radius: 5px;
   background: var(--color-surface-raised);
   border: 1.5px solid var(--color-line-strong);
   box-shadow: var(--shadow-raised);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.1rem;
+  font: 700 1.1rem var(--font-display);
 }
 
 .centre-well__hint {
@@ -202,11 +175,52 @@
   color: var(--color-faint);
 }
 
-/* The 2d6 total beside the two faces (TC step 2). */
 .dice__total {
-  font-weight: 500;
-  font-size: 0.85rem;
+  font: 500 0.85rem var(--font-numeric);
   color: var(--color-ink);
-  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.centre-well__players {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 85%;
+  max-height: 85%;
+  overflow-y: auto;
+  padding: 0.5rem;
+  box-sizing: border-box;
+}
+
+.centre-well__player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.centre-well__player--bankrupt {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.centre-well__player-glyph {
+  font-weight: 700;
+  width: 1.2rem;
+  text-align: center;
+}
+
+.centre-well__player-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.centre-well__player-cash {
+  font: 700 0.8rem var(--font-numeric);
   font-variant-numeric: tabular-nums;
 }

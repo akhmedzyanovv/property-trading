@@ -56,8 +56,8 @@ One file per story under `wiki/features/stories/`.
 | [[us-f13.3-state-controls-mapping\|US-F13.3]] | Binding 13-state → controls table: disabled-with-reason vs hidden, any-time whitelisting, no End-turn button, D9/D13 roll gating | Done | pending |
 | [[us-f13.4-notifications-messages\|US-F13.4]] | Persistent log of every event on all peers (survives resume), participant-only toasts for action, blocking entries marked | Done | pending |
 | [[us-f13.5-mortgage-lift-any-time\|US-F13.5]] | Mortgage/lift available in any state incl. others' turns and Jail; building guards inline; +10% lift and FR-L4 extra 10%; owner-only commands | Ready | n/a |
-| [[us-f13.6-responsive-board-scaling\|US-F13.6]] | Board scales to fit available space on all viewports; removal of min-inline-size: max-content and space min-* constraints; no scrollbars | Ready | n/a |
-| [[us-f13.7-compact-invite-share-button\|US-F13.7]] | Full invite card in lobby; compact share icon button with popover during game | Ready | n/a |
-| [[us-f13.8-collapsible-deed-list\|US-F13.8]] | Deed list collapsible with toggle header, collapsed by default; freed space goes to message log | Ready | n/a |
-| [[us-f13.9-message-log-always-scroll\|US-F13.9]] | Message log always auto-scrolls to bottom on new entries; removal of conditional stuck/scroll logic | Ready | n/a |
-| [[us-f13.10-togglable-panel-centre-info\|US-F13.10]] | Desktop-only collapsible side panel for full-bleed board; centre well shows player info when panel collapsed | Ready | n/a |
+| [[us-f13.6-responsive-board-scaling\|US-F13.6]] | Board scales to fit available space on all viewports; removal of min-inline-size: max-content and space min-* constraints; no scrollbars | Done (reviewed 2026-11-03) | passed 2026-11-03 |
+| [[us-f13.7-compact-invite-share-button\|US-F13.7]] | Full invite card in lobby; sharing hidden during active gameplay per user feedback | Done (reviewed 2026-11-03) | passed 2026-11-03 |
+| [[us-f13.8-collapsible-deed-list\|US-F13.8]] | Deed list collapsible with toggle header, collapsed by default; hidden on mobile; freed space goes to message log | Done (reviewed 2026-11-03) | passed 2026-11-03 |
+| [[us-f13.9-message-log-always-scroll\|US-F13.9]] | Message log always auto-scrolls to bottom on new entries; removal of conditional stuck/scroll logic | Done (reviewed 2026-11-03) | passed 2026-11-03 |
+| [[us-f13.10-togglable-panel-centre-info\|US-F13.10]] | Desktop-only collapsible side panel for full-bleed board; centre well shows player info when panel collapsed | Done (reviewed 2026-11-03) | passed 2026-11-03 |

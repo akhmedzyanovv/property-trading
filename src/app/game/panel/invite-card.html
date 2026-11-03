@@ -1,4 +1,4 @@
-@if (store.isRoomActive()) {
+@if (store.isRoomActive() && !isStarted()) {
   <section class="invite" [attr.aria-label]="t('invite.aria_label')">
     <div class="invite__header">
       <span class="invite__dot" [attr.data-status]="store.status()" aria-hidden="true"></span>

@@ -1,5 +1,5 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
-import { isGameStarted } from '../../../domain/game/start/initial-state';
+import { isGameStarted, LOBBY_STATE } from '../../../domain/game/start/initial-state';
 import { PlayerId, PlayerState } from '../../../domain/game/player';
 import { SpaceId } from '../../../domain/board/space';
 import { TITLE_DEEDS, BOARD_SPACES } from '../../../domain/board/board-data';
@@ -15,14 +15,14 @@ import type { BoardToken } from '../../game/board/board-token';
  */
 @Injectable({ providedIn: 'root' })
 export class GameScreenStore {
-  private readonly source = inject(GAME_STATE_SOURCE);
-  private readonly animation = inject(TokenAnimationService);
+  private readonly source = inject(GAME_STATE_SOURCE, { optional: true });
+  private readonly animation = inject(TokenAnimationService, { optional: true });
 
   /**
    * The viewer's seat signal (US-F2.2: presentation-provided from the room
    * seat ledger); `null` while the peer holds no seat.
    */
-  private readonly meSignal = inject(MY_PLAYER_ID);
+  private readonly meSignal = inject(MY_PLAYER_ID, { optional: true }) ?? signal<number | null>(null);
 
   /** Raw viewer signal (null when seatless) for presentation consumers. */
   readonly me = this.meSignal;
@@ -34,11 +34,13 @@ export class GameScreenStore {
    */
   readonly meId = computed<PlayerId>(() => this.meSignal() ?? -1);
 
-  private readonly internal = signal(this.source.snapshot());
+  private readonly internal = signal(this.source?.snapshot() ?? LOBBY_STATE);
 
   constructor() {
-    const unsubscribe = this.source.subscribe((snapshot) => this.internal.set(snapshot));
-    inject(DestroyRef).onDestroy(unsubscribe);
+    if (this.source) {
+      const unsubscribe = this.source.subscribe((snapshot) => this.internal.set(snapshot));
+      inject(DestroyRef).onDestroy(unsubscribe);
+    }
   }
 
   readonly snapshot = computed(() => this.internal());
@@ -57,9 +59,16 @@ export class GameScreenStore {
   /** US-F2.2: whether the engine has a started game on the table. */
   readonly started = computed(() => isGameStarted(this.snapshot()));
 
+  /** US-F13.10: ephemeral desktop side panel collapse toggle. */
+  private readonly panelCollapsed = signal(false);
+  readonly isSidePanelCollapsed = computed(() => this.panelCollapsed());
+  toggleSidePanel(): void {
+    this.panelCollapsed.update((c) => !c);
+  }
+
   /** Token display positions: animation-driven, never consulted by flows (UI-11). */
   readonly positions = computed(() => {
-    const visual = this.animation.visualPositions();
+    const visual = this.animation?.visualPositions() ?? new Map();
     const snapshotPositions = this.snapshot().positions;
     // Never trust raw snapshot positions over engine presence: bankrupt
     // players are filtered out twice (FR-M5 double-guard).
@@ -88,7 +97,7 @@ export class GameScreenStore {
   });
 
   /** Dice read-out for the board centre well (UI-11, D18). */
-  readonly currentDice = computed(() => this.animation.currentDice());
+  readonly currentDice = computed(() => this.animation?.currentDice() ?? null);
 
   /**
    * Board token view-models: animation display positions zipped with roster

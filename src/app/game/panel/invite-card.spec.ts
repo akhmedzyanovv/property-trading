@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal, type WritableSignal } from '@angular/core';
 import { vi } from 'vitest';
 import { RoomSessionStore } from '../../core/room/room-session-store';
+import { GameScreenStore } from '../../core/game/game-screen-store';
 import { INVITE_HANDOFF, ROOM_SESSION } from '../../core/room/room.token';
 import { SELF_PEER_ID } from '../../../application/room/room-session';
 import type { InviteHandoff } from '../../../application/room/invite-handoff';
@@ -106,6 +108,7 @@ describe('InviteCard (US-F1.1)', () => {
   let store: RoomSessionStore;
   let fixture: ComponentFixture<InviteCard>;
   let handoff: InviteHandoff;
+  let fakeGameStore: { started: WritableSignal<boolean> };
 
   beforeEach(async (): Promise<void> => {
     session = new FakeRoomSession();
@@ -114,11 +117,15 @@ describe('InviteCard (US-F1.1)', () => {
       share: vi.fn(BASE_HANDOFF.share),
       copy: vi.fn(BASE_HANDOFF.copy),
     };
+    fakeGameStore = {
+      started: signal(false),
+    };
     await TestBed.configureTestingModule({
       imports: [InviteCard],
       providers: [
         { provide: ROOM_SESSION, useValue: session },
         { provide: INVITE_HANDOFF, useValue: handoff },
+        { provide: GameScreenStore, useValue: fakeGameStore },
       ],
     }).compileComponents();
     store = TestBed.inject(RoomSessionStore);
@@ -346,5 +353,55 @@ describe('InviteCard seat strip (US-F1.2)', () => {
     expect(inviteRule).toMatch(/border-radius:\s*10px;/);
     expect(inviteRule).not.toMatch(/margin:\s*0\.75rem/);
     expect(inviteRule).not.toMatch(/border-radius:\s*0\.5rem/);
+  });
+});
+
+describe('compact invite share button during game (US-F13.7)', () => {
+  let session: FakeRoomSession;
+  let store: RoomSessionStore;
+  let fixture: ComponentFixture<InviteCard>;
+  let handoff: InviteHandoff;
+  let fakeGameStore: { started: WritableSignal<boolean> };
+
+  beforeEach(async (): Promise<void> => {
+    session = new FakeRoomSession();
+    handoff = {
+      ...BASE_HANDOFF,
+      share: vi.fn(BASE_HANDOFF.share),
+      copy: vi.fn(BASE_HANDOFF.copy),
+    };
+    fakeGameStore = {
+      started: signal(false),
+    };
+    await TestBed.configureTestingModule({
+      imports: [InviteCard],
+      providers: [
+        { provide: ROOM_SESSION, useValue: session },
+        { provide: INVITE_HANDOFF, useValue: handoff },
+        { provide: GameScreenStore, useValue: fakeGameStore },
+      ],
+    }).compileComponents();
+    store = TestBed.inject(RoomSessionStore);
+    fixture = TestBed.createComponent(InviteCard);
+    fixture.detectChanges();
+  });
+
+  const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
+
+  const openRoom = async (): Promise<void> => {
+    store.open(TOPIC);
+    session.emitStatus('open');
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  it('renders full invite card in lobby, hidden once game has started', async () => {
+    await openRoom();
+    expect(el().querySelector('.invite')).not.toBeNull();
+
+    fakeGameStore.started.set(true);
+    fixture.detectChanges();
+
+    expect(el().querySelector('.invite')).toBeNull();
   });
 });

@@ -115,6 +115,7 @@ export const MESSAGES_EN = {
   'invite.seat_self': 'You (seat {seat})',
   'invite.seat_other': 'Seat {seat} · peer ••{peerId}',
   'invite.share': 'Share',
+  'invite.share_room': 'Share room link',
   'invite.copy_link': 'Copy link',
   'invite.copied': 'Copied ✓',
 
@@ -129,6 +130,9 @@ export const MESSAGES_EN = {
   // Side panel
   'side_panel.aria_label': 'Players and messages',
   'side_panel.players_title': 'Players',
+  'side_panel.properties_title': 'Properties',
+  'side_panel.toggle_hide': 'Hide side panel',
+  'side_panel.toggle_show': 'Show side panel',
 
   // Board
   'board.aria_label': 'Board',

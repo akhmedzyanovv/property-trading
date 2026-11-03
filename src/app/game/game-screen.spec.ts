@@ -345,4 +345,57 @@ describe('GameScreen', () => {
     expect(el.querySelector('[data-test="game-ended-screen"]')).toBeTruthy();
     expect(el.querySelector('[data-test="return-home"]')).toBeTruthy();
   });
+
+  describe('togglable side panel with centre-well player info (US-F13.10)', () => {
+    it('shows panel toggle button on desktop (AC-1, AC-3)', () => {
+      source.publish(startedSnapshot());
+      const el: HTMLElement = render().nativeElement;
+      const toggle = el.querySelector<HTMLButtonElement>('[data-test="panel-toggle"]');
+      expect(toggle).not.toBeNull();
+      expect(toggle?.getAttribute('aria-label')).toBe('Hide side panel');
+    });
+
+    it('clicking toggle collapses panel and displays player info in centre well (AC-2, AC-5)', () => {
+      source.publish(startedSnapshot());
+      const el: HTMLElement = render().nativeElement;
+      const toggle = el.querySelector<HTMLButtonElement>('[data-test="panel-toggle"]')!;
+      toggle.click();
+      fixture.detectChanges();
+
+      const screen = el.querySelector('.screen');
+      expect(screen?.classList.contains('screen--panel-collapsed')).toBe(true);
+      expect(toggle.getAttribute('aria-label')).toBe('Show side panel');
+
+      const centrePlayers = el.querySelector('[data-test="centre-players"]');
+      expect(centrePlayers).not.toBeNull();
+      expect(centrePlayers?.textContent).toContain('Player 1');
+    });
+
+    it('clicking toggle again restores side panel and reverts centre well (AC-4, AC-6)', () => {
+      source.publish(startedSnapshot());
+      const el: HTMLElement = render().nativeElement;
+      const toggle = el.querySelector<HTMLButtonElement>('[data-test="panel-toggle"]')!;
+      toggle.click();
+      fixture.detectChanges();
+      expect(el.querySelector('.screen')?.classList.contains('screen--panel-collapsed')).toBe(true);
+
+      toggle.click();
+      fixture.detectChanges();
+      expect(el.querySelector('.screen')?.classList.contains('screen--panel-collapsed')).toBe(false);
+      expect(el.querySelector('[data-test="centre-players"]')).toBeNull();
+    });
+
+    it('hides toggle button via CSS on mobile breakpoints (AC-7)', () => {
+      const rules: string[] = [];
+      for (const sheet of Array.from(document.styleSheets)) {
+        try {
+          for (const rule of Array.from(sheet.cssRules)) rules.push(rule.cssText);
+        } catch {
+          // Skip cross-origin sheets
+        }
+      }
+      const mobileToggleRule = rules.find((r) => r.includes('.screen__panel-toggle') && r.includes('display: none'));
+      expect(mobileToggleRule).toBeDefined();
+    });
+  });
 });

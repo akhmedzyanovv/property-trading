@@ -1,3 +1,37 @@
+:host {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.35rem;
+  min-height: 0;
+}
+
+:host(.deeds--is-collapsed) {
+  display: block;
+}
+
+.deeds__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: start;
+  box-sizing: border-box;
+}
+
+.deeds__summary:hover {
+  filter: brightness(0.97);
+}
+
 .deeds {
   overflow-y: auto;
   min-height: 0;

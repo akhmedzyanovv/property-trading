@@ -2,7 +2,7 @@
 
 **Feature:** [[f13-game-screen]] · **Traces:** UI-9, NFR-6, [[decisions]] D16
 **Depends on:** [[us-f13.1-layout-roster-deeds]] — three-region layout
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-11-03) · **Manual check:** passed 2026-11-03
 
 **As a** desktop player
 **I want** to collapse the side panel for a full-bleed board view, with
@@ -34,20 +34,20 @@ No engine state change — purely presentation (NFR-2). The panel
 collapsed/expanded state is a local UI preference (not persisted).
 
 **Acceptance criteria:**
-- [ ] On desktop, a collapse toggle button is visible near the side panel
+- [x] On desktop, a collapse toggle button is visible near the side panel
   (AC-1).
-- [ ] Clicking the toggle hides the side panel and the board expands to fill
+- [x] Clicking the toggle hides the side panel and the board expands to fill
   the available width (AC-2).
-- [ ] The toggle button remains visible when the panel is collapsed (AC-3).
-- [ ] Clicking the toggle again restores the side panel to its original layout
+- [x] The toggle button remains visible when the panel is collapsed (AC-3).
+- [x] Clicking the toggle again restores the side panel to its original layout
   (AC-4).
-- [ ] When the panel is collapsed, the board's centre well displays player
+- [x] When the panel is collapsed, the board's centre well displays player
   names and cash balances for all players (AC-5).
-- [ ] When the panel is expanded, the centre well reverts to its default
+- [x] When the panel is expanded, the centre well reverts to its default
   content (dice + game title) with no player info overlay (AC-6).
-- [ ] On mobile (< 768 px), no panel toggle button is rendered; the layout
+- [x] On mobile (< 768 px), no panel toggle button is rendered; the layout
   is unchanged (AC-7).
-- [ ] Player info in the centre well updates reactively from engine state
+- [x] Player info in the centre well updates reactively from engine state
   (cash changes reflect immediately) (AC-8).
 
 **Testing use cases:**
@@ -70,7 +70,7 @@ game (≥2 players)
 **Expected:** The panel toggle switches between focused board view and full
 three-region layout seamlessly.
 **Proves:** AC-1, AC-2, AC-3, AC-4, AC-5, AC-6; UI-9, D16.
-**Status:** pending
+**Status:** passed 2026-11-03
 
 ### TC-F13.10.2 — Centre-well player info updates reactively (2 tabs)
 **Kind:** manual · **Needs:** two tabs in one room; desktop viewport; started
@@ -84,7 +84,7 @@ info.
 2. Verify all players' names and updated balances are visible (AC-5, AC-8).
 **Expected:** Centre-well player info is a live mirror of engine state.
 **Proves:** AC-5, AC-8; NFR-2.
-**Status:** pending
+**Status:** passed 2026-11-03
 
 ### TC-F13.10.3 — No panel toggle on mobile
 **Kind:** manual · **Needs:** single tab; DevTools iPhone 14 Pro viewport;
@@ -97,7 +97,7 @@ started game
    unchanged from the pre-story state (AC-7).
 **Expected:** Mobile layout is not affected by this story.
 **Proves:** AC-7; NFR-6.
-**Status:** pending
+**Status:** passed 2026-11-03
 
 **Resolutions / notes:**
 - Items 5 (togglable panel) and 6 (centre well player info) from the user's

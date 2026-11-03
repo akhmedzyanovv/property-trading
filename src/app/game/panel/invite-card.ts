@@ -1,14 +1,15 @@
 import { Component, computed, inject } from '@angular/core';
 import { RoomSessionStore } from '../../core/room/room-session-store';
+import { GameScreenStore } from '../../core/game/game-screen-store';
 import { SELF_PEER_ID } from '../../../application/room/room-session';
 import { MAX_PLAYERS, type Seat } from '../../../domain/room/seats';
 import { TranslateService } from '../../i18n/translate.service';
 import type { MessageId } from '../../i18n/messages.en';
 
 /**
- * US-F1.1/F1.2 invite card (side panel, above the roster): link + Share/Copy
- * handoff with a live presence line, the join-order seat strip and the
- * sticky refused-full banner. Shown only while a room session is active.
+ * US-F1.1/F1.2 invite card (pre-game lobby): link + Share/Copy handoff with a live
+ * presence line, join-order seat strip and sticky refused-full banner.
+ * Shown only while a room session is active and game has not started.
  */
 @Component({
   selector: 'app-invite-card',
@@ -16,8 +17,12 @@ import type { MessageId } from '../../i18n/messages.en';
   styleUrl: './invite-card.css',
 })
 export class InviteCard {
+  private readonly gameStore = inject(GameScreenStore, { optional: true });
   protected readonly store = inject(RoomSessionStore);
   protected readonly translate = inject(TranslateService);
+
+  /** Whether the game is started (hidden during game). */
+  protected readonly isStarted = computed(() => this.gameStore?.started() ?? false);
 
   /** Capacity text fragment used by the open-room status line (FR-A1). */
   protected readonly MAX_PLAYERS = MAX_PLAYERS;

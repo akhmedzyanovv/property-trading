@@ -1,31 +1,46 @@
-<div class="deeds" [attr.aria-label]="t('deed.list_aria_label')">
-  @for (group of groups(); track group.groupId) {
-    <section class="deeds__group" [attr.data-group]="group.groupId">
-      <h4 class="deeds__label">{{ groupLabel(group.groupId) }}</h4>
-      <ul class="deeds__entries">
-        @for (entry of group.entries; track entry.spaceId) {
-          <li>
-            <button
-              type="button"
-              class="deeds__entry"
-              [class.deeds__entry--mortgaged]="entry.isMortgaged"
-              (click)="store.openDeed(entry.spaceId)"
-            >
-              <span class="deeds__name">{{ spaceName(entry) }}</span>
-              <span class="deeds__owner">
-                @if (entry.isMortgaged) {
-                  <span class="deeds__mortgaged-badge">{{ t('deed.mortgaged_badge') }}</span>
-                }
-                @if (entry.ownerId !== null) {
-                  {{ ownerName(entry.ownerId) }}
-                } @else {
-                  {{ t('deed.unowned_lower') }}
-                }
-              </span>
-            </button>
-          </li>
-        }
-      </ul>
-    </section>
-  }
+<div class="deeds__header">
+  <button
+    type="button"
+    class="panel__summary deeds__summary"
+    data-test="deed-list-toggle"
+    [attr.aria-expanded]="!collapsed()"
+    (click)="toggle()"
+  >
+    <span class="panel__summary-title">{{ t('side_panel.properties_title') }}</span>
+    <span class="panel__summary-caret" aria-hidden="true">{{ collapsed() ? '▼' : '▲' }}</span>
+  </button>
 </div>
+
+@if (!collapsed()) {
+  <div class="deeds" [attr.aria-label]="t('deed.list_aria_label')">
+    @for (group of groups(); track group.groupId) {
+      <section class="deeds__group" [attr.data-group]="group.groupId">
+        <h4 class="deeds__label">{{ groupLabel(group.groupId) }}</h4>
+        <ul class="deeds__entries">
+          @for (entry of group.entries; track entry.spaceId) {
+            <li>
+              <button
+                type="button"
+                class="deeds__entry"
+                [class.deeds__entry--mortgaged]="entry.isMortgaged"
+                (click)="store.openDeed(entry.spaceId)"
+              >
+                <span class="deeds__name">{{ spaceName(entry) }}</span>
+                <span class="deeds__owner">
+                  @if (entry.isMortgaged) {
+                    <span class="deeds__mortgaged-badge">{{ t('deed.mortgaged_badge') }}</span>
+                  }
+                  @if (entry.ownerId !== null) {
+                    {{ ownerName(entry.ownerId) }}
+                  } @else {
+                    {{ t('deed.unowned_lower') }}
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+}

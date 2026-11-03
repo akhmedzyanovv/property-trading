@@ -16,6 +16,10 @@
   overflow: hidden;
 }
 
+.panel:has(app-deed-list.deeds--is-collapsed) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
 /*
  * The list hosts (app-deed-list, app-message-log) must themselves be boundable
  * scroll contexts: a single minmax(0, 1fr) row makes their root element a
@@ -26,6 +30,10 @@
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
+}
+
+.panel > app-deed-list.deeds--is-collapsed {
+  display: block;
 }
 
 .panel__players {
@@ -39,25 +47,25 @@
 .panel__roster {
   min-height: 0;
   overflow-y: auto;
+  inline-size: 100%;
 }
 
 /* Mobile & landscape-phone (≤767px wide or ≤460px tall, NFR-6): roster
-   collapses to a fixed summary tap-target. */
+   collapses to a fixed summary tap-target; properties hidden. */
 @media (max-width: 767px), (max-height: 460px) {
-  /*
-   * Fixed-count grid item for players regardless of roster expansion state:
-   * summary bar when collapsed, a height-capped scrollable roster when
-   * expanded — the deed list and feed tracks are never re-sized (AC-5).
-   */
   .panel__players {
-    display: block;
+    display: flex;
+    flex-direction: column;
     min-height: 0;
-    max-block-size: 20dvh;
-    overflow-y: auto;
+    inline-size: 100%;
   }
 
   .panel {
-    grid-template-rows: auto minmax(0, 1fr) minmax(0, 0.6fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .panel > app-deed-list {
+    display: none !important;
   }
 
   .panel__summary {
@@ -75,6 +83,7 @@
     font: inherit;
     cursor: pointer;
     text-align: start;
+    box-sizing: border-box;
   }
 
   .panel__summary-title {
@@ -93,6 +102,10 @@
 
   .panel__roster {
     display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   .panel__roster--collapsed {

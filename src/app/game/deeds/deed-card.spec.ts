@@ -258,6 +258,7 @@ describe('DeedCard opened from board and deed list (integration)', () => {
   });
 
   it('side-panel deed list entry opens the same card content', () => {
+    click('[data-test="deed-list-toggle"]');
     const entries = fixture.nativeElement.querySelectorAll('.deeds__entry');
     expect(entries.length).toBe(28);
     const entry = [...entries].find((e) => e.textContent?.includes('Finlyandsky'));

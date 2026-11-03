@@ -20,6 +20,8 @@ import { TokenAnimationService } from '../core/game/token-animation.service';
 import { GameEventsService } from '../core/game/game-events.service';
 import { Toasts } from './panel/toasts';
 import { RoomSessionStore } from '../core/room/room-session-store';
+import { TranslateService } from '../i18n/translate.service';
+import type { MessageId } from '../i18n/messages.en';
 
 /**
  * US-F13.1/F13.2: fixed three-region game screen (UI-9/D16): board centre,
@@ -67,6 +69,11 @@ export class GameScreen {
   protected readonly events = inject(GameEventsService);
   // US-F1.1: room presence for the invite card / roster bridge.
   protected readonly room = inject(RoomSessionStore);
+  protected readonly translate = inject(TranslateService);
+
+  protected t(id: MessageId): string {
+    return this.translate.t(id);
+  }
 
   /** Route parameter via withComponentInputBinding: the room topic. */
   readonly topic = input<string>();

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { groupedDeeds, type DeedGroupId, type DeedListEntry } from '../../../domain/game/view/deed-view';
 import type { PlayerId } from '../../../domain/game/player';
 import { BOARD_SPACES } from '../../../domain/board/board-data';
@@ -10,15 +10,26 @@ import type { MessageId } from '../../i18n/messages.en';
  * Side-panel deed list (UI-12): deeds grouped by colour group (stations +
  * utilities merged), read-only, opens the same deed card as board taps (AC-3).
  * Headings and names are translated via the presentation catalog.
+ * US-F13.8: collapsible and collapsed by default.
  */
 @Component({
   selector: 'app-deed-list',
   templateUrl: './deed-list.html',
   styleUrl: './deed-list.css',
+  host: {
+    '[class.deeds--is-collapsed]': 'collapsed()',
+  },
 })
 export class DeedList {
   protected readonly store = inject(GameScreenStore);
   protected readonly translate = inject(TranslateService);
+
+  /** US-F13.8: Collapsed state (collapsed by default). */
+  readonly collapsed = signal(true);
+
+  toggle(): void {
+    this.collapsed.update((c) => !c);
+  }
 
   protected readonly groups = computed(() => groupedDeeds(this.store.snapshot()));
 

@@ -73,7 +73,17 @@
     }
 
     <div class="centre-well" data-test="centre-well" [attr.aria-label]="t('board.centre_well_aria_label')">
-      @if (centreDice(); as dice) {
+      @if (showCentrePlayerInfo()) {
+        <div class="centre-well__players" data-test="centre-players">
+          @for (player of players(); track player.id) {
+            <div class="centre-well__player" [class.centre-well__player--bankrupt]="player.bankrupt">
+              <span class="centre-well__player-glyph" [style.color]="player.mark.colour">{{ player.mark.glyph }}</span>
+              <span class="centre-well__player-name">{{ player.name }}</span>
+              <span class="centre-well__player-cash">{{ formatCash(player.cash) }}</span>
+            </div>
+          }
+        </div>
+      } @else if (centreDice(); as dice) {
         <span class="die" data-test="die-1">{{ dice[0] }}</span>
         <span class="die" data-test="die-2">{{ dice[1] }}</span>
         <span class="dice__total" data-test="dice-total">{{ diceTotal() }}</span>

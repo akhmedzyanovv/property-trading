@@ -3,9 +3,11 @@ import { BOARD_SPACES } from '../../../domain/board/board-data';
 import { SpaceId, type BoardSpace } from '../../../domain/board/space';
 import { APP_TITLE } from '../../../domain/naming';
 import type { BuildingLevel } from '../../../domain/game/game-snapshot';
+import type { PlayerState } from '../../../domain/game/player';
 import { spaceRectCss, tokenAnchor, type BoardPoint } from './board-layout';
 import type { BoardToken } from './board-token';
 import { TranslateService } from '../../i18n/translate.service';
+import { formatGBP } from '../../i18n/format-gbp';
 import type { MessageId } from '../../i18n/messages.en';
 
 /**
@@ -35,6 +37,14 @@ export class BoardSurface {
 
   /** Animated token view-models (bankrupt players never appear). */
   readonly tokens = input<readonly BoardToken[]>([]);
+
+  /** US-F13.10: whether to show player info in the centre well (when side panel collapsed). */
+  readonly showCentrePlayerInfo = input(false);
+  readonly players = input<readonly PlayerState[]>([]);
+
+  protected formatCash(amount: number): string {
+    return formatGBP(amount);
+  }
 
   /** Dice read-out for the centre well (UI-11); null → calm placeholder. */
   readonly centreDice = input<readonly [number, number] | null>(null);

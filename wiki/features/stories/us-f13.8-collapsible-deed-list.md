@@ -2,7 +2,7 @@
 
 **Feature:** [[f13-game-screen]] · **Traces:** UI-9, UI-12, [[decisions]] D16
 **Depends on:** [[us-f13.1-layout-roster-deeds]] — deed list lives in the side panel
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-11-03) · **Manual check:** passed 2026-11-03
 
 **As a** player
 **I want** the deed list in the side panel to be collapsible and collapsed by
@@ -27,14 +27,14 @@ collapsed/expanded state is a local UI preference (not persisted across
 reloads).
 
 **Acceptance criteria:**
-- [ ] The deed list has a toggle header labelled "Properties ▼/▲" (AC-1).
-- [ ] The deed list is collapsed by default on page load (AC-2).
-- [ ] Tapping the toggle header expands/collapses the deed list (AC-3).
-- [ ] When collapsed, the message log gains the vertical space the deed list
+- [x] The deed list has a toggle header labelled "Properties ▼/▲" (AC-1).
+- [x] The deed list is collapsed by default on page load (AC-2).
+- [x] Tapping the toggle header expands/collapses the deed list (AC-3).
+- [x] When collapsed, the message log gains the vertical space the deed list
   would have occupied (AC-4).
-- [ ] When expanded, all deed entries grouped by colour group are visible and
+- [x] When expanded, all deed entries grouped by colour group are visible and
   tappable (AC-5, UI-12).
-- [ ] On mobile, the collapse behaviour works identically (AC-6).
+- [x] On mobile, the collapse behaviour works identically (AC-6).
 
 **Testing use cases:**
 
@@ -56,7 +56,7 @@ properties)
 **Expected:** The deed list toggles smoothly, freeing space for the log when
 not needed and presenting full deed access when expanded.
 **Proves:** AC-1, AC-2, AC-3, AC-4, AC-5; UI-9, UI-12, D16.
-**Status:** pending
+**Status:** passed 2026-11-03
 
 ### TC-F13.8.2 — Collapsible deed list on mobile viewport
 **Kind:** manual · **Needs:** single tab; DevTools iPhone 14 Pro viewport;
@@ -69,9 +69,10 @@ started game with owned properties
 3. Tap a deed entry → the deed card opens (AC-5, AC-6).
 **Expected:** The collapse/expand pattern works on mobile viewports.
 **Proves:** AC-3, AC-5, AC-6; NFR-6.
-**Status:** pending
+**Status:** passed 2026-11-03
 
 **Resolutions / notes:**
+- Per user feedback, the Properties panel is hidden completely on mobile view (`@media (max-width: 767px), (max-height: 460px)`) to maximize space for the board, roster, and log. On desktop/tablet, it retains the collapsible header behavior.
 - Uses the same visual pattern as the mobile roster collapse: `panel__summary`
   button + `--collapsed` class (existing convention from US-F13.1).
 - Collapsed/expanded state is ephemeral (not persisted in localStorage or

@@ -77,11 +77,12 @@ describe('BoardSurface', () => {
     expect(html).not.toMatch(/boardwalk/i);
   });
 
-  it('sets a ≥44px minimum tap target on space buttons via CSS (NFR-6)', () => {
+  it('has no fixed min-* constraints preventing scaling below 44px (US-F13.6, AC-2)', () => {
     render(); // keep a live fixture so component styles stay injected
     const css = compiledRules().join('\n');
-    expect(css).toMatch(/min-inline-size:\s*44px/);
-    expect(css).toMatch(/min-block-size:\s*44px/);
+    expect(css).not.toMatch(/\.space[^{]*\{[^}]*min-inline-size:\s*44px/);
+    expect(css).not.toMatch(/\.space[^{]*\{[^}]*min-block-size:\s*44px/);
+    expect(css).not.toMatch(/\.space[^{]*\{[^}]*min-height:\s*44px/);
   });
 
   it('tints owned spaces with the owner colour and leaves others neutral (AC-2)', () => {
@@ -242,11 +243,45 @@ describe('BoardSurface', () => {
     });
   });
 
-  it('enforces min-inline-size: max-content on .board to prevent mobile overflow (NFR-6, D16)', () => {
+  it('has no min-inline-size: max-content on .board and viewport overflow is hidden (US-F13.6, AC-1, AC-5)', () => {
     render();
-    const boardRule = compiledRules().find((r) => /board\[[^\]]*\]/.test(r) && !r.includes('board-viewport'));
+    const rules = compiledRules();
+    const boardRule = rules.find((r) => /board\[[^\]]*\]/.test(r) && !r.includes('board-viewport'));
     expect(boardRule).toBeDefined();
-    expect(boardRule).toContain('min-inline-size: max-content');
+    expect(boardRule).not.toContain('min-inline-size: max-content');
     expect(boardRule).toContain('box-sizing: border-box');
+    const viewportRule = rules.find((r) => r.includes('board-viewport'));
+    expect(viewportRule).toBeDefined();
+    expect(viewportRule).toContain('overflow: hidden');
+  });
+
+  describe('centre-well player info fallback (US-F13.10)', () => {
+    it('displays player glyph, name, and cash when showCentrePlayerInfo is true (AC-5, AC-8)', () => {
+      const fixture = TestBed.createComponent(BoardSurface);
+      fixture.componentRef.setInput('showCentrePlayerInfo', true);
+      fixture.componentRef.setInput('players', [
+        { id: 0, name: 'Alice', cash: 1450, mark: { glyph: '🎩', colour: 'blue' }, bankrupt: false },
+        { id: 1, name: 'Bob', cash: 200, mark: { glyph: '🚗', colour: 'red' }, bankrupt: false },
+      ]);
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      const playersEl = el.querySelector('[data-test="centre-players"]');
+      expect(playersEl).not.toBeNull();
+      expect(playersEl?.textContent).toContain('Alice');
+      expect(playersEl?.textContent).toContain('£1,450');
+      expect(playersEl?.textContent).toContain('Bob');
+      expect(playersEl?.textContent).toContain('£200');
+    });
+
+    it('reverts to default dice/title content when showCentrePlayerInfo is false (AC-6)', () => {
+      const fixture = TestBed.createComponent(BoardSurface);
+      fixture.componentRef.setInput('showCentrePlayerInfo', false);
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('[data-test="centre-players"]')).toBeNull();
+      expect(el.querySelector('.centre-well__hint')?.textContent).toContain('Property Trading');
+    });
   });
 });

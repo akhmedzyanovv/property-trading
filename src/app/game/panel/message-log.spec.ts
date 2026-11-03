@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { MessageLog, shouldStickToBottom } from './message-log';
+import { MessageLog } from './message-log';
 import { StubGameStateSource, SpyCommandSink, gameScreenProviders } from '../testing/game-screen.providers';
 import { createFixtureSnapshot } from '../../../application/fixture/fixture-snapshot';
 import type { GameSnapshot } from '../../../domain/game/game-snapshot';
@@ -114,25 +114,37 @@ describe('MessageLog', () => {
     expect(items[0].querySelector('.log__tag')).toBeNull(); // never blocking
     expect(items[0].querySelector('.log__text')?.textContent).toContain('£1,500');
   });
-});
 
-/**
- * jsdom has no layout: the anchor decision is asserted through its pure
- * helper; the component wiring asserts on markup/data-test hooks above.
- */
-describe('shouldStickToBottom (pure)', () => {
-  it('sticks while at or within the threshold of the bottom', () => {
-    expect(shouldStickToBottom(1000, 200, 1200)).toBe(true); // exactly at bottom
-    expect(shouldStickToBottom(985, 200, 1200)).toBe(true); // 15px drift ≤ 24
-  });
+  describe('unconditional auto-scroll (US-F13.9)', () => {
+    it('always scrolls to bottom on new log entries (AC-1, AC-4)', () => {
+      const listEl = el().querySelector<HTMLElement>('[data-test="log"]')!;
+      Object.defineProperty(listEl, 'scrollHeight', { configurable: true, value: 500 });
+      listEl.scrollTop = 100; // simulated scrolled up by user
 
-  it('stops sticking once the user scrolled away past the threshold', () => {
-    expect(shouldStickToBottom(900, 200, 1200)).toBe(false); // 100px away
-    expect(shouldStickToBottom(950, 200, 1200, 40)).toBe(false); // 50px > 40
-    expect(shouldStickToBottom(960, 200, 1200, 40)).toBe(true); // 40px ≤ threshold
-  });
+      const base = createFixtureSnapshot('ambient');
+      const updated: GameSnapshot = {
+        ...base,
+        log: [...base.log, {
+          id: 'new-log-entry',
+          kind: 'roll' as const,
+          payload: { kind: 'roll', playerId: 0, dice: [2, 3] as const },
+        }],
+      };
+      source.publish(updated);
+      fixture.detectChanges();
 
-  it('never divides by zero on a not-yet-laid-out feed', () => {
-    expect(shouldStickToBottom(0, 0, 0)).toBe(true);
+      expect(listEl.scrollTop).toBe(500);
+    });
+
+    it('has no conditional scroll logic or scroll binding remaining (TC-F13.9.2, AC-2, AC-3)', () => {
+      // Introspect component prototype and properties
+      const instance = fixture.componentInstance as unknown as Record<string, unknown>;
+      expect(instance['stuck']).toBeUndefined();
+      expect(instance['onScroll']).toBeUndefined();
+      expect(instance['shouldStickToBottom']).toBeUndefined();
+
+      const log = el().querySelector('[data-test="log"]');
+      expect(log?.getAttribute('onscroll')).toBeNull();
+    });
   });
 });

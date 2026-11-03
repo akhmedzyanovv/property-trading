@@ -2,7 +2,7 @@
 
 **Feature:** [[f13-game-screen]] · **Traces:** UI-9, NFR-6, [[decisions]] D16
 **Depends on:** [[us-f13.1-layout-roster-deeds]] · [[us-f13.2-board-token-animation]] — layout regions + board surface
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-11-03) · **Manual check:** passed 2026-11-03
 
 **As a** player on any device
 **I want** the board to scale down to fit my viewport without scrollbars
@@ -24,16 +24,16 @@ should be `hidden` (or the board should simply never exceed the viewport).
 This is a CSS-only change with no engine or state impact (NFR-2 preserved).
 
 **Acceptance criteria:**
-- [ ] The `.board` element has no `min-inline-size: max-content` rule (AC-1).
-- [ ] Board spaces have no fixed `min-*` constraints that prevent the board
+- [x] The `.board` element has no `min-inline-size: max-content` rule (AC-1).
+- [x] Board spaces have no fixed `min-*` constraints that prevent the board
   from shrinking below their natural size (AC-2).
-- [ ] On an iPhone 14 Pro viewport (393 × 852 px portrait) the board fits
+- [x] On an iPhone 14 Pro viewport (393 × 852 px portrait) the board fits
   within the viewport with no horizontal or vertical scrollbar (AC-3).
-- [ ] On a desktop viewport (≥1280 px) the board renders at its max size
+- [x] On a desktop viewport (≥1280 px) the board renders at its max size
   (`44rem`) with no visual regression from the current layout (AC-4).
-- [ ] No `overflow: auto` or `overflow: scroll` is applied to any ancestor of
+- [x] No `overflow: auto` or `overflow: scroll` is applied to any ancestor of
   the board that would produce scrollbars when the board scales (AC-5).
-- [ ] All board spaces remain tappable and deed views open correctly at the
+- [x] All board spaces remain tappable and deed views open correctly at the
   scaled-down size (AC-6).
 
 **Testing use cases:**
@@ -56,7 +56,7 @@ This is a CSS-only change with no engine or state impact (NFR-2 preserved).
 **Expected:** The board scales down proportionally to fit any mobile viewport
 without producing scrollbars or losing interactivity.
 **Proves:** AC-1, AC-2, AC-3, AC-5, AC-6; UI-9, NFR-6, D16(8).
-**Status:** pending
+**Status:** passed 2026-11-03
 
 ### TC-F13.6.2 — Desktop board renders at max size with no regression
 **Kind:** manual · **Needs:** single tab; desktop viewport ≥1280 px
@@ -72,7 +72,7 @@ without producing scrollbars or losing interactivity.
 **Expected:** Desktop layout is visually identical to the pre-change state at
 large viewports and degrades smoothly on resize.
 **Proves:** AC-4, AC-5; UI-9.
-**Status:** pending
+**Status:** passed 2026-11-03
 
 **Resolutions / notes:**
 - This story supersedes the `min-inline-size: max-content` fix added in

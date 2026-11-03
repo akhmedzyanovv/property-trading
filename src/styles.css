@@ -22,6 +22,47 @@ svg.art {
   stroke-linejoin: round;
 }
 
+.building {
+  position: absolute;
+  top: calc(22% + 1px);
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.building__house,
+.building--hotel {
+  width: 0.55rem;
+  height: 0.42rem;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.building__house {
+  background: var(--color-ok);
+  clip-path: polygon(50% 0, 100% 45%, 100% 100%, 0 100%, 0 45%);
+}
+
+.building--hotel {
+  background: var(--color-danger);
+  clip-path: polygon(50% 0, 100% 30%, 100% 100%, 0 100%, 0 30%);
+}
+
+.jail-zone {
+  position: absolute;
+  pointer-events: none;
+  border: 1px dashed var(--color-line-strong);
+}
+
+.jail-zone--bars {
+  inset: 6% 6% 50% 50%;
+}
+
+.jail-zone--visiting {
+  inset: 50% 50% 6% 6%;
+}
+
 /* US-F13.1: global design tokens for the game screen (UI-9, D16). */
 :root {
   color-scheme: light;
@@ -78,6 +119,12 @@ button {
   font-family: inherit;
   font-size: 0.95rem;
   line-height: 1.25;
+}
+
+dialog,
+dialog:focus,
+dialog:focus-visible {
+  outline: none;
 }
 
 html,

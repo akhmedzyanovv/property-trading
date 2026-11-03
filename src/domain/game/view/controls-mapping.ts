@@ -2,6 +2,7 @@ import type { GameSnapshot, Outcome, TurnInfo } from '../game-snapshot';
 import type { PlayerId } from '../player';
 import { TITLE_DEEDS } from '../../board/board-data';
 import type { SpaceId } from '../../board/space';
+import { canDeclareBankruptcy } from '../debt/insolvency-rules';
 
 /**
  * US-F13.3 — binding state → available-controls mapping (UI-14, NFR-5).
@@ -33,6 +34,7 @@ export type ControlId =
   | 'reject-trade'
   | 'settlement'
   | 'insolvency'
+  | 'declare-bankruptcy'
   | 'accept-settlement'
   | 'reject-settlement'
   | 'counter-settlement'
@@ -52,7 +54,9 @@ export type ReasonCode =
   | 'auction-passed'
   | 'auction-waiting-slot'
   | 'roll-off-already-rolled'
-  | 'roll-off-tied-only';
+  | 'roll-off-tied-only'
+  | 'buildings-must-be-liquidated'
+  | 'not-insolvent';
 
 export interface ReasonView {
   readonly code: ReasonCode;
@@ -101,7 +105,7 @@ const ALL: ReadonlySet<ControlId> = new Set<ControlId>([
   'roll', 'buy', 'decline-buy', 'bid', 'pass', 'pay-jail', 'use-goojf',
   'build-sell', 'build', 'sell', 'trade', 'mortgage-lift', 'mortgage', 'lift-mortgage',
   'accept-trade', 'reject-trade',
-  'settlement', 'insolvency', 'accept-settlement', 'reject-settlement',
+  'settlement', 'insolvency', 'declare-bankruptcy', 'accept-settlement', 'reject-settlement',
   'counter-settlement', 'pay-debt', 'winner-screen', 'close-room',
 ]);
 
@@ -322,6 +326,13 @@ export function deriveControls(state: GameSnapshot, me: PlayerId): ControlsView 
       const controls: ControlView[] = [];
       if (meIsDebtor) {
         controls.push(control('settlement'), control('insolvency'));
+        const check = canDeclareBankruptcy(state, me);
+        controls.push(
+          control(
+            'declare-bankruptcy',
+            check.allowed ? undefined : { code: check.reason as ReasonCode },
+          ),
+        );
       } else if (meIsCreditor) {
         controls.push(
           control('accept-settlement'),

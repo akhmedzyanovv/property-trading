@@ -1,4 +1,5 @@
-import type { GameSnapshot } from '../game-snapshot';
+import type { GameSnapshot, Outcome } from '../game-snapshot';
+import type { PlayerId } from '../player';
 
 /**
  * US-F3.2 — the turn-finalization reducer tail (FR-D2/FR-D5): concludes the
@@ -45,7 +46,24 @@ export function concludeLanding(state: GameSnapshot, rolledDoubles: boolean): Ga
   if (turn === null) {
     throw new Error('no turn is active — a landing conclusion needs a decided turn');
   }
-  if (rolledDoubles) {
+  const activePlayers = state.players.filter((p) => !p.bankrupt);
+  if (activePlayers.length <= 1) {
+    const outcome: Outcome | null =
+      activePlayers.length === 1 ? { winner: activePlayers[0].id } : null;
+    return {
+      ...state,
+      outcome,
+      turn: {
+        player: activePlayers[0]?.id ?? turn.player,
+        phase: 'turn-ended',
+        doublesRollAgain: false,
+        doublesCount: 0,
+      },
+    };
+  }
+
+  const actingPlayer = state.players.find((p) => p.id === turn.player);
+  if (rolledDoubles && actingPlayer && !actingPlayer.bankrupt) {
     // FR-D2: doubles grant another roll — the same seat stays active (NFR-5).
     const next: GameSnapshot['turn'] = {
       player: turn.player,
@@ -55,8 +73,16 @@ export function concludeLanding(state: GameSnapshot, rolledDoubles: boolean): Ga
     };
     return { ...state, turn: next };
   }
+
+  // Advance clockwise to next non-bankrupt player
+  const n = state.players.length;
+  let nextPlayerId = (turn.player + 1) % n;
+  while (state.players.find((p) => p.id === nextPlayerId)?.bankrupt) {
+    nextPlayerId = (nextPlayerId + 1) % n;
+  }
+
   const next: GameSnapshot['turn'] = {
-    player: (turn.player + 1) % state.players.length,
+    player: nextPlayerId as PlayerId,
     phase: 'awaiting-roll',
     doublesRollAgain: false,
     doublesCount: 0, // rotation resets the consecutive-doubles counter (F3.3 headroom)

@@ -217,6 +217,10 @@ export class SettlementComponent {
     this.sink.submit('pay-debt');
   }
 
+  protected openInsolvency(): void {
+    this.overlay.open('insolvency');
+  }
+
   protected close(): void {
     this.overlay.close();
   }

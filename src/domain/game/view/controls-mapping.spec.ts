@@ -214,6 +214,23 @@ describe('US-F13.3 controls mapping', () => {
     const debtor = snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2, amount: 100, rolledDoubles: false } });
     expect(enabled(debtor)).toEqual(expect.arrayContaining(['settlement', 'insolvency', 'build-sell', 'mortgage-lift']));
     expect(controlOf(debtor, 'roll')?.reason?.code).toBe('debt-resolution-in-progress');
+    expect(controlOf(debtor, 'declare-bankruptcy')?.disabled).toBe(true);
+    expect(controlOf(debtor, 'declare-bankruptcy')?.reason?.code).toBe('not-insolvent');
+
+    const insolventDebtor = snapshot({
+      players: [{ ...ALICE, cash: 10 }, CHIARA, DARIO],
+      flow: { kind: 'debt-resolution', debtor: 0, creditor: 2, amount: 100, rolledDoubles: false },
+    });
+    expect(controlOf(insolventDebtor, 'declare-bankruptcy')?.disabled).toBe(false);
+
+    const withBuildings = snapshot({
+      players: [{ ...ALICE, cash: 10 }, CHIARA, DARIO],
+      flow: { kind: 'debt-resolution', debtor: 0, creditor: 2, amount: 100, rolledDoubles: false },
+      ownership: { 1: 0 },
+      buildings: { 1: 1 },
+    });
+    expect(controlOf(withBuildings, 'declare-bankruptcy')?.disabled).toBe(true);
+    expect(controlOf(withBuildings, 'declare-bankruptcy')?.reason?.code).toBe('buildings-must-be-liquidated');
 
     const creditor = snapshot({ flow: { kind: 'debt-resolution', debtor: 2, creditor: 0, amount: 100, rolledDoubles: false } });
     expect(enabled(creditor)).toEqual(

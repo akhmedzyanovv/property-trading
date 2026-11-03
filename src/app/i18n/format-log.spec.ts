@@ -409,4 +409,56 @@ describe('formatLogEntry (US-F15.1, US-F6.1)', () => {
     expect(formatted).toContain('mortgaged — no rent due');
     expect(formatted).toBe('Old Kent Road is mortgaged — no rent due.');
   });
+
+  it('formats debt events (pending, settled, bankrupt per D15 / US-F11.2)', () => {
+    const pendingEntry: LogEntry = {
+      id: 'debt-1',
+      kind: 'debt',
+      players: [0, 1],
+      payload: {
+        kind: 'debt',
+        event: 'pending',
+        debtorId: 0,
+        creditorId: 1,
+        amount: 100,
+      },
+    };
+    expect(formatLogEntry(pendingEntry, players, t)).toBe(
+      'Alice owes Bob £100 — settlement pending.',
+    );
+
+    const settledEntry: LogEntry = {
+      id: 'debt-2',
+      kind: 'debt',
+      players: [0, 1],
+      payload: {
+        kind: 'debt',
+        event: 'settled',
+        debtorId: 0,
+        amount: 100,
+      },
+    };
+    expect(formatLogEntry(settledEntry, players, t)).toBe(
+      'Alice settled his £100 debt — the claim closed.',
+    );
+
+    const bankruptEntry: LogEntry = {
+      id: 'debt-3',
+      kind: 'debt',
+      players: [0, 1],
+      payload: {
+        kind: 'debt',
+        event: 'bankrupt',
+        debtorId: 0,
+        creditorId: 1,
+        amount: 100,
+        forcedSaleValue: 40,
+        cash: 10,
+        mortgageTotal: 30,
+      },
+    };
+    expect(formatLogEntry(bankruptEntry, players, t)).toBe(
+      'Alice declared bankruptcy on £100 debt to Bob (forced-sale valuation £40: cash £10, mortgages £30).',
+    );
+  });
 });

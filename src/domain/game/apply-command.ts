@@ -18,6 +18,7 @@ import { applyCounterSettlement } from './debt/apply-counter-settlement';
 import { applyAcceptSettlement } from './debt/apply-accept-settlement';
 import { applyRejectSettlement } from './debt/apply-reject-settlement';
 import { applyPayDebt } from './debt/apply-pay-debt';
+import { applyDeclareBankruptcy } from './debt/apply-declare-bankruptcy';
 
 /**
  * US-F2.3/F3.1/F4.1/F4.2 — the engine command dispatcher, state-based: the same 'roll'
@@ -78,6 +79,8 @@ export function applyCommand(state: GameSnapshot, command: GameCommand): GameSna
       return applyRejectSettlement(state, command);
     case 'pay-debt':
       return applyPayDebt(state, command);
+    case 'declare-bankruptcy':
+      return applyDeclareBankruptcy(state, command);
     default: {
       const kind = (command as { readonly kind: string }).kind;
       throw new Error(`unknown command kind: ${kind}`);

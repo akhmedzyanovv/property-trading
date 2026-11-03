@@ -1,0 +1,186 @@
+.insolvency-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--surface-card, #ffffff);
+  border-radius: 8px;
+  max-width: 640px;
+  width: 100%;
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+
+.insolvency-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.insolvency-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-family: var(--font-display, serif);
+}
+
+.close-button {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.insolvency-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: #f8f9fa;
+  border-radius: 6px;
+}
+
+.debt-amount {
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: #c92a2a;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem;
+  background: #f1f3f5;
+  border-radius: 4px;
+}
+
+.metric-card.highlight {
+  background: #e7f5ff;
+}
+
+.metric-card.alert {
+  background: #ffe3e3;
+  color: #c92a2a;
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  color: #495057;
+}
+
+.metric-val {
+  font-weight: 700;
+  font-size: 1rem;
+  font-family: var(--font-numeric, monospace);
+}
+
+.action-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.action-section h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.empty-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #868e96;
+  font-style: italic;
+}
+
+.liquidation-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.liquidation-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0.6rem;
+  background: #f8f9fa;
+  border-radius: 4px;
+}
+
+.item-name {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.item-refund, .item-mortgage {
+  font-size: 0.85rem;
+  color: #2b8a3e;
+  font-family: var(--font-numeric, monospace);
+}
+
+.insolvency-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.btn {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-sell, .btn-mortgage {
+  background: #228be6;
+  color: #fff;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.btn-pay {
+  background: #40c057;
+  color: #fff;
+}
+
+.btn-secondary {
+  background: #e9ecef;
+  color: #495057;
+}
+
+.btn-bankruptcy {
+  background: #fa5252;
+  color: #fff;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.refusal-hint {
+  font-size: 0.8rem;
+  color: #e03131;
+  margin: 0;
+  text-align: center;
+}
+
+.view-bystander {
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 6px;
+  text-align: center;
+}

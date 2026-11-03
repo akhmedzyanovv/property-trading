@@ -684,5 +684,36 @@ describe('GameSession auction submission (US-F4.2 / FR-E2)', () => {
       expect(s.snapshot().players[0].cash).toBe(50);
       expect(s.snapshot().players[1].cash).toBe(300);
     });
+
+    it('submits declare-bankruptcy when debtor is insolvent', () => {
+      const diceSource = new FixedDiceSource();
+      const s = new GameSession(diceSource);
+      s.start(defaultRoster(2), 0, TOPIC);
+
+      const insolventState: GameSnapshot = {
+        ...s.snapshot(),
+        players: [
+          { id: 0, name: 'Alice', mark: { colour: 'red', glyph: 'A' }, cash: 10, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+          { id: 1, name: 'Bob', mark: { colour: 'blue', glyph: 'B' }, cash: 200, inJail: false, jailTurns: 0, goojfCards: 0, goojfHeld: [], bankrupt: false },
+        ],
+        ownership: {},
+        buildings: {},
+        turn: { player: 0, phase: 'awaiting-roll', doublesCount: 0, doublesRollAgain: false },
+        flow: {
+          kind: 'debt-resolution',
+          debtor: 0,
+          creditor: 1,
+          amount: 100,
+          rolledDoubles: false,
+        },
+      };
+
+      rehydrate(s, insolventState, 0);
+      s.submit('declare-bankruptcy');
+
+      expect(s.snapshot().flow).toBeNull();
+      expect(s.snapshot().players[0].bankrupt).toBe(true);
+      expect(s.snapshot().outcome).toEqual({ winner: 1 });
+    });
   });
 });

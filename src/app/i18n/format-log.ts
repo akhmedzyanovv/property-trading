@@ -156,6 +156,16 @@ export function formatLogEntry(
     }
 
     case 'debt':
+      if (payload.event === 'bankrupt') {
+        return t('log.debt_bankrupt', {
+          debtor: nameOf(payload.debtorId),
+          creditor: payload.creditorId === 'bank' ? t('common.bank') : nameOf(payload.creditorId),
+          amount: formatGBP(payload.amount),
+          forcedSaleValue: formatGBP(payload.forcedSaleValue),
+          cash: formatGBP(payload.cash),
+          mortgageTotal: formatGBP(payload.mortgageTotal),
+        });
+      }
       return payload.event === 'settled'
         ? t('log.debt_settled', {
             name: nameOf(payload.debtorId),

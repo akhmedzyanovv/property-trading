@@ -17,6 +17,8 @@ export type DebtRefusalReason =
   | 'invalid-valuation'
   | 'duplicate-property'
   | 'insufficient-cash-to-pay'
+  | 'buildings-must-be-liquidated'
+  | 'not-insolvent'
   | TradePropertyRefusalReason;
 
 export function canProposeSettlement(

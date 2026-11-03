@@ -17,7 +17,7 @@ import { BuyOfferComponent } from './game/overlays/buy-offer/buy-offer.component
 import { TradeOfferComposerComponent } from './game/overlays/trade-offer/trade-offer-composer.component';
 import { JailComponent } from './game/overlays/jail/jail.component';
 import { SettlementComponent } from './game/overlays/settlement/settlement.component';
-import { InsolvencyStub } from './game/overlays/situation-stubs/insolvency-stub';
+import { InsolvencyWizardComponent } from './game/overlays/insolvency/insolvency-wizard.component';
 import { SITUATION_OVERLAYS } from './core/game/overlay/situation-overlay.token';
 import { RoomSession } from '../application/room/room-session';
 import { MeshSync } from '../application/game/mesh-sync';
@@ -136,7 +136,7 @@ export const appConfig: ApplicationConfig = {
         'jail': JailComponent,
         'trade': TradeOfferComposerComponent,
         'settlement': SettlementComponent,
-        'insolvency': InsolvencyStub,
+        'insolvency': InsolvencyWizardComponent,
       } satisfies Record<SituationKind, unknown>,
     },
     // US-F12.1: shared mesh transport and timer port

@@ -1,7 +1,14 @@
 <div class="settlement-dialog" role="dialog" [attr.aria-label]="translate.t('settlement.title')">
   <div class="settlement-header">
     <h2 class="settlement-title">{{ translate.t('settlement.title') }}</h2>
-    <button type="button" class="close-button" (click)="close()" [attr.aria-label]="translate.t('settlement.close')">×</button>
+    <div class="header-actions">
+      @if (isDebtor()) {
+        <button type="button" class="btn btn-secondary switch-wizard-btn" (click)="openInsolvency()">
+          {{ translate.t('settlement.switch_to_insolvency') }}
+        </button>
+      }
+      <button type="button" class="close-button" (click)="close()" [attr.aria-label]="translate.t('settlement.close')">×</button>
+    </div>
   </div>
 
   @if (flow(); as currentFlow) {

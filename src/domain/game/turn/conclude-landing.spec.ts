@@ -131,6 +131,36 @@ describe('US-F3.2 concludeLanding — purity and guards', () => {
     expect(changed).toEqual(['turn']);
     expect(after.positions[2]).toBe(0 as SpaceId); // tokens untouched
   });
+
+  it('skips bankrupt players when rotating turn', () => {
+    const base = started(3, 0);
+    const withBankrupt: GameSnapshot = {
+      ...base,
+      players: [
+        base.players[0],
+        { ...base.players[1], bankrupt: true },
+        base.players[2],
+      ],
+    };
+    const after = concludeLanding(withBankrupt, false);
+    expect(after.turn?.player).toBe(2);
+    expect(after.turn?.phase).toBe('awaiting-roll');
+  });
+
+  it('sets outcome with winner when only 1 active player remains (FR-M4)', () => {
+    const base = started(3, 0);
+    const withTwoBankrupt: GameSnapshot = {
+      ...base,
+      players: [
+        base.players[0],
+        { ...base.players[1], bankrupt: true },
+        { ...base.players[2], bankrupt: true },
+      ],
+    };
+    const after = concludeLanding(withTwoBankrupt, false);
+    expect(after.outcome).toEqual({ winner: 0 });
+    expect(after.turn?.phase).toBe('turn-ended');
+  });
 });
 
 /** Recursively freezes (strict-mode violation detector for accidental mutation). */

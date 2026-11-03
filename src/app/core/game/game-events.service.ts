@@ -100,7 +100,7 @@ export class GameEventsService {
     if (this.overlay.kind() === 'trade' && snapshot.flow?.kind !== 'trade-offer') {
       this.overlay.close();
     }
-    if (this.overlay.kind() === 'settlement' && snapshot.flow?.kind !== 'debt-resolution') {
+    if ((this.overlay.kind() === 'settlement' || this.overlay.kind() === 'insolvency') && snapshot.flow?.kind !== 'debt-resolution') {
       this.overlay.close();
     }
     this.lastSituation = next;
@@ -118,7 +118,9 @@ export class GameEventsService {
   /** Toasts a freshly actionable situation; auto-opens UI-5/UI-7/FR-E1. */
   private onSituation(kind: SituationKind, snapshot: GameSnapshot): void {
     this.push(kind, this.situationText(kind, snapshot));
-    if (kind === 'jail' || kind === 'settlement' || kind === 'buy-offer') this.overlay.open(kind);
+    if (kind === 'jail' || kind === 'settlement' || kind === 'buy-offer' || kind === 'insolvency') {
+      this.overlay.open(kind);
+    }
   }
 
   /** Service-local copy, name-derived from the snapshot's player names via TranslateService. */
@@ -127,6 +129,7 @@ export class GameEventsService {
     const nameOf = (id: PlayerId): string =>
       snapshot.players.find((p) => p.id === id)?.name ?? 'the player';
     switch (kind) {
+      case 'insolvency':
       case 'settlement': {
         const flow = snapshot.flow;
         return flow?.kind === 'debt-resolution' && flow.debtor === me
@@ -158,8 +161,6 @@ export class GameEventsService {
         }
         return this.translate.t('toast.trade_default');
       }
-      case 'insolvency':
-        return this.translate.t('toast.insolvency');
     }
   }
 

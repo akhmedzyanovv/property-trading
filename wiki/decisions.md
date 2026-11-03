@@ -50,6 +50,7 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-30 | Mortgaged deeds may travel both directions in one trade; each buyer makes their own independent FR-L4 choice — recipient at accept, initiator at confirm (user Q&A) | [[business-requirements]] FR-L4, UI-3 (D39) |
 | 2026-10-30 | The FR-L4 (a)/(b) choice is one batch choice per buyer per trade covering every mortgaged deed that buyer receives; per-deed separate choices are not offered (user Q&A) | [[business-requirements]] FR-L4, UI-3 (D40) |
 | 2026-10-30 | A mortgage-state change between trade accept and confirm refuses the confirmation (`mortgage-state-changed`); the offer must be re-composed (user Q&A) | [[business-requirements]] FR-L4, UI-3, D17 (D41) |
+| 2026-11-03 | Bank-debt escalation posture (auto-open insolvency wizard) and bankruptcy boundary (defer deed auctions to F11.3 and asset handover to F11.4) | [[us-f11.2-insolvency-wizard]] (D42) |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -496,6 +497,18 @@ referenced from [[business-requirements]].
   re-compose the offer against the deed's new state. The executed pricing is
   never silently re-based on a post-negotiation state, and no balances move.
   Traces: [[business-requirements]] FR-L4, UI-3, D17.
+
+- **D42 — Bank-debt escalation posture and bankruptcy boundary (2026-11-03).**
+  1. Escalated debts owed to the Bank (`creditor === 'bank'`, e.g. taxes, auto-fine)
+  auto-open the insolvency wizard (UI-8) directly; property proposals cannot be
+  negotiated with the Bank (FR-N1, FR-K4). Player debts open the settlement dialog
+  (UI-5) with a switch to the insolvency wizard.
+  2. Declaring bankruptcy validates `forced-sale value < debt` (D15), sets
+  `debtor.bankrupt = true`, logs the D15 valuation, and clears the debt flow.
+  Post-declaration Bank deed auctions are owned by US-F11.3 and player creditor
+  asset transfer (with 10% mortgage fee and lift choice) is owned by US-F11.4.
+  Traces: [[us-f11.2-insolvency-wizard]], [[us-f11.3-bankruptcy-to-bank]],
+  [[us-f11.4-bankruptcy-to-player]], UI-8, FR-M1, D13, D15.
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

@@ -210,6 +210,8 @@ export class GameSession implements GameStateSource, CommandSink {
       command = { kind: 'reject-settlement', playerId: me };
     } else if (controlId === 'pay-debt') {
       command = { kind: 'pay-debt', playerId: me };
+    } else if (controlId === 'declare-bankruptcy') {
+      command = { kind: 'declare-bankruptcy', playerId: me };
     } else {
       throw new Error(`command "${controlId}" is not implemented yet — it lands with its own story (F4/…)`);
     }

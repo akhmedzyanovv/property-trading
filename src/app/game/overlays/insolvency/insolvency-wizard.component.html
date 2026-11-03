@@ -1,0 +1,139 @@
+<div class="insolvency-dialog" role="dialog" [attr.aria-label]="translate.t('insolvency.title')">
+  <div class="insolvency-header">
+    <h2 class="insolvency-title">{{ translate.t('insolvency.title') }}</h2>
+    <button type="button" class="close-button" (click)="close()" [attr.aria-label]="translate.t('insolvency.close')">×</button>
+  </div>
+
+  @if (flow(); as currentFlow) {
+    <div class="insolvency-summary">
+      <div class="debt-callout">
+        <span class="debt-amount">
+          {{ translate.t('insolvency.debt_owed', { amount: formatMoney(currentFlow.amount) }) }}
+        </span>
+      </div>
+      <div class="parties">
+        <span class="debtor-name">{{ translate.t('insolvency.debtor_label', { name: debtor()?.name ?? '' }) }}</span>
+        <span class="separator">→</span>
+        <span class="creditor-name">{{ translate.t('insolvency.creditor_label', { name: creditor()?.name ?? '' }) }}</span>
+      </div>
+    </div>
+
+    @if (!isDebtor()) {
+      <div class="view-bystander">
+        <p class="status-message">
+          {{ translate.t('insolvency.bystander_status', { debtor: debtor()?.name ?? '', creditor: creditor()?.name ?? '' }) }}
+        </p>
+      </div>
+    } @else {
+      @if (valuation(); as val) {
+        <!-- Financial valuation breakdown cards per D15 -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">{{ translate.t('insolvency.cash') }}</span>
+            <span class="metric-val">{{ formatMoney(val.cash) }}</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">{{ translate.t('insolvency.mortgage_total') }}</span>
+            <span class="metric-val">{{ formatMoney(val.mortgageTotal) }}</span>
+          </div>
+          <div class="metric-card highlight">
+            <span class="metric-label">{{ translate.t('insolvency.forced_sale_value') }}</span>
+            <span class="metric-val">{{ formatMoney(val.forcedSaleValue) }}</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">{{ translate.t('insolvency.buildings_total') }}</span>
+            <span class="metric-val">{{ formatMoney(val.buildingRefundTotal) }}</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">{{ translate.t('insolvency.total_potential') }}</span>
+            <span class="metric-val">{{ formatMoney(val.totalPotentialValue) }}</span>
+          </div>
+          <div class="metric-card" [class.alert]="val.shortfall > 0">
+            <span class="metric-label">{{ translate.t('insolvency.shortfall') }}</span>
+            <span class="metric-val">{{ formatMoney(val.shortfall) }}</span>
+          </div>
+        </div>
+
+        <!-- Action 1: Sell buildings at half price -->
+        <div class="action-section">
+          <h3>{{ translate.t('insolvency.section_buildings') }}</h3>
+          @if (val.buildings.length === 0) {
+            <p class="empty-note">{{ translate.t('insolvency.no_buildings') }}</p>
+          } @else {
+            <ul class="liquidation-list">
+              @for (b of val.buildings; track b.spaceId) {
+                <li class="liquidation-row">
+                  <span class="item-name">{{ b.name }} ({{ b.count }})</span>
+                  <span class="item-refund">+{{ formatMoney(b.refundPerUnit) }} each</span>
+                  <button
+                    type="button"
+                    class="btn btn-sell"
+                    [disabled]="!canSellSite(b.spaceId)"
+                    (click)="sellBuilding(b.spaceId)"
+                  >
+                    {{ translate.t('insolvency.sell_building', { amount: formatMoney(b.refundPerUnit) }) }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        <!-- Action 2: Mortgage properties -->
+        <div class="action-section">
+          <h3>{{ translate.t('insolvency.section_mortgages') }}</h3>
+          @if (val.unmortgagedProperties.length === 0) {
+            <p class="empty-note">{{ translate.t('insolvency.no_properties') }}</p>
+          } @else {
+            <ul class="liquidation-list">
+              @for (p of val.unmortgagedProperties; track p.spaceId) {
+                <li class="liquidation-row">
+                  <span class="item-name">{{ p.name }}</span>
+                  <span class="item-mortgage">+{{ formatMoney(p.mortgageValue) }}</span>
+                  <button
+                    type="button"
+                    class="btn btn-mortgage"
+                    [disabled]="!canMortgage(p.spaceId)"
+                    (click)="mortgageProp(p.spaceId)"
+                  >
+                    {{ translate.t('insolvency.mortgage_property', { amount: formatMoney(p.mortgageValue) }) }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        <!-- Footer Resolution Buttons -->
+        <div class="insolvency-actions">
+          @if (canPayInFull()) {
+            <button type="button" class="btn btn-pay" (click)="payDebt()">
+              {{ translate.t('insolvency.pay_debt_button', { amount: formatMoney(currentFlow.amount) }) }}
+            </button>
+          }
+
+          @if (currentFlow.creditor !== 'bank') {
+            <button type="button" class="btn btn-secondary" (click)="switchToSettlement()">
+              {{ translate.t('insolvency.switch_to_settlement') }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="btn btn-bankruptcy"
+            [disabled]="!canDeclare()"
+            (click)="declareBankruptcy()"
+          >
+            {{ translate.t('insolvency.declare_bankruptcy_button') }}
+          </button>
+
+          @if (!canDeclare() && bankruptcyCheck(); as check) {
+            @if (!check.allowed) {
+              <p class="refusal-hint">{{ refusalReasonText(check.reason) }}</p>
+            }
+          }
+        </div>
+      }
+    }
+  }
+</div>

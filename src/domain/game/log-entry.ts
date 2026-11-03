@@ -221,7 +221,18 @@ export interface DebtPendingPayload {
   readonly amount: number;
 }
 
-export type DebtLogPayload = DebtSettledPayload | DebtPendingPayload;
+export interface DebtBankruptcyPayload {
+  readonly kind: 'debt';
+  readonly event: 'bankrupt';
+  readonly debtorId: PlayerId;
+  readonly creditorId: PlayerId | 'bank';
+  readonly amount: number;
+  readonly forcedSaleValue: number;
+  readonly cash: number;
+  readonly mortgageTotal: number;
+}
+
+export type DebtLogPayload = DebtSettledPayload | DebtPendingPayload | DebtBankruptcyPayload;
 
 export interface SetupStartedPayload {
   readonly kind: 'setup';

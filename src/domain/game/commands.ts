@@ -143,6 +143,12 @@ export interface PayDebtCommand {
   readonly playerId: PlayerId;
 }
 
+/** US-F11.2 — debtor declares bankruptcy when forced-sale value cannot cover debt (FR-M1, D15). */
+export interface DeclareBankruptcyCommand {
+  readonly kind: 'declare-bankruptcy';
+  readonly playerId: PlayerId;
+}
+
 /**
  * The full engine command family. Dispatch is state-based (`applyCommand`
  * inspects the snapshot, not the kind): the same 'roll' family already serves
@@ -167,4 +173,5 @@ export type GameCommand =
   | CounterSettlementCommand
   | AcceptSettlementCommand
   | RejectSettlementCommand
-  | PayDebtCommand;
+  | PayDebtCommand
+  | DeclareBankruptcyCommand;

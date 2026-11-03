@@ -129,4 +129,68 @@ describe('BuildSellPanel Component (US-F8.2, US-F8.4, US-F8.6)', () => {
       'Must build evenly across the group',
     );
   });
+
+  it('disables build button and displays reason when a site in group is mortgaged (US-F10.4 AC-1)', () => {
+    const current = store.snapshot();
+    const customSnapshot: GameSnapshot = {
+      ...current,
+      ownership: { 1: 0, 3: 0 },
+      mortgaged: { 1: true },
+      buildings: {},
+      buildingStock: { houses: 32, hotels: 12 },
+    };
+    harness.source.publish(customSnapshot);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const siteRows = el.querySelectorAll('.build-sell-site');
+    const site1BuildBtn = siteRows[0].querySelector('.build-sell-btn--build') as HTMLButtonElement;
+    const site3BuildBtn = siteRows[1].querySelector('.build-sell-btn--build') as HTMLButtonElement;
+
+    expect(site1BuildBtn.disabled).toBe(true);
+    expect(site3BuildBtn.disabled).toBe(true);
+    expect(siteRows[0].querySelector('.build-sell-site__reason')?.textContent).toContain(
+      'A site in this group is mortgaged',
+    );
+    expect(siteRows[1].querySelector('.build-sell-site__reason')?.textContent).toContain(
+      'A site in this group is mortgaged',
+    );
+  });
+
+  it('enables build button immediately when mortgage is lifted in snapshot (US-F10.4 AC-2)', () => {
+    // 1. Initial state: site 1 is mortgaged
+    const current = store.snapshot();
+    const mortgagedSnapshot: GameSnapshot = {
+      ...current,
+      ownership: { 1: 0, 3: 0 },
+      mortgaged: { 1: true },
+      buildings: {},
+      buildingStock: { houses: 32, hotels: 12 },
+    };
+    harness.source.publish(mortgagedSnapshot);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const site1BuildBtnBefore = el.querySelector('.build-sell-btn--build') as HTMLButtonElement;
+    expect(site1BuildBtnBefore.disabled).toBe(true);
+
+    // 2. Snapshot update: mortgage lifted
+    const unmortgagedSnapshot: GameSnapshot = {
+      ...current,
+      ownership: { 1: 0, 3: 0 },
+      mortgaged: {},
+      buildings: {},
+      buildingStock: { houses: 32, hotels: 12 },
+    };
+    harness.source.publish(unmortgagedSnapshot);
+    fixture.detectChanges();
+
+    const site1BuildBtnAfter = el.querySelector('.build-sell-btn--build') as HTMLButtonElement;
+    expect(site1BuildBtnAfter.disabled).toBe(false);
+    expect(site1BuildBtnAfter.textContent).toContain('Build House (+£50)');
+
+    site1BuildBtnAfter.click();
+    expect(commandSink.submitted).toContain('build');
+    expect(commandSink.payloads).toEqual(expect.arrayContaining([{ spaceId: 1 }]));
+  });
 });

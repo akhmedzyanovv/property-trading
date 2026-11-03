@@ -2,7 +2,7 @@
 
 **Feature:** [[f10-mortgages]] · **Traces:** FR-L5, FR-J1, FR-J5, FR-F2
 **Depends on:** [[us-f10.2-lift-mortgage]] · [[us-f08.1-even-build-complete-group]] · [[us-f05.1-site-rent-doubling]] — building re-enabled; doubled rent resumes
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-11-03) · **Manual check:** passed 2026-11-03
 
 **As an** owner of a previously mortgaged colour group
 **I want** building to be possible again at full prices once every Site of that
@@ -18,13 +18,13 @@ normal prices — no extra action, no re-registration of the group. Stock and
 evenness rules are the unchanged FR-J2/FR-J5 rules from that point on.
 
 **Acceptance criteria:**
-- [ ] While any Site of a colour group is mortgaged, building remains
+- [x] While any Site of a colour group is mortgaged, building remains
   forbidden for that group (FR-J1) and the group's unimproved sites collect
   no doubled rent (FR-F2).
-- [ ] When the last Site of the group is unmortgaged, normal building rules
+- [x] When the last Site of the group is unmortgaged, normal building rules
   ([[f08-building-selling]] [[us-f08.1-even-build-complete-group]]) and full
   prices apply again immediately.
-- [ ] Stock and evenness rules apply from that point as normal.
+- [x] Stock and evenness rules apply from that point as normal.
 
 **Testing use cases:**
 
@@ -55,4 +55,4 @@ and unimproved; note A's cash, the house stock counter and B's cash.
 **Expected:** one lift flips the whole group back to normal development and
 rent behaviour with no extra ceremony.
 **Proves:** AC-1, AC-2, AC-3; FR-L5, FR-J1, FR-F2.
-**Status:** pending
+**Status:** passed

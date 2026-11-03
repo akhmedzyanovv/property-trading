@@ -32,4 +32,4 @@ One file per story under `wiki/features/stories/`.
 | [[us-f10.1-mortgage-property\|US-F10.1]] | Mortgage at the printed value once every building on the property/group is sold; deed face-down, ownership unchanged | Done (reviewed 2026-10-27) | passed |
 | [[us-f10.2-lift-mortgage\|US-F10.2]] | Lift costs exactly amount + 10%, owner-paid only; deed face-up and rent/building resume | Done (reviewed 2026-10-27) | passed |
 | [[us-f10.3-mortgaged-transfer-l4\|US-F10.3]] | L4 pricing: lift-now (price + mortgage value + 10%) vs keep-mortgaged (price + 10% now, amount + 20% at lift) | Done (reviewed 2026-11-01) | passed 2026-11-02 |
-| [[us-f10.4-unmortgage-reenables-building\|US-F10.4]] | Last group un-mortgage immediately restores building at full prices and doubled unimproved rent | Ready | n/a |
+| [[us-f10.4-unmortgage-reenables-building\|US-F10.4]] | Last group un-mortgage immediately restores building at full prices and doubled unimproved rent | Done (reviewed 2026-11-03) | passed 2026-11-03 |

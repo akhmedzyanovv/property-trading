@@ -101,4 +101,46 @@ describe('applyBuild reducer (US-F8.1, US-F8.2, US-F8.4)', () => {
     expect(next.turn?.player).toBe(99);
     expect(next.buildings[1]).toBe(1);
   });
+
+  it('triggers building shortage auction on demand when bank stock is 0 (US-F8.5 AC-1, D10)', () => {
+    const s0: GameSnapshot = {
+      ...baseSnapshot(),
+      buildingStock: { houses: 0, hotels: 12 },
+    };
+
+    const next = applyBuild(s0, { kind: 'build', playerId: 0, spaceId: 1 });
+    expect(next.flow).toEqual({
+      kind: 'auction',
+      cause: 'stock-shortage',
+      buildingType: 'house',
+      floor: 50,
+      currentBid: 0,
+      highBidder: null,
+      slot: 0,
+      passed: [],
+    });
+    expect(next.log.at(-1)?.payload).toEqual({
+      kind: 'auction',
+      event: 'shortage-opened',
+      playerId: 0,
+      buildingType: 'house',
+      floor: 50,
+    });
+    expect(next.buildings[1]).toBeUndefined();
+    expect(next.players[0].cash).toBe(1500); // no charge yet
+  });
+
+  it('places won house from player inventory at £0 cost even with 0 bank stock (US-F8.5 AC-3)', () => {
+    const sWon: GameSnapshot = {
+      ...baseSnapshot(),
+      players: [{ ...ALICE, unplacedHouses: 1 }],
+      buildingStock: { houses: 0, hotels: 12 },
+    };
+
+    const next = applyBuild(sWon, { kind: 'build', playerId: 0, spaceId: 1 });
+    expect(next.buildings[1]).toBe(1);
+    expect(next.players[0].unplacedHouses).toBe(0);
+    expect(next.players[0].cash).toBe(1500); // £0 charge
+    expect(next.buildingStock.houses).toBe(0); // Bank stock untouched
+  });
 });

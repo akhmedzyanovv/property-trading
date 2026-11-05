@@ -2,7 +2,7 @@ import type { GameSnapshot } from '../game-snapshot';
 import type { BidCommand, PassCommand } from '../commands';
 import type { LogEntry } from '../log-entry';
 import type { PlayerId } from '../player';
-import { BOARD_SPACES } from '../../board/board-data';
+import { BOARD_SPACES, MIN_BUILDING_BID_FLOOR } from '../../board/board-data';
 import { chargePlayerToBank } from '../bank';
 import { concludeLanding } from './conclude-landing';
 
@@ -65,6 +65,13 @@ export function applyBid(state: GameSnapshot, command: BidCommand): GameSnapshot
     throw new Error(`bid amount must be a positive integer, got ${amount}`);
   }
 
+  if (flow.cause === 'stock-shortage' && flow.currentBid === 0) {
+    const floor = flow.floor ?? MIN_BUILDING_BID_FLOOR;
+    if (amount < floor) {
+      throw new Error(`opening bid £${amount} must be at least the floor £${floor}`);
+    }
+  }
+
   if (amount <= flow.currentBid) {
     throw new Error(
       `bid amount £${amount} must be strictly greater than current bid £${flow.currentBid}`,
@@ -97,7 +104,11 @@ export function applyBid(state: GameSnapshot, command: BidCommand): GameSnapshot
   // If only 1 standing bidder remains (all other active players passed prior to this bid)
   if (standing.length === 1) {
     const spaceId = flow.space;
-    const spaceName = spaceId !== undefined ? BOARD_SPACES[spaceId].names.en : 'Property';
+    const isShortage = flow.cause === 'stock-shortage';
+    const isHotel = flow.buildingType === 'hotel';
+    const spaceName = isShortage
+      ? (isHotel ? 'Hotel' : 'House')
+      : (spaceId !== undefined ? BOARD_SPACES[spaceId].names.en : 'Property');
     const stateWithBidLog: GameSnapshot = {
       ...state,
       log: [...state.log, bidLog],
@@ -116,6 +127,23 @@ export function applyBid(state: GameSnapshot, command: BidCommand): GameSnapshot
       },
       players: [command.playerId],
     };
+
+    if (isShortage) {
+      return {
+        ...stateAfterDebit,
+        players: stateAfterDebit.players.map((p) =>
+          p.id === command.playerId
+            ? {
+                ...p,
+                unplacedHouses: isHotel ? p.unplacedHouses : (p.unplacedHouses ?? 0) + 1,
+                unplacedHotels: isHotel ? (p.unplacedHotels ?? 0) + 1 : p.unplacedHotels,
+              }
+            : p,
+        ),
+        flow: null,
+        log: [...stateAfterDebit.log, wonLog],
+      };
+    }
 
     const stateAfterWon: GameSnapshot = {
       ...stateAfterDebit,
@@ -189,6 +217,9 @@ export function applyPass(state: GameSnapshot, command: PassCommand): GameSnapsh
       ...stateWithPassLog,
       flow: null,
     };
+    if (flow.cause === 'stock-shortage') {
+      return stateAfterNoSale;
+    }
     return concludeLanding(stateAfterNoSale, rolledDoubles);
   }
 
@@ -196,7 +227,11 @@ export function applyPass(state: GameSnapshot, command: PassCommand): GameSnapsh
   if (standing.length === 1 && flow.highBidder != null) {
     const winnerId = flow.highBidder;
     const spaceId = flow.space;
-    const spaceName = spaceId !== undefined ? BOARD_SPACES[spaceId].names.en : 'Property';
+    const isShortage = flow.cause === 'stock-shortage';
+    const isHotel = flow.buildingType === 'hotel';
+    const spaceName = isShortage
+      ? (isHotel ? 'Hotel' : 'House')
+      : (spaceId !== undefined ? BOARD_SPACES[spaceId].names.en : 'Property');
     const winningAmount = flow.currentBid;
 
     const stateAfterDebit = chargePlayerToBank(stateWithPassLog, winnerId, winningAmount);
@@ -213,6 +248,23 @@ export function applyPass(state: GameSnapshot, command: PassCommand): GameSnapsh
       },
       players: [winnerId],
     };
+
+    if (isShortage) {
+      return {
+        ...stateAfterDebit,
+        players: stateAfterDebit.players.map((p) =>
+          p.id === winnerId
+            ? {
+                ...p,
+                unplacedHouses: isHotel ? p.unplacedHouses : (p.unplacedHouses ?? 0) + 1,
+                unplacedHotels: isHotel ? (p.unplacedHotels ?? 0) + 1 : p.unplacedHotels,
+              }
+            : p,
+        ),
+        flow: null,
+        log: [...stateAfterDebit.log, wonLog],
+      };
+    }
 
     const stateAfterWon: GameSnapshot = {
       ...stateAfterDebit,

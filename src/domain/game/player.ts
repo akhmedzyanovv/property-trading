@@ -23,4 +23,7 @@ export interface PlayerState {
   /** Decks from which each held GOOJF card was drawn (US-F6.5). */
   readonly goojfHeld: readonly CardDeckId[];
   readonly bankrupt: boolean;
+  /** Won shortage stock units awaiting placement (US-F8.5). */
+  readonly unplacedHouses?: number;
+  readonly unplacedHotels?: number;
 }

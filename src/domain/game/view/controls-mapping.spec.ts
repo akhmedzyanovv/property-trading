@@ -136,6 +136,21 @@ describe('US-F13.3 controls mapping', () => {
     expect(controlOf(state, 'pass')?.disabled).toBe(false);
   });
 
+  it('row 3 — shortage auction enforces floor for opening bid control (US-F8.5 AC-1)', () => {
+    const poorState = snapshot({
+      players: [{ ...ALICE, cash: 40 }, CHIARA, DARIO],
+      flow: { kind: 'auction', slot: 0, passed: [], currentBid: 0, cause: 'stock-shortage', floor: 50 },
+    });
+    expect(controlOf(poorState, 'bid')?.disabled).toBe(true);
+    expect(controlOf(poorState, 'bid')?.reason?.code).toBe('bid-exceeds-cash');
+
+    const richState = snapshot({
+      players: [{ ...ALICE, cash: 50 }, CHIARA, DARIO],
+      flow: { kind: 'auction', slot: 0, passed: [], currentBid: 0, cause: 'stock-shortage', floor: 50 },
+    });
+    expect(controlOf(richState, 'bid')?.disabled).toBe(false);
+  });
+
   it('row 3 — auction, not my slot: Bid/Pass visible-disabled with the waiting reason', () => {
     const state = snapshot({ flow: { kind: 'auction', slot: 2, passed: [], currentBid: 10, cause: 'decline' } });
     expect(controlOf(state, 'bid')?.disabled).toBe(true);

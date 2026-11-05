@@ -61,12 +61,25 @@ export class AuctionComponent {
     return me?.cash ?? 0;
   });
 
-  // Fast-play default: max(1, currentBid + 10) clamped to cash
+  protected readonly isShortage = computed(() => this.flow()?.cause === 'stock-shortage');
+  protected readonly floor = computed(() => this.flow()?.floor ?? 50);
+  protected readonly shortageItemName = computed(() =>
+    this.flow()?.buildingType === 'hotel'
+      ? this.translate.t('auction.item_hotel')
+      : this.translate.t('auction.item_house'),
+  );
+
+  protected readonly minBid = computed(() =>
+    this.isShortage() && this.currentBid() === 0 ? this.floor() : this.currentBid() + 1,
+  );
+
+  // Fast-play default: max(minBid, currentBid + 10) clamped to cash
   protected readonly defaultBid = computed(() => {
     const cur = this.currentBid();
     const cash = this.myCash();
-    const target = cur === 0 ? Math.min(cash, 10) : cur + 10;
-    return Math.min(cash, Math.max(1, target));
+    const min = this.minBid();
+    const target = cur === 0 ? (this.isShortage() ? this.floor() : Math.min(cash, 10)) : cur + 10;
+    return Math.min(cash, Math.max(min, target));
   });
 
   protected readonly bidAmount = linkedSignal<number>(() => this.defaultBid());
@@ -74,9 +87,9 @@ export class AuctionComponent {
   protected readonly canPlaceBid = computed(() => {
     if (!this.isMyTurn()) return false;
     const amount = this.bidAmount();
-    const cur = this.currentBid();
+    const min = this.minBid();
     const cash = this.myCash();
-    if (amount <= cur) return false;
+    if (amount < min) return false;
     if (amount > cash) return false;
     return amount >= 1 && Number.isInteger(amount);
   });

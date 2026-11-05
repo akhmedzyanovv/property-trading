@@ -29,6 +29,7 @@ export interface SiteViewModel {
   readonly canBuild: boolean;
   readonly buildCost: number;
   readonly isHotelBuild: boolean;
+  readonly buildButtonLabel: string;
   readonly buildDisabledReason?: string;
   readonly canSell: boolean;
   readonly sellRefund: number;
@@ -50,6 +51,13 @@ export class BuildSellPanel {
   private previouslyFocused: HTMLElement | null = null;
 
   constructor() {
+    effect(() => {
+      const snap = this.store.snapshot();
+      if (snap.flow?.kind === 'auction' && this.store.isBuildSellOpen()) {
+        this.store.closeBuildSell();
+      }
+    });
+
     effect(() => {
       const open = this.store.isBuildSellOpen();
       const el = this.dialog().nativeElement;
@@ -102,16 +110,38 @@ export class BuildSellPanel {
         const isHotelBuild = curLevel === 4;
         const isHotelSell = curLevel === 5;
 
+        const player = snap.players.find((p) => p.id === me);
+        const hasWonUnit = isHotelBuild
+          ? (player?.unplacedHotels ?? 0) > 0
+          : (player?.unplacedHouses ?? 0) > 0;
+        const isStockShortage =
+          !buildCheck.allowed &&
+          (buildCheck.reason === 'finite-stock-houses' || buildCheck.reason === 'finite-stock-hotels');
+        const canBuild = buildCheck.allowed || isStockShortage;
+        const buildCost = buildCheck.allowed
+          ? buildCheck.cost
+          : (isHotelBuild ? deed?.hotelCost ?? 0 : deed?.houseCost ?? 0);
+
+        let buildButtonLabel: string;
+        if (hasWonUnit) {
+          buildButtonLabel = this.translate.t(
+            isHotelBuild ? 'build_sell.place_won_hotel' : 'build_sell.place_won_house',
+          );
+        } else if (isHotelBuild) {
+          buildButtonLabel = this.translate.t('build_sell.build_hotel', { cost: this.gbp(buildCost) });
+        } else {
+          buildButtonLabel = this.translate.t('build_sell.build_house', { cost: this.gbp(buildCost) });
+        }
+
         sites.push({
           spaceId,
           name: this.translate.select(space.names),
           levelDisplay,
-          canBuild: buildCheck.allowed,
-          buildCost: buildCheck.allowed
-            ? buildCheck.cost
-            : (isHotelBuild ? deed?.hotelCost ?? 0 : deed?.houseCost ?? 0),
+          canBuild,
+          buildCost,
           isHotelBuild,
-          buildDisabledReason: buildCheck.allowed
+          buildButtonLabel,
+          buildDisabledReason: canBuild
             ? undefined
             : this.translate.t(`build_sell.reason.${buildCheck.reason.replace(/-/g, '_')}` as MessageId),
           canSell: sellCheck.allowed,

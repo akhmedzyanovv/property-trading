@@ -111,6 +111,23 @@ describe('Domain Building Rules (US-F8.1, US-F8.4, US-F8.6)', () => {
       expect(canBuildOnSite(sNoHotel, 1, 0)).toEqual({ allowed: false, reason: 'finite-stock-hotels' });
     });
 
+    it('allows build at £0 cost when player holds won inventory units (US-F8.5 AC-3)', () => {
+      const sWonHouse = makeSnapshot({
+        players: [{ ...ALICE, cash: 0, unplacedHouses: 1 }, BOB],
+        ownership: { 1: 0, 3: 0 },
+        buildingStock: { houses: 0, hotels: 12 },
+      });
+      expect(canBuildOnSite(sWonHouse, 1, 0)).toEqual({ allowed: true, cost: 0, nextLevel: 1 });
+
+      const sWonHotel = makeSnapshot({
+        players: [{ ...ALICE, cash: 0, unplacedHotels: 1 }, BOB],
+        ownership: { 1: 0, 3: 0 },
+        buildings: { 1: 4, 3: 4 },
+        buildingStock: { houses: 10, hotels: 0 },
+      });
+      expect(canBuildOnSite(sWonHotel, 1, 0)).toEqual({ allowed: true, cost: 0, nextLevel: 'hotel' });
+    });
+
     it('refuses when player has insufficient cash', () => {
       const sPoor = makeSnapshot({
         players: [{ ...ALICE, cash: 49 }, BOB],

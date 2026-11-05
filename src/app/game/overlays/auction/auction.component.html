@@ -1,9 +1,12 @@
-@if (space(); as sp) {
-  <div class="auction" [attr.data-group]="sp.groupId ?? 'stations-utilities'">
+@if (isShortage() || space()) {
+  @let sp = space();
+  <div class="auction" [attr.data-group]="sp ? (sp.groupId ?? 'stations-utilities') : 'shortage'">
     <div class="auction__header">
-      <span class="auction__eyebrow">{{ t('auction.title') }}</span>
-      <h2 class="auction__space-name">{{ spaceName(sp) }}</h2>
-      @if (deed(); as dd) {
+      <span class="auction__eyebrow">{{ isShortage() ? t('auction.shortage_title') : t('auction.title') }}</span>
+      <h2 class="auction__space-name">{{ isShortage() ? shortageItemName() : (sp ? spaceName(sp) : '') }}</h2>
+      @if (isShortage()) {
+        <p class="auction__printed-price">{{ t('auction.bid_floor', { floor: gbp(floor()) }) }}</p>
+      } @else if (deed(); as dd) {
         <p class="auction__printed-price">{{ t('auction.space_price', { price: gbp(dd.price) }) }}</p>
       }
     </div>
@@ -46,7 +49,7 @@
               step="1"
               class="auction__input"
               [value]="bidAmount()"
-              [min]="currentBid() + 1"
+              [min]="minBid()"
               [max]="myCash()"
               (input)="onInput($event)"
             />

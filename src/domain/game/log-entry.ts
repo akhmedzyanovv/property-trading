@@ -148,12 +148,21 @@ export interface AuctionPassPayload {
   readonly passerId: PlayerId;
 }
 
+export interface AuctionShortageOpenedPayload {
+  readonly kind: 'auction';
+  readonly event: 'shortage-opened';
+  readonly playerId: PlayerId;
+  readonly buildingType: 'house' | 'hotel';
+  readonly floor: number;
+}
+
 export type AuctionLogPayload =
   | AuctionWonPayload
   | AuctionDeclinedPayload
   | AuctionBidPayload
   | AuctionPassPayload
-  | AuctionPassAndBidPayload;
+  | AuctionPassAndBidPayload
+  | AuctionShortageOpenedPayload;
 
 /**
  * US-F9.3/F10.3/D37 — one buyer's FR-L4 settlement line under one accepted

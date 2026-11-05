@@ -296,8 +296,12 @@ export function deriveControls(state: GameSnapshot, me: PlayerId): ControlsView 
       }
       if (me === flow.slot) {
         const cash = state.players.find((p) => p.id === me)?.cash ?? 0;
+        const minBid =
+          flow.cause === 'stock-shortage' && flow.currentBid === 0
+            ? (flow.floor ?? 50)
+            : flow.currentBid + 1;
         controls.unshift(
-          control('bid', cash > flow.currentBid ? undefined : { code: 'bid-exceeds-cash' }),
+          control('bid', cash >= minBid ? undefined : { code: 'bid-exceeds-cash' }),
           control('pass'),
         );
       } else if (flow.passed.includes(me)) {

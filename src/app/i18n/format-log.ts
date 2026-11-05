@@ -178,6 +178,13 @@ export function formatLogEntry(
           });
 
     case 'auction':
+      if (payload.event === 'shortage-opened') {
+        return t('log.auction_shortage_opened', {
+          name: nameOf(payload.playerId),
+          building: payload.buildingType === 'hotel' ? 'hotel' : 'house',
+          floor: formatGBP(payload.floor),
+        });
+      }
       if (payload.event === 'won') {
         return t('log.auction_won', {
           name: nameOf(payload.winnerId),

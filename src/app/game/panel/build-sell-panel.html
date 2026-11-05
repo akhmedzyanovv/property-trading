@@ -63,11 +63,7 @@
                       (click)="build(site.spaceId)"
                       [title]="site.buildDisabledReason || ''"
                     >
-                      {{
-                        site.isHotelBuild
-                          ? translate.t('build_sell.build_hotel', { cost: gbp(site.buildCost) })
-                          : translate.t('build_sell.build_house', { cost: gbp(site.buildCost) })
-                      }}
+                      {{ site.buildButtonLabel }}
                     </button>
                     @if (site.buildDisabledReason) {
                       <span class="build-sell-site__reason">{{ site.buildDisabledReason }}</span>

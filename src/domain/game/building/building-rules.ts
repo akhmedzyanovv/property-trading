@@ -94,20 +94,31 @@ export function canBuildOnSite(
     return { allowed: false, reason: 'uneven-build' };
   }
 
-  if (currentLevel < 4) {
-    if (state.buildingStock.houses < 1) {
-      return { allowed: false, reason: 'finite-stock-houses' };
-    }
-  } else {
-    if (state.buildingStock.hotels < 1) {
-      return { allowed: false, reason: 'finite-stock-hotels' };
+  const player = state.players.find((p) => p.id === playerId);
+  if (!player) {
+    return { allowed: false, reason: 'not-owner' };
+  }
+
+  const hasWonUnit =
+    currentLevel < 4
+      ? (player.unplacedHouses ?? 0) > 0
+      : (player.unplacedHotels ?? 0) > 0;
+
+  if (!hasWonUnit) {
+    if (currentLevel < 4) {
+      if (state.buildingStock.houses < 1) {
+        return { allowed: false, reason: 'finite-stock-houses' };
+      }
+    } else {
+      if (state.buildingStock.hotels < 1) {
+        return { allowed: false, reason: 'finite-stock-hotels' };
+      }
     }
   }
 
   const siteDeed = deed as SiteDeed;
-  const cost = currentLevel === 4 ? siteDeed.hotelCost : siteDeed.houseCost;
-  const player = state.players.find((p) => p.id === playerId);
-  if (!player || player.cash < cost) {
+  const cost = hasWonUnit ? 0 : (currentLevel === 4 ? siteDeed.hotelCost : siteDeed.houseCost);
+  if (player.cash < cost) {
     return { allowed: false, reason: 'insufficient-cash' };
   }
 

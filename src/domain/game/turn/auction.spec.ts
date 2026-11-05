@@ -263,4 +263,61 @@ describe('US-F4.2 — Immediate auction on decline (Domain)', () => {
     expect(finalA.ownership[3 as SpaceId]).toBe(1);
     expect(finalA.players[1].cash).toBe(1500 - 15);
   });
+
+  describe('US-F8.5 — Shortage auction resolution', () => {
+    function shortageAuctionState(): GameSnapshot {
+      const base = decidedGame();
+      return {
+        ...base,
+        flow: {
+          kind: 'auction',
+          cause: 'stock-shortage',
+          buildingType: 'house',
+          floor: 50,
+          currentBid: 0,
+          highBidder: null,
+          slot: 0,
+          passed: [],
+        },
+      };
+    }
+
+    it('rejects opening bids below floor, accepts bids >= floor (AC-1)', () => {
+      const state = shortageAuctionState();
+      expect(() => applyCommand(state, { kind: 'bid', playerId: 0, amount: 49 })).toThrow(
+        /opening bid £49 must be at least the floor £50/,
+      );
+
+      const afterBid = applyCommand(state, { kind: 'bid', playerId: 0, amount: 50 });
+      expect(afterBid.flow).toMatchObject({
+        currentBid: 50,
+        highBidder: 0,
+        slot: 1,
+      });
+    });
+
+    it('winner pays bid to Bank, receives unplacedHouses, and preserves turn state (AC-3)', () => {
+      const state = shortageAuctionState();
+      const p1Bid = applyCommand(state, { kind: 'bid', playerId: 0, amount: 60 });
+      const p1Pass = applyCommand(p1Bid, { kind: 'pass', playerId: 1 });
+
+      expect(p1Pass.flow).toBeNull();
+      expect(p1Pass.players[0].cash).toBe(1500 - 60);
+      expect(p1Pass.players[0].unplacedHouses).toBe(1);
+      expect(p1Pass.turn?.phase).toBe('awaiting-roll');
+      expect(p1Pass.turn?.player).toBe(0);
+    });
+
+    it('closes quietly without charges or stock changes when all pass (zero bids)', () => {
+      const state = shortageAuctionState();
+      const pass0 = applyCommand(state, { kind: 'pass', playerId: 0 });
+      const pass1 = applyCommand(pass0, { kind: 'pass', playerId: 1 });
+
+      expect(pass1.flow).toBeNull();
+      expect(pass1.players[0].cash).toBe(1500);
+      expect(pass1.players[1].cash).toBe(1500);
+      expect(pass1.players[0].unplacedHouses).toBeUndefined();
+      expect(pass1.turn?.phase).toBe('awaiting-roll');
+    });
+  });
 });

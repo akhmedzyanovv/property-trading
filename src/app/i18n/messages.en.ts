@@ -170,6 +170,10 @@ export const MESSAGES_EN = {
 
   // Auction overlay
   'auction.title': 'Auction',
+  'auction.shortage_title': 'Building Shortage Auction',
+  'auction.item_house': 'House',
+  'auction.item_hotel': 'Hotel',
+  'auction.bid_floor': 'Bid floor: {floor}',
   'auction.space_price': 'Printed price: {price}',
   'auction.highest_bid': 'Current highest bid: {amount}',
   'auction.highest_bidder': 'Highest bidder: {name}',
@@ -209,6 +213,7 @@ export const MESSAGES_EN = {
   'log.debt_pending': '{debtor} owes {creditor} {amount} — settlement pending.',
   'log.debt_bankrupt': '{debtor} declared bankruptcy on {amount} debt to {creditor} (forced-sale valuation {forcedSaleValue}: cash {cash}, mortgages {mortgageTotal}).',
   'log.auction_won': 'Auction closed — {name} won {space} at {amount}.',
+  'log.auction_shortage_opened': '{name} attempted to build a {building}, but the Bank is out of stock — shortage auction opened with a {floor} floor.',
   'log.auction_declined': '{name} declined to buy {space} — auction opens.',
   'log.auction_bid': 'Auction open — {name} bids {amount}.',
   'log.auction_pass': '{name} passed.',
@@ -249,6 +254,8 @@ export const MESSAGES_EN = {
   'build_sell.group_incomplete': 'Incomplete group',
   'build_sell.build_house': 'Build House (+{cost})',
   'build_sell.build_hotel': 'Build Hotel (+{cost})',
+  'build_sell.place_won_house': 'Place Won House (Free)',
+  'build_sell.place_won_hotel': 'Place Won Hotel (Free)',
   'build_sell.sell_house': 'Sell House (+{refund})',
   'build_sell.sell_hotel': 'Sell Hotel (+{refund})',
   'build_sell.close': 'Close build & sell panel',

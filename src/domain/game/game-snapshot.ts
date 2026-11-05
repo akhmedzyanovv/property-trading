@@ -68,6 +68,8 @@ export type ActiveFlow =
       /** Current standing bid (£); 0 when the opening bid has not been made. */
       readonly currentBid: number;
       readonly cause: 'decline' | 'bankruptcy' | 'stock-shortage';
+      readonly buildingType?: 'house' | 'hotel';
+      readonly floor?: number;
     }
   /** UI-5/UI-8 escalated debt resolution — blocking per D13. */
   | DebtResolutionFlow

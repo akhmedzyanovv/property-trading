@@ -89,7 +89,8 @@ export type FixtureScenarioKey =
   | 'debt-debtor' // [9] escalated debt, I am the debtor (UI-8, D13)
   | 'trade-offer' // [10] trade offer awaits me (UI-3)
   | 'turn-ended' // [11] turn ends automatically (D16/5)
-  | 'game-over'; // [13] FR-M4 winner screen
+  | 'game-over' // [13] FR-M4 winner screen
+  | 'shortage-zero-stock'; // [US-F8.5] bank house stock exhausted, brown group owned
 
 /** Human-labeled list for the dev scenario switcher (REMOVE once engine lands). */
 export const FIXTURE_SCENARIOS: readonly { readonly key: FixtureScenarioKey; readonly label: string }[] = [
@@ -100,6 +101,7 @@ export const FIXTURE_SCENARIOS: readonly { readonly key: FixtureScenarioKey; rea
   { key: 'auction-my-slot', label: 'Auction — my bid slot' },
   { key: 'auction-waiting', label: 'Auction — waiting' },
   { key: 'auction-passed', label: 'Auction — I passed' },
+  { key: 'shortage-zero-stock', label: 'Shortage — 0 houses' },
   { key: 'resolving', label: 'Event auto-resolving' },
   { key: 'jailed-turn', label: 'Jailed turn (GOOJF)' },
   { key: 'jailed-turn-no-goojf', label: 'Jailed turn (no GOOJF)' },
@@ -210,6 +212,10 @@ function scenarioState(key: FixtureScenarioKey): {
   readonly positionsPatch?: Partial<Record<PlayerId, SpaceId>>;
   /** Ownership merges/deletes (e.g. the buy-decision space is unowned). */
   readonly ownershipPatch?: Partial<Record<SpaceId, PlayerId | undefined>>;
+  /** Building level overrides per space. */
+  readonly buildingsPatch?: Partial<Record<SpaceId, BuildingLevel>>;
+  /** Building stock overrides. */
+  readonly buildingStockPatch?: Partial<BuildingStock>;
 } {
   const players0 = PLAYER_SEEDS.map((seed, index) => ({ ...seed, id: index }) as PlayerState);
   // Ambient keeps the seeded jail contrast; every other Alice-involving row
@@ -373,6 +379,17 @@ function scenarioState(key: FixtureScenarioKey): {
         outcome: { winner: 0 },
         log: [...BASE_LOG, { id: 'f-log-14', kind: 'connection', payload: { kind: 'connection', event: 'winner', winnerId: 0 } }],
       };
+    case 'shortage-zero-stock':
+      return {
+        players,
+        turn: turnFor(0),
+        flow: null,
+        outcome: null,
+        log: BASE_LOG,
+        ownershipPatch: { 1: 0, 3: 0 },
+        buildingsPatch: { 1: 0, 3: 0 },
+        buildingStockPatch: { houses: 0 },
+      };
   }
 }
 
@@ -406,13 +423,13 @@ export function createFixtureSnapshot(scenario: FixtureScenarioKey = 'ambient', 
     outcome: state.outcome,
     log: state.log.map((entry) => ({ ...entry })),
     positions,
-    buildings: { ...BUILDINGS_SEED },
+    buildings: { ...BUILDINGS_SEED, ...state.buildingsPatch },
     mortgaged: { ...MORTGAGED_SEED },
     doubleInterestPending: {}, // demo seed stands clear of FR-L4 markers
     lastMovement: LAST_MOVEMENT_SEED,
     // US-F2.2: the demo seed stands mid-game — the Bank stock reflects the
     // builds standing on the board (BUILDINGS_SEED uses 10 houses + 1 hotel).
-    buildingStock: { ...BUILDING_STOCK_SEED },
+    buildingStock: { ...BUILDING_STOCK_SEED, ...state.buildingStockPatch },
     // US-F2.3: the demo seed stands inside a decided first turn/situation flow
     // — the opening roll-off is long gone.
     rollOff: null,
@@ -459,6 +476,9 @@ export function scenarioKeyOf(state: GameSnapshot): FixtureScenarioKey {
   switch (turn.phase) {
     case 'awaiting-roll': {
       if (turn.player !== FIXTURE_VIEWER) return 'ambient';
+      if (state.buildingStock.houses === 0 && state.ownership[1] === 0 && state.ownership[3] === 0) {
+        return 'shortage-zero-stock';
+      }
       if (turn.doublesRollAgain) return 'doubles-again';
       // Jailed awaiting-roll states (FR-I3): both GOOJF variants converge —
       // the command table for 'jailed-turn' covers both button sets.

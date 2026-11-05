@@ -93,7 +93,7 @@ describe('BuildSellPanel Component (US-F8.2, US-F8.4, US-F8.6)', () => {
     expect(commandSink.payloads).toEqual(expect.arrayContaining([{ spaceId: 1 }]));
   });
 
-  it('disables hotel build when Bank is out of hotels (US-F8.3 AC-2)', () => {
+  it('enables build button when Bank is out of hotels to trigger shortage auction (US-F8.5, D10)', () => {
     const current = store.snapshot();
     const customSnapshot: GameSnapshot = {
       ...current,
@@ -106,8 +106,32 @@ describe('BuildSellPanel Component (US-F8.2, US-F8.4, US-F8.6)', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     const buildBtn = el.querySelector('.build-sell-btn--build') as HTMLButtonElement;
-    expect(buildBtn.disabled).toBe(true);
-    expect(el.querySelector('.build-sell-site__reason')?.textContent).toContain('Bank is out of hotels');
+    expect(buildBtn.disabled).toBe(false);
+
+    buildBtn.click();
+    expect(commandSink.submitted).toContain('build');
+    expect(commandSink.payloads).toEqual(expect.arrayContaining([{ spaceId: 1 }]));
+  });
+
+  it('renders "Place Won House (Free)" button with cost £0 when player holds unplaced won unit (US-F8.5 AC-3)', () => {
+    const current = store.snapshot();
+    const customSnapshot: GameSnapshot = {
+      ...current,
+      players: current.players.map((p) => (p.id === 0 ? { ...p, unplacedHouses: 1 } : p)),
+      ownership: { 1: 0, 3: 0 },
+      buildings: { 1: 0, 3: 0 },
+      buildingStock: { houses: 0, hotels: 12 },
+    };
+    harness.source.publish(customSnapshot);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const buildBtn = el.querySelector('.build-sell-btn--build') as HTMLButtonElement;
+    expect(buildBtn.textContent).toContain('Place Won House (Free)');
+    expect(buildBtn.disabled).toBe(false);
+
+    buildBtn.click();
+    expect(commandSink.submitted).toContain('build');
   });
 
   it('disables hotel build on uneven group (US-F8.3 AC-2)', () => {

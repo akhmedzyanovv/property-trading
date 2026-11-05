@@ -197,4 +197,31 @@ describe('AuctionComponent (US-F4.2)', () => {
     }
     expect(bidBtn?.disabled).toBe(true);
   });
+
+  it('renders building shortage title, item name, and clamps opening bid to floor (US-F8.5 AC-1)', () => {
+    const state: GameSnapshot = {
+      ...sourceSnapshot,
+      flow: {
+        kind: 'auction',
+        cause: 'stock-shortage',
+        buildingType: 'house',
+        floor: 50,
+        currentBid: 0,
+        highBidder: null,
+        slot: 0,
+        passed: [],
+      },
+    };
+    push(state);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Building Shortage Auction');
+    expect(el.textContent).toContain('House');
+    expect(el.textContent).toContain('Bid floor: £50');
+
+    const input = el.querySelector<HTMLInputElement>('.auction__input');
+    expect(input?.value).toBe('50'); // default clamped to floor
+    expect(input?.min).toBe('50');
+  });
 });

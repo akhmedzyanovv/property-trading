@@ -21,6 +21,12 @@ export const START_CASH = 1500;
 /** Building stock the system Bank starts with (FR-B3). */
 export const BUILDING_STOCK = { houses: 32, hotels: 12 } as const;
 
+/**
+ * Minimum house/hotel cost across all board deeds (£50 on brown and light-blue groups).
+ * Serves as the opening bid floor for building shortage auctions (US-F8.5, AC-1).
+ */
+export const MIN_BUILDING_BID_FLOOR = 50;
+
 /** The board-order id of the Jail corner ("Just Visiting" space, FR-B1); the D18 direct-jail slide destination. */
 export const JAIL_SPACE_ID = 10 as SpaceId;
 

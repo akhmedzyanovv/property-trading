@@ -634,4 +634,39 @@ describe('RoomSession Reconnect & Retry (US-F1.3, US-F1.4)', () => {
 
     expect(session.admission()).toBe('admitted');
   });
+
+  it('closeRoom broadcasts close-room message, marks admission ended, clears storage, and leaves transport (US-F11.5)', () => {
+    const transport = new FakeTransport('p0');
+    const storage = new InMemorySessionStorage();
+    const session = new RoomSession(transport, new FixedRandom(), storage);
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+    session.startGame();
+
+    const admissionChannel = transport.channels.get('room-admission') as FakeMeshChannel<AdmissionMessage>;
+    session.closeRoom();
+
+    expect(admissionChannel.sent).toContainEqual({
+      message: { type: 'close-room' },
+    });
+    expect(session.admission()).toBe('ended');
+    expect(storage.load(VALID_TOPIC)).toBeNull();
+    expect(transport.leaves).toBe(1);
+  });
+
+  it('receiving close-room transitions peer to ended, clears storage, and leaves transport (US-F11.5)', () => {
+    const transport = new FakeTransport('p1');
+    const storage = new InMemorySessionStorage();
+    const session = new RoomSession(transport, new FixedRandom(), storage);
+    session.open(VALID_TOPIC);
+    transport.emitStatus('open');
+    session.startGame();
+
+    const admissionChannel = transport.channels.get('room-admission') as FakeMeshChannel<AdmissionMessage>;
+    admissionChannel.deliver({ type: 'close-room' }, 'p0');
+
+    expect(session.admission()).toBe('ended');
+    expect(storage.load(VALID_TOPIC)).toBeNull();
+    expect(transport.leaves).toBe(1);
+  });
 });

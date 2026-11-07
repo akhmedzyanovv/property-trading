@@ -147,6 +147,11 @@ export class RoomSessionStore {
     this.session.startGame();
   }
 
+  /** Closes the room for all connected peers (US-F11.5). */
+  closeRoom(): void {
+    this.session.closeRoom();
+  }
+
   /** Subscribes to cross-peer game-start coordination (US-F12.1). */
   onGameStart(listener: () => void): Unsubscribe {
     return this.session.onGameStart(listener);

@@ -106,6 +106,13 @@ describe('insolvency-rules', () => {
 
     it('refuses if debtor still owns buildings (buildings-must-be-liquidated)', () => {
       const state = createSnapshot({
+        flow: {
+          kind: 'debt-resolution',
+          debtor: 0,
+          creditor: 'bank',
+          amount: 150,
+          rolledDoubles: false,
+        },
         buildings: { 1: 1 },
       });
       expect(canDeclareBankruptcy(state, 0)).toEqual({

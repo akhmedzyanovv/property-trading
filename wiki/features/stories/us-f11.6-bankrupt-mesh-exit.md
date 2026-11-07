@@ -2,7 +2,7 @@
 
 **Feature:** [[f11-debt-bankruptcy-win]] · **Traces:** FR-M5, FR-M3, NFR-4, [[decisions]] D18, [[adr-0001-network-architecture]]
 **Depends on:** [[us-f11.2-insolvency-wizard]] / [[us-f11.3-bankruptcy-to-bank]] · [[us-f12.2-sequencer-rotation]] — elimination; sequencer rotation
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-11-05) · **Manual check:** passed 2026-11-07
 
 **As one of** the remaining players
 **I want** a bankrupt player's device to leave the mesh cleanly, with their
@@ -20,11 +20,11 @@ stamps sequence numbers, the rotation of
 design point 1).
 
 **Acceptance criteria:**
-- [ ] The bankrupt player's token and UI presence are removed from all
+- [x] The bankrupt player's token and UI presence are removed from all
   peers' state consistently (FR-M5's requirement — same result everywhere).
-- [ ] Their device closes its gameplay connections without any other player
+- [x] Their device closes its gameplay connections without any other player
   noticing a state change other than the removal itself.
-- [ ] If the bankrupt device happened to hold the sequencer role, the
+- [x] If the bankrupt device happened to hold the sequencer role, the
   rotation/continuity of [[us-f12.2-sequencer-rotation]] kicks in with no
   visible pause.
 
@@ -51,4 +51,4 @@ it is and which tab currently stamps sequence numbers.
 **Expected:** elimination is a clean, identical removal on every replica that
 never costs the remaining players a beat.
 **Proves:** AC-1, AC-2, AC-3; FR-M5, NFR-4, NFR-6, D18.
-**Status:** pending
+**Status:** passed 2026-11-07

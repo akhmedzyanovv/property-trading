@@ -1,0 +1,85 @@
+.winner-dialog {
+  padding: 0;
+  border: 1px solid var(--border, #ccc);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--surface-raised, #ffffff);
+  color: var(--text-primary, #1a1a1a);
+  max-width: 440px;
+  width: 90vw;
+  box-shadow: var(--shadow-overlay);
+}
+
+.winner-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.winner-dialog__content {
+  padding: 1.5rem;
+}
+
+.winner-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.winner-dialog__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.winner-dialog__close {
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  cursor: pointer;
+  color: var(--text-secondary, #666);
+}
+
+.winner-dialog__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+}
+
+.winner-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.winner-badge__glyph {
+  font-size: 2rem;
+}
+
+.winner-dialog__prose {
+  margin: 0;
+  color: var(--text-secondary, #555);
+}
+
+.winner-dialog__actions {
+  margin-top: 1rem;
+  width: 100%;
+}
+
+.btn-close-room {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--color-danger, #d32f2f);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md, 6px);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-close-room:hover {
+  background: var(--color-danger-hover, #b71c1c);
+}

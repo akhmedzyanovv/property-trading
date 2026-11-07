@@ -134,6 +134,11 @@ export class GameScreenStore {
   readonly isBuildSellOpen = computed(() => this.buildSellOpen());
   private readonly mortgageLiftOpen = signal(false);
   readonly isMortgageLiftOpen = computed(() => this.mortgageLiftOpen());
+  private readonly winnerModalDismissed = signal(false);
+  readonly isWinnerModalOpen = computed(
+    () => this.snapshot().outcome !== null && !this.winnerModalDismissed(),
+  );
+  readonly outcome = computed(() => this.snapshot().outcome);
   readonly buildingStock = computed(() => this.snapshot().buildingStock);
 
   readonly selectedDeedSpaceId = computed(() => this.selectedDeedSpace());
@@ -189,6 +194,16 @@ export class GameScreenStore {
   /** Closes the mortgage & lift panel. */
   closeMortgageLift(): void {
     this.mortgageLiftOpen.set(false);
+  }
+
+  /** Opens the winner modal. */
+  openWinnerModal(): void {
+    this.winnerModalDismissed.set(false);
+  }
+
+  /** Closes the winner modal. */
+  closeWinnerModal(): void {
+    this.winnerModalDismissed.set(true);
   }
 
   /** Owning player of a space, or null when unowned. */

@@ -127,6 +127,9 @@ export class GameSession implements GameStateSource, CommandSink {
     if (!this.started) {
       throw new Error(`command "${controlId}" cannot be submitted before the game starts`);
     }
+    if (this.current.outcome !== null) {
+      throw new Error(`cannot submit control "${controlId}": game has ended (FR-M4)`);
+    }
     const me = this.viewerId; // assigned at start(); null-guarded for strict honesty
     if (me === null) {
       throw new Error('no viewer seat is set — command submission needs a started game');

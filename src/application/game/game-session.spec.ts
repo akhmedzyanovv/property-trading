@@ -714,6 +714,9 @@ describe('GameSession auction submission (US-F4.2 / FR-E2)', () => {
       expect(s.snapshot().flow).toBeNull();
       expect(s.snapshot().players[0].bankrupt).toBe(true);
       expect(s.snapshot().outcome).toEqual({ winner: 1 });
+
+      // Commands locked when outcome !== null (FR-M4)
+      expect(() => s.submit('roll')).toThrow(/game has ended/);
     });
   });
 });

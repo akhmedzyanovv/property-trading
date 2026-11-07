@@ -12,6 +12,7 @@ import { BoardSurface } from './board/board-surface';
 import { DeedCard } from './deeds/deed-card';
 import { BuildSellPanel } from './panel/build-sell-panel';
 import { MortgageLiftPanel } from './panel/mortgage-lift-panel';
+import { WinnerModalComponent } from './overlays/winner/winner-modal.component';
 import { WaitingLobby } from './lobby/waiting-lobby';
 import { ConnectionFailed } from './connection/connection-failed';
 import { GameEnded } from './connection/game-ended';
@@ -53,6 +54,7 @@ import type { MessageId } from '../i18n/messages.en';
     DeedCard,
     BuildSellPanel,
     MortgageLiftPanel,
+    WinnerModalComponent,
     Toasts,
     WaitingLobby,
     ConnectionFailed,

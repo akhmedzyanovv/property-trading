@@ -34,6 +34,7 @@ export type AdmissionMessage =
   | { readonly type: 'welcome'; readonly peers: readonly string[] }
   | { readonly type: 'refused'; readonly reason: 'full' | 'started' }
   | { readonly type: 'game-started' }
+  | { readonly type: 'close-room' }
   | { readonly type: 'register-reconnect-token'; readonly seat: number; readonly token: string }
   | { readonly type: 'reconnect-request'; readonly token: string }
   | { readonly type: 'reconnect-approved'; readonly seat: number; readonly totalPlayers: number };
@@ -222,6 +223,19 @@ export class RoomSession {
     }
   }
 
+  /**
+   * Closes the room for all connected peers (US-F11.5).
+   * Broadcasts close-room message, marks admission 'ended', clears storage, and leaves transport.
+   */
+  closeRoom(): void {
+    if (this.topic === null) return;
+    const currentTopic = this.topic;
+    this.admissionChannel.send({ type: 'close-room' });
+    this.admissionState = 'ended';
+    this.sessionStorage?.clear(currentTopic);
+    this.leave();
+  }
+
   /** Reports an unrepairable error, transitioning room status to 'error' without leaving. */
   reportError(): void {
     this.reemit(this.statusReemitters, 'error');
@@ -289,6 +303,14 @@ export class RoomSession {
             listener();
           }
         }
+        break;
+      }
+      case 'close-room': {
+        this.admissionState = 'ended';
+        if (this.topic !== null) {
+          this.sessionStorage?.clear(this.topic);
+        }
+        this.leave();
         break;
       }
       case 'register-reconnect-token': {

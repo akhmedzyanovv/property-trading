@@ -1,0 +1,47 @@
+<dialog #dialog class="winner-dialog" [attr.aria-label]="translate.t('control.winner-screen')">
+  <div class="winner-dialog__content" data-test="winner-modal">
+    <div class="winner-dialog__header">
+      <h2 class="winner-dialog__title">
+        @if (isWinner()) {
+          {{ translate.t('status.winner-self') }}
+        } @else {
+          {{ translate.t('status.winner-other', { name: winner()?.name ?? 'Player' }) }}
+        }
+      </h2>
+      <button
+        type="button"
+        class="winner-dialog__close"
+        data-test="winner-modal-close"
+        (click)="close()"
+        aria-label="Close"
+      >
+        ✕
+      </button>
+    </div>
+
+    @if (winner(); as w) {
+      <div class="winner-dialog__body">
+        <div class="winner-badge">
+          <span class="winner-badge__glyph" [style.color]="w.mark.colour">{{ w.mark.glyph }}</span>
+          <span class="winner-badge__name">{{ w.name }}</span>
+        </div>
+        <p class="winner-dialog__prose">
+          {{ translate.t('log.conn_winner', { name: w.name }) }}
+        </p>
+
+        @if (isWinner()) {
+          <div class="winner-dialog__actions">
+            <button
+              type="button"
+              class="btn btn-close-room"
+              data-test="close-room"
+              (click)="closeRoom()"
+            >
+              {{ translate.t('control.close-room') }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</dialog>

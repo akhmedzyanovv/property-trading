@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { GameScreenStore } from '../../core/game/game-screen-store';
+import { RoomSessionStore } from '../../core/room/room-session-store';
 import { SituationOverlayService } from '../../core/game/overlay/situation-overlay.service';
 import { COMMAND_SINK } from '../../core/game/game-state.token';
 import { SituationKind } from '../../../domain/game/game-snapshot';
@@ -20,6 +21,7 @@ import type { MessageId } from '../../i18n/messages.en';
 })
 export class ControlsBar {
   protected readonly store = inject(GameScreenStore);
+  protected readonly room = inject(RoomSessionStore);
   private readonly overlays = inject(SituationOverlayService);
   private readonly sink = inject(COMMAND_SINK);
   protected readonly translate = inject(TranslateService);
@@ -50,7 +52,7 @@ export class ControlsBar {
     'counter-settlement': { overlay: 'settlement', submits: false },
     'pay-debt': { submits: true },
     'winner-screen': { submits: false },
-    'close-room': { submits: true },
+    'close-room': { submits: false },
   };
 
   protected readonly statusText = computed<string | null>(() => {
@@ -102,6 +104,14 @@ export class ControlsBar {
     }
     if (id === 'mortgage-lift') {
       this.store.openMortgageLift();
+      return;
+    }
+    if (id === 'winner-screen') {
+      this.store.openWinnerModal();
+      return;
+    }
+    if (id === 'close-room') {
+      this.room.closeRoom();
       return;
     }
     const action = ControlsBar.PRESS[id];

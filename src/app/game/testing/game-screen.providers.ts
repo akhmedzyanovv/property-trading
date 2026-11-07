@@ -83,6 +83,13 @@ export class StubRoomSession {
     for (const listener of this.startListeners) listener();
   }
 
+  closedRooms = 0;
+  closeRoom(): void {
+    this.closedRooms += 1;
+    this.emitAdmission('ended');
+    this.leave();
+  }
+
   onGameStart(listener: () => void): Unsubscribe {
     this.startListeners.add(listener);
     return () => this.startListeners.delete(listener);

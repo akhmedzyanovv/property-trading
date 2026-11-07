@@ -50,9 +50,25 @@ export function concludeLanding(state: GameSnapshot, rolledDoubles: boolean): Ga
   if (activePlayers.length <= 1) {
     const outcome: Outcome | null =
       activePlayers.length === 1 ? { winner: activePlayers[0].id } : null;
+    const winnerLogs =
+      activePlayers.length === 1
+        ? [
+            {
+              id: `winner-${state.log.length}-p${activePlayers[0].id}`,
+              kind: 'connection' as const,
+              players: [activePlayers[0].id],
+              payload: {
+                kind: 'connection' as const,
+                event: 'winner' as const,
+                winnerId: activePlayers[0].id,
+              },
+            },
+          ]
+        : [];
     return {
       ...state,
       outcome,
+      log: [...state.log, ...winnerLogs],
       turn: {
         player: activePlayers[0]?.id ?? turn.player,
         phase: 'turn-ended',

@@ -240,7 +240,7 @@ describe('US-F13.3 controls mapping', () => {
 
     const withBuildings = snapshot({
       players: [{ ...ALICE, cash: 10 }, CHIARA, DARIO],
-      flow: { kind: 'debt-resolution', debtor: 0, creditor: 2, amount: 100, rolledDoubles: false },
+      flow: { kind: 'debt-resolution', debtor: 0, creditor: 'bank', amount: 100, rolledDoubles: false },
       ownership: { 1: 0 },
       buildings: { 1: 1 },
     });
@@ -295,10 +295,10 @@ describe('US-F13.3 controls mapping', () => {
   it('row 13 — game over: winner screen for all, Close room only for the winner (FR-M4)', () => {
     const winnerView = snapshot({ turn: null, outcome: { winner: 0 } });
     expect(controlOf(winnerView, 'close-room')?.disabled).toBe(false);
+    expect(controlOf(winnerView, 'winner-screen')?.disabled).toBe(false);
     const loser = derive(snapshot({ turn: null, outcome: { winner: 0 } }), 2);
     expect(loser.controls.find((c) => c.id === 'close-room')).toBeUndefined();
-    expect(loser.controls.find((c) => c.id === 'winner-screen')?.disabled).toBe(true);
-    expect(loser.controls.find((c) => c.id === 'winner-screen')?.reason?.code).toBe('winner-screen-deferred');
+    expect(loser.controls.find((c) => c.id === 'winner-screen')?.disabled).toBe(false);
   });
 
   it('no turn and no roll-off (defensive): non-actionable — opening roll-off status (US-F2.2/F2.3)', () => {

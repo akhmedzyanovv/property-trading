@@ -102,8 +102,9 @@ export function calculateForcedSaleValue(
     flow !== null &&
     flow.kind === 'debt-resolution' &&
     flow.debtor === debtorId &&
-    buildings.length === 0 &&
-    forcedSaleValue < debtAmount;
+    (flow.creditor === 'bank'
+      ? buildings.length === 0 && forcedSaleValue < debtAmount
+      : totalPotentialValue < debtAmount);
 
   return {
     cash,
@@ -140,12 +141,18 @@ export function canDeclareBankruptcy(
 
   const val = calculateForcedSaleValue(state, playerId);
 
-  if (val.buildings.length > 0) {
-    return { allowed: false, reason: 'buildings-must-be-liquidated' };
-  }
-
-  if (val.forcedSaleValue >= flow.amount) {
-    return { allowed: false, reason: 'not-insolvent' };
+  if (flow.creditor === 'bank') {
+    if (val.buildings.length > 0) {
+      return { allowed: false, reason: 'buildings-must-be-liquidated' };
+    }
+    if (val.forcedSaleValue >= flow.amount) {
+      return { allowed: false, reason: 'not-insolvent' };
+    }
+  } else {
+    // Player creditor (FR-M3): buildings auto-liquidate on bankruptcy declaration
+    if (val.totalPotentialValue >= flow.amount) {
+      return { allowed: false, reason: 'not-insolvent' };
+    }
   }
 
   return { allowed: true };

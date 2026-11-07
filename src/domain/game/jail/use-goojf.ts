@@ -8,7 +8,7 @@ import { returnCardToBottom } from '../cards/deck-state';
  * Canon card numbers for Get Out Of Jail Free cards (US-F2.1 canon / US-F6.5):
  * Chance #7 and Community Chest #5.
  */
-const GOOJF_CARD_NUMBERS: Readonly<Record<CardDeckId, CardNumber>> = {
+export const GOOJF_CARD_NUMBERS: Readonly<Record<CardDeckId, CardNumber>> = {
   chance: 7,
   chest: 5,
 };

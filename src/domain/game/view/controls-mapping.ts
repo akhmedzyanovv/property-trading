@@ -173,7 +173,7 @@ function nameOf(state: GameSnapshot, id: PlayerId): string {
 /** Row 13 (FR-M4): winner screen; only the winner may close the room. */
 function outcomeControls(state: GameSnapshot, outcome: Outcome, me: PlayerId): ControlsView {
   const controls: ControlView[] = [
-    control('winner-screen', { code: 'winner-screen-deferred' }),
+    control('winner-screen'),
   ];
   let status: StatusView = {
     code: 'winner-other',

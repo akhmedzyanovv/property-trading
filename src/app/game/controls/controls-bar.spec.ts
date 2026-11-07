@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Provider } from '@angular/core';
 import { SituationOverlayService } from '../../core/game/overlay/situation-overlay.service';
 import { GameScreenStore } from '../../core/game/game-screen-store';
+import { RoomSessionStore } from '../../core/room/room-session-store';
 import { ControlsBar } from './controls-bar';
 import { gameScreenProviders, rollOffSnapshot, SpyCommandSink } from '../testing/game-screen.providers';
 import { createFixtureSnapshot, type FixtureScenarioKey } from '../../../application/fixture/fixture-snapshot';
@@ -24,6 +25,7 @@ describe('ControlsBar (US-F13.3)', () => {
   let fixture: ComponentFixture<ControlsBar>;
   let overlay: SituationOverlayService;
   let store: GameScreenStore;
+  let room: RoomSessionStore;
 
   function providers(): Provider[] {
     // gameScreenProviders wires the viewer seat signal (default 0) itself.
@@ -34,6 +36,7 @@ describe('ControlsBar (US-F13.3)', () => {
     TestBed.configureTestingModule({ imports: [ControlsBar], providers: providers() });
     overlay = TestBed.inject(SituationOverlayService);
     store = TestBed.inject(GameScreenStore);
+    room = TestBed.inject(RoomSessionStore);
     fixture = TestBed.createComponent(ControlsBar);
     fixture.detectChanges();
   }
@@ -261,13 +264,13 @@ describe('ControlsBar (US-F13.3)', () => {
     expect(labels()).not.toContain('End turn');
   });
 
-  it('row 13: game over — Winner screen (disabled until F11.5) + Close room for the winner', () => {
+  it('row 13: game over — Winner screen + Close room for the winner (US-F11.5)', () => {
     scenario('game-over');
-    expect(button('Winner screen').disabled).toBe(true);
-    expect(reason('Winner screen')).toContain('US-F11.5');
+    expect(button('Winner screen').disabled).toBe(false);
     expect(button('Close room').disabled).toBe(false);
     expect(status()).toContain('You have won');
     button('Close room').click();
-    expect(sink.submitted).toEqual(['close-room']); // winner may end the room
+    expect(sink.submitted).toEqual([]); // room-level close, not engine command
+    expect(room.admission()).toBe('ended');
   });
 });

@@ -2,7 +2,7 @@
 
 **Feature:** [[f11-debt-bankruptcy-win]] · **Traces:** FR-M2, UI-1, UI-8, [[us-f04.2-auction-on-decline]], FR-G5, FR-M5
 **Depends on:** [[us-f11.2-insolvency-wizard]] · [[us-f04.2-auction-on-decline]] · [[us-f06.5-goojf-holdings]] — bankruptcy declared; auction reuse; GOOJF → deck
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-11-05) · **Manual check:** passed 2026-11-07
 
 *Status note:* the mechanics re-use the confirmed auction behaviour
 ([[us-f04.2-auction-on-decline]]); the entry threshold is
@@ -24,13 +24,13 @@ mid-turn (UI-1/FR-M2). Elimination visibility is
 [[us-f11.6-bankrupt-mesh-exit]]'s job; this story hands over to it.
 
 **Acceptance criteria:**
-- [ ] All the debtor's remaining cash transfers to the Bank; all Title Deeds
+- [x] All the debtor's remaining cash transfers to the Bank; all Title Deeds
   become unowned (face-up) in the Bank's custody.
-- [ ] Each such property is put to the standard immediate auction (UI-1) at
+- [x] Each such property is put to the standard immediate auction (UI-1) at
   the cleared moment; winners pay the Bank.
-- [ ] GOOJF cards in the debtor's hand return to the bottom of the correct
+- [x] GOOJF cards in the debtor's hand return to the bottom of the correct
   deck (FR-M2).
-- [ ] The eliminated player's seat ends participation without a lingering UI
+- [x] The eliminated player's seat ends participation without a lingering UI
   that lets them act (see [[us-f11.6-bankrupt-mesh-exit]]).
 
 **Testing use cases:**
@@ -60,4 +60,4 @@ the GOOJF deck order and B's deed list.
 **Expected:** elimination by the Bank is a complete, ordered auction event set
 with no lingering eliminated-seat controls.
 **Proves:** AC-1, AC-2, AC-3, AC-4; FR-M2, UI-1, FR-G5.
-**Status:** pending
+**Status:** passed 2026-11-07

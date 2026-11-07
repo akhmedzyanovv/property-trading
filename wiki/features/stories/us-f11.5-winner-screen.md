@@ -2,7 +2,7 @@
 
 **Feature:** [[f11-debt-bankruptcy-win]] · **Traces:** FR-M4, FR-A1, NFR-4, [[us-f01.1-create-room-share-link]]
 **Depends on:** [[us-f11.3-bankruptcy-to-bank]] / [[us-f11.4-bankruptcy-to-player]] · [[us-f01.1-create-room-share-link]] — last-standing; close room
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-11-05) · **Manual check:** passed 2026-11-07
 
 **As a** player (survivor)
 **I want** the game to end as soon as I am the last non-bankrupt player, show a
@@ -19,12 +19,12 @@ is declared, the declared all-tabs-closed limitation applies — there is no
 phantom game to resume.
 
 **Acceptance criteria:**
-- [ ] The game ends automatically the moment exactly one player remains
+- [x] The game ends automatically the moment exactly one player remains
   un-bankrupt (FR-M4); no further commands are handled.
-- [ ] A winner screen names the winner (last standing, FR-A1) on every peer.
-- [ ] The winning player is offered a close-room action; closing disconnects
+- [x] A winner screen names the winner (last standing, FR-A1) on every peer.
+- [x] The winning player is offered a close-room action; closing disconnects
   the mesh for all (v1 has no persistence beyond that, NFR-4/ADR limitation).
-- [ ] If all players leave without declaring a winner, the declared
+- [x] If all players leave without declaring a winner, the declared
   all-tabs-closed limitation applies (no phantom game to resume).
 
 **Testing use cases:**
@@ -50,4 +50,4 @@ each one bankruptcy away from elimination; note whose turn it is.
 **Expected:** the game has one explicit end, announced identically everywhere,
 with a clean way to shut the room down.
 **Proves:** AC-1, AC-2, AC-3, AC-4; FR-M4, FR-A1, NFR-4.
-**Status:** pending
+**Status:** passed 2026-11-07

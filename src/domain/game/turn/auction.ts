@@ -155,6 +155,24 @@ export function applyBid(state: GameSnapshot, command: BidCommand): GameSnapshot
       log: [...stateAfterDebit.log, wonLog],
     };
 
+    if (flow.cause === 'bankruptcy' && flow.remainingSpaces && flow.remainingSpaces.length > 0) {
+      const [nextSpace, ...rest] = flow.remainingSpaces;
+      const nextSlot = getNextSlot(stateAfterWon.players, command.playerId, []);
+      return {
+        ...stateAfterWon,
+        flow: {
+          kind: 'auction',
+          space: nextSpace,
+          highBidder: null,
+          slot: nextSlot,
+          passed: [],
+          currentBid: 0,
+          cause: 'bankruptcy',
+          remainingSpaces: rest,
+        },
+      };
+    }
+
     const rolledDoubles = state.turn?.doublesRollAgain ?? false;
     return concludeLanding(stateAfterWon, rolledDoubles);
   }
@@ -217,6 +235,23 @@ export function applyPass(state: GameSnapshot, command: PassCommand): GameSnapsh
       ...stateWithPassLog,
       flow: null,
     };
+    if (flow.cause === 'bankruptcy' && flow.remainingSpaces && flow.remainingSpaces.length > 0) {
+      const [nextSpace, ...rest] = flow.remainingSpaces;
+      const nextSlot = getNextSlot(stateAfterNoSale.players, command.playerId, []);
+      return {
+        ...stateAfterNoSale,
+        flow: {
+          kind: 'auction',
+          space: nextSpace,
+          highBidder: null,
+          slot: nextSlot,
+          passed: [],
+          currentBid: 0,
+          cause: 'bankruptcy',
+          remainingSpaces: rest,
+        },
+      };
+    }
     if (flow.cause === 'stock-shortage') {
       return stateAfterNoSale;
     }
@@ -275,6 +310,24 @@ export function applyPass(state: GameSnapshot, command: PassCommand): GameSnapsh
       flow: null,
       log: [...stateAfterDebit.log, wonLog],
     };
+
+    if (flow.cause === 'bankruptcy' && flow.remainingSpaces && flow.remainingSpaces.length > 0) {
+      const [nextSpace, ...rest] = flow.remainingSpaces;
+      const nextSlot = getNextSlot(stateAfterWon.players, winnerId, []);
+      return {
+        ...stateAfterWon,
+        flow: {
+          kind: 'auction',
+          space: nextSpace,
+          highBidder: null,
+          slot: nextSlot,
+          passed: [],
+          currentBid: 0,
+          cause: 'bankruptcy',
+          remainingSpaces: rest,
+        },
+      };
+    }
 
     return concludeLanding(stateAfterWon, rolledDoubles);
   }

@@ -70,6 +70,7 @@ export type ActiveFlow =
       readonly cause: 'decline' | 'bankruptcy' | 'stock-shortage';
       readonly buildingType?: 'house' | 'hotel';
       readonly floor?: number;
+      readonly remainingSpaces?: readonly SpaceId[];
     }
   /** UI-5/UI-8 escalated debt resolution — blocking per D13. */
   | DebtResolutionFlow

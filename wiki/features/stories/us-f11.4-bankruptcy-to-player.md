@@ -2,7 +2,7 @@
 
 **Feature:** [[f11-debt-bankruptcy-win]] · **Traces:** FR-M3, FR-L4, FR-K2, FR-F5, [[glossary]] Bankruptcy, [[decisions]] D15, D37, D38
 **Depends on:** [[us-f11.2-insolvency-wizard]] · [[us-f10.3-mortgaged-transfer-l4]] · [[us-f08.4-finite-building-stock]] — lift/keep-mortgaged choices; stock accounting
-**Status:** Ready · **Manual check:** n/a
+**Status:** Done (reviewed 2026-11-05) · **Manual check:** passed 2026-11-07
 
 **As a** creditor player
 **I want** to receive everything the rules give me — cash, deeds and GOOJF
@@ -22,16 +22,16 @@ the creditor (differing from the Bankruptcy-to-Bank case, see
 [[us-f08.4-finite-building-stock]]; the whole handover is one atomic event set.
 
 **Acceptance criteria:**
-- [ ] Debtor's buildings transfer to the Bank and are credited at half printed
+- [x] Debtor's buildings transfer to the Bank and are credited at half printed
   cost to the settlement, then vanish to stock (FR-M3 with FR-K2 stock
   accounting).
-- [ ] The creditor receives all of the debtor's cash, Title Deeds and GOOJF
+- [x] The creditor receives all of the debtor's cash, Title Deeds and GOOJF
   cards.
-- [ ] For each mortgaged deed delivered, the creditor must immediately pay
+- [x] For each mortgaged deed delivered, the creditor must immediately pay
   10% (to the Bank, D38); then per deed choose lift-now (amount + 10% per
   FR-L2, or amount + 20% where the deed arrived under FR-L4(b) — D37) or keep
   mortgaged.
-- [ ] The transfer is logged as one reproducible event set.
+- [x] The transfer is logged as one reproducible event set.
 
 **Testing use cases:**
 
@@ -61,4 +61,4 @@ value.
 **Expected:** a player-to-player bankruptcy is a full asset handover whose
 mortgage costs and building refunds are exact and replayable.
 **Proves:** AC-1, AC-2, AC-3, AC-4; FR-M3, FR-L4, FR-K2, D15.
-**Status:** pending
+**Status:** passed 2026-11-07

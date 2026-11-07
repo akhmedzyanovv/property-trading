@@ -34,6 +34,10 @@ import { applyDeclareBankruptcy } from './debt/apply-declare-bankruptcy';
  * bid/pass: no active auction, wrong slot, amount <= currentBid, insufficient cash).
  */
 export function applyCommand(state: GameSnapshot, command: GameCommand): GameSnapshot {
+  if (state.outcome !== null) {
+    throw new Error('cannot apply command: game has ended (FR-M4)');
+  }
+
   switch (command.kind) {
     case 'roll':
       if (state.rollOff !== null) return applyRollOffRoll(state, command);

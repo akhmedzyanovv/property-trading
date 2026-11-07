@@ -107,6 +107,13 @@ describe('debt bankruptcy declaration', () => {
 
   it('refuses declare-bankruptcy if buildings remain unliquidated', () => {
     const s0 = createDebtState({
+      flow: {
+        kind: 'debt-resolution',
+        debtor: 0,
+        creditor: 'bank',
+        amount: 100,
+        rolledDoubles: false,
+      },
       buildings: { 1: 1 },
     });
 

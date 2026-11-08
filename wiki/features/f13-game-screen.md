@@ -44,6 +44,12 @@ frees side-panel space with a collapsed-by-default deed list.
 [[us-f13.9-message-log-always-scroll]] simplifies auto-scroll to always-bottom.
 [[us-f13.10-togglable-panel-centre-info]] adds a desktop panel toggle with
 centre-well player info fallback.
+Version 1.1 UI Overhaul (Wave 6) modernizes the macro structure and ergonomic hierarchy across the entire screen:
+[[us-f13.11-app-shell-restructuring]] refactors the top-level template into `.app-shell`, enforcing a 2-column grid on desktop (scaling board up to 88% viewport height) and a zero-scrollbar 1-column flex layout on mobile.
+[[us-f13.12-centre-board-viewport]] reimagines the center well as a mint stage (`#CBE0D3`) framed with outer sand padding, integrating a top pill turn/dice HUD, idle watermark, and in-place deed card inspector with inline Buy/Decline controls.
+[[us-f13.13-players-accordion-panel]] organizes players at the top of the HUD sidebar in a collapsible accordion with derived Net Worth and clickable color pips for center-well deed inspection.
+[[us-f13.14-elastic-action-feed]] gives the game log an elastic stretch (`flex: 1 1 auto`) eliminating empty gaps, with prominent turn transition banners and muted monospace metadata.
+[[us-f13.15-ergonomic-controls-bar]] redesigns the action bar with a 4-button responsive grid, warm-sage primary button emphasis, and preserved disabled-with-reason feedback.
 
 ## Stories
 
@@ -61,3 +67,8 @@ One file per story under `wiki/features/stories/`.
 | [[us-f13.8-collapsible-deed-list\|US-F13.8]] | Deed list collapsible with toggle header, collapsed by default; hidden on mobile; freed space goes to message log | Done (reviewed 2026-11-03) | passed 2026-11-03 |
 | [[us-f13.9-message-log-always-scroll\|US-F13.9]] | Message log always auto-scrolls to bottom on new entries; removal of conditional stuck/scroll logic | Done (reviewed 2026-11-03) | passed 2026-11-03 |
 | [[us-f13.10-togglable-panel-centre-info\|US-F13.10]] | Desktop-only collapsible side panel for full-bleed board; centre well shows player info when panel collapsed | Done (reviewed 2026-11-03) | passed 2026-11-03 |
+| [[us-f13.11-app-shell-restructuring\|US-F13.11]] | Macro layout & responsive breakpoints (.app-shell, desktop 2-col 88vh board scaling, mobile 1-col 100dvh, no scrollbars) | Ready | pending |
+| [[us-f13.12-centre-board-viewport\|US-F13.12]] | Center board viewport (mint stage #CBE0D3, top turn/dice pill HUD, idle watermark, inline deed card with Buy/Decline) | Ready | pending |
+| [[us-f13.13-players-accordion-panel\|US-F13.13]] | Players bar & expandable inventory (accordion summary, expanded drawer with cash + Net Worth, mini color pips, GOOJF use) | Ready | pending |
+| [[us-f13.14-elastic-action-feed\|US-F13.14]] | Elastic scrollable action feed (flex 1 1 auto, eliminates gaps, styled turn banners, muted monospace metadata, mono figures) | Ready | pending |
+| [[us-f13.15-ergonomic-controls-bar\|US-F13.15]] | Primary action bar (order 3, responsive 4-button grid, warm-sage primary turn action button, disabled-with-reason UI-14) | Ready | pending |

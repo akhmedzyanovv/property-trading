@@ -11,14 +11,31 @@ Related: [[features]], [[business-requirements]], [[decisions]], [[glossary]].
 
 ```mermaid
 flowchart TD
-    v1["Version 1: Core Foundation (In Progress / Wave Delivery)\n• Strict Classic Monopoly Rules Engine (NFR-2)\n• Serverless WebRTC P2P Full Mesh (ADR-0001)\n• Append-Only Command Log + Turn Lock (NFR-3/5)\n• English UI with typed i18n infrastructure (ADR-0004)\n• 'Paper / Warm Editorial' Design System (ADR-0003)"]
+    v1["Version 1: Core Foundation (Wave 1–5 Done)\n• Strict Classic Monopoly Rules Engine (NFR-2)\n• Serverless WebRTC P2P Full Mesh (ADR-0001)\n• Append-Only Command Log + Turn Lock (NFR-3/5)\n• English UI with typed i18n infrastructure (ADR-0004)\n• 'Paper / Warm Editorial' Design System (ADR-0003)"]
+
+    v1_1["Version 1.1: UI Ergonomics & Responsive Board Overhaul (Active Milestone — Wave 6)\n• Macro Layout & Breakpoints (.app-shell, US-F13.11)\n• Center Board Viewport & Mint HUD (US-F13.12)\n• Players Accordion & Net Worth Inventory (US-F13.13)\n• Elastic Action Feed without Gaps (US-F13.14)\n• Ergonomic 4-Button Controls Bar (US-F13.15)"]
 
     v2["Version 2: Localization & Gameplay Flexibility (Target)\n• Full Russian UI Enablement (F15.2, D20/D21/D22)\n• Configurable House Rules & Toggles (D3)\n• Alternative Game Modes (Short Game & Time Limit Game, D1)"]
 
     v3["Version 3+: Future Versions Backlog (Planning Pool)\n• Social & Identity (Custom Names, In-Room Restart, Chat)\n• Session Resilience (All-Tabs Persistence, Spectator Mode)\n• Audio & Tactile Feedback\n• Intelligence & Analytics (AI Bots, Match Replay, Statistics)\n• Extended Customization (Board Editor, Anti-Cheat, Dark Mode)"]
 
-    v1 --> v2 --> v3
+    v1 --> v1_1 --> v2 --> v3
 ```
+
+---
+
+## 1b. Version 1.1: UI Ergonomics & Responsive Board Overhaul (Active Milestone — Wave 6)
+
+Version 1.1 delivers a major visual ergonomics and responsive layout overhaul to the game screen ([[f13-game-screen]]), transitioning the interface to modern high-density ergonomics across desktop and mobile devices without altering underlying engine rules or state derivation (NFR-2).
+
+### Scope & Delivered Capabilities:
+1. **Macro Layout & Breakpoint Restructuring ([[us-f13.11-app-shell-restructuring]])**: Replaces legacy 3-region grid with responsive `.app-shell` featuring `.board-stage` and `.hud-sidebar`. Desktop (≥960px) enforces 2-column grid (`minmax(480px, min(88vh, 58vw)) minmax(360px, 1fr)`) with 1:1 board aspect scaling up to 88% viewport height. Mobile (≤959px) enforces 1-column flex layout (`100dvh`, board `min(96vw, 46vh)`), guaranteeing zero root window scrollbars (NFR-6).
+2. **Center Board Viewport & HUD Stage ([[us-f13.12-centre-board-viewport]])**: Repurposes the center well into a dedicated mint stage (`#CBE0D3`) framed with outer sand ring padding (~9–14% inset). Features a top pill HUD with active player turn badge and grouped dice badges (`[D1][D2] = Sum`), an idle editorial watermark ("Property Trading" in `#76897D`), and an interactive Deed Card viewport (max-width 240px, dynamic group header band, 2-column rent table, and inline Buy/Decline controls on land events).
+3. **Players Bar & Expandable Inventory ([[us-f13.13-players-accordion-panel]])**: Collapsible accordion bar (Order 1 in HUD sidebar). Collapsed summary renders player tokens, balances, active turn indicator dot (`#F59E0B`/`#EA580C`), and compact key icon (`🔑`). Expanded drawer (max-height 220px, scrollable) displays Cash, derived Net Worth ($\text{Cash} + \sum \text{unmortgaged} + \sum \frac{\text{mortgaged}}{2} + \sum \text{buildings}$), 10px×14px color-group property pips clickable to inspect in the center well, and GOOJF card "Use Card" action when jailed.
+4. **Elastic Scrollable Action Feed ([[us-f13.14-elastic-action-feed]])**: Order 2 in HUD sidebar (`flex: 1 1 auto; min-height: 120px; overflow-y: auto;`). Eliminates dead beige gaps by dynamically stretching between player drawer and controls. Features prominent left-accent turn transition banners (`3px solid #2E6B34`, `#F3EFE6`), muted monospace system metadata (`0.76–0.78rem`, ui-monospace), tabular mono figures, and automatic scroll-to-bottom.
+5. **Primary Ergonomic Controls Bar ([[us-f13.15-ergonomic-controls-bar]])**: Order 3 in HUD sidebar (`margin-top: auto`). 4-button responsive grid (`repeat(4, auto)` desktop; `1.2fr 1fr 1fr 1.2fr` on mobile). Highlights the primary turn action (Roll / End Turn) with a warm-sage accent (`#E2EFE6` background, `#4D7C5B` border), keeps clean paper style for secondary actions (Build/Sell, Trade, Mortgage), and preserves UI-14 disabled-with-reason indicators.
+
+---
 
 ---
 

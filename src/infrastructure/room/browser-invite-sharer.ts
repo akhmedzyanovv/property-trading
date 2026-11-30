@@ -10,7 +10,13 @@ import type { Topic } from '../../domain/room/topic';
  */
 export class BrowserInviteSharer implements InviteHandoff {
   urlOf(topic: Topic): string {
-    return `${location.origin}${buildInvitePath(topic)}`;
+    const path = buildInvitePath(topic);
+    const baseHref = typeof document !== 'undefined' ? document.querySelector('base')?.href : undefined;
+    if (baseHref) {
+      const normalizedBase = baseHref.endsWith('/') ? baseHref : `${baseHref}/`;
+      return new URL(path.replace(/^\//, ''), normalizedBase).href;
+    }
+    return `${location.origin}${path}`;
   }
 
   canShare(): boolean {

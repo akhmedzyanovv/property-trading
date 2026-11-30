@@ -18,6 +18,19 @@ describe('BrowserInviteSharer.urlOf', () => {
   it('builds the absolute invite URL from the current origin', () => {
     expect(new BrowserInviteSharer().urlOf(TOPIC)).toBe(URL);
   });
+
+  it('preserves a subpath <base href> when hosted under a subdirectory', () => {
+    const base = document.createElement('base');
+    base.setAttribute('href', '/property-trading/');
+    document.head.appendChild(base);
+    try {
+      expect(new BrowserInviteSharer().urlOf(TOPIC)).toBe(
+        `http://localhost:3000/property-trading/game/${TOPIC}`,
+      );
+    } finally {
+      base.remove();
+    }
+  });
 });
 
 describe('BrowserInviteSharer.share', () => {

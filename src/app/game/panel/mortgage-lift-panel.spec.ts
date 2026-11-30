@@ -161,4 +161,26 @@ describe('MortgageLiftPanel Component (US-F10.1, US-F10.2)', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('You do not own any properties yet.');
   });
+
+  it('constrains mobile action wrappers and suppresses focus border on .mortgage-lift-card__close (US-F13.17 AC-2, AC-8)', () => {
+    const css = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).map((r) => r.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join('\n');
+    const mobileBlock = css.match(/@media \(max-width:\s*959px\)\s*\{([\s\S]*?\})\s*\}/)?.[0] ?? '';
+    expect(mobileBlock).toContain('.mortgage-lift-property__actions');
+    expect(mobileBlock).toContain('.mortgage-lift-property__btn-wrap');
+    expect(mobileBlock).toContain('.mortgage-lift-property__reason');
+    expect(mobileBlock).toMatch(/min-width:\s*0/);
+    expect(mobileBlock).toMatch(/max-width:\s*100%/);
+
+    const closeFocusRule = css.match(/\.mortgage-lift-card__close(?:\[[^\]]*\])?:focus[^{]*\{[^}]*\}/)?.[0] ?? '';
+    expect(closeFocusRule).toMatch(/outline:\s*none/);
+    expect(closeFocusRule).toMatch(/box-shadow:\s*(?:none|var\(--shadow-flat\))/);
+  });
 });

@@ -257,13 +257,8 @@ describe('DeedCard opened from board and deed list (integration)', () => {
     expect(text).toContain('£90');
   });
 
-  it('side-panel deed list entry opens the same card content', () => {
-    click('[data-test="deed-list-toggle"]');
-    const entries = fixture.nativeElement.querySelectorAll('.deeds__entry');
-    expect(entries.length).toBe(28);
-    const entry = [...entries].find((e) => e.textContent?.includes('Finlyandsky'));
-    expect(entry).toBeTruthy();
-    (entry as HTMLElement).click();
+  it('store selection opens the card content', () => {
+    store.openDeed(15);
     fixture.detectChanges();
     expect(store.selectedDeedSpaceId()).toBe(15);
     const text = deedCardContent();
@@ -287,5 +282,35 @@ describe('DeedCard opened from board and deed list (integration)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(deedCardContent()).toBe(''); // nothing selected after push
+  });
+
+  it('enforces border-box and mobile min(26rem, calc(100vw - 2.5rem)) on .deed__card (US-F13.17 AC-1)', () => {
+    const css = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).map((r) => r.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join('\n');
+    const cardRule = css.match(/\.deed__card[^{]*\{[^}]*\}/)?.[0] ?? '';
+    expect(cardRule).toContain('box-sizing: border-box');
+    expect(css).toMatch(/min\(26rem,\s*(calc\(100vw - 2\.5rem\)|-2\.5rem \+ 100vw)\)/);
+  });
+
+  it('suppresses focus border on .deed__close (US-F13.17 AC-8)', () => {
+    const css = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).map((r) => r.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join('\n');
+    const closeFocusRule = css.match(/\.deed__close(?:\[[^\]]*\])?:focus[^{]*\{[^}]*\}/)?.[0] ?? '';
+    expect(closeFocusRule).toMatch(/outline:\s*none/);
+    expect(closeFocusRule).toMatch(/box-shadow:\s*(?:none|var\(--shadow-flat\))/);
   });
 });

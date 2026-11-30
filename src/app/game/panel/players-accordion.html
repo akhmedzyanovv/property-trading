@@ -1,0 +1,85 @@
+<div class="players-bar" data-test="players-accordion">
+  <!-- Summary Bar (Order 1, collapsed) -->
+  <button
+    type="button"
+    class="players-bar__summary"
+    data-test="players-summary"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="'players-drawer'"
+    (click)="toggle()"
+  >
+    <div class="players-bar__summary-content">
+      @for (player of store.players(); track player.id) {
+        <div class="summary-chip" [attr.data-player-id]="player.id" [class.summary-chip--bankrupt]="player.bankrupt">
+          @if (store.currentPlayer()?.id === player.id) {
+            <span class="active-dot" aria-label="Active Turn" data-test="active-turn-dot"></span>
+          }
+          <span class="seat-badge">#{{ player.id + 1 }}</span>
+          <span class="glyph" [style.color]="player.mark.colour">{{ player.mark.glyph }}</span>
+          <span class="name">{{ player.name }}</span>
+          <span class="cash">{{ formatCash(player.cash) }}</span>
+          @if (player.goojfCards > 0) {
+            <span class="goojf-icon" aria-label="GOOJF card" data-test="goojf-key">🔑</span>
+          }
+        </div>
+      }
+    </div>
+    <span class="chevron" aria-hidden="true">{{ expanded() ? '▲' : '▼' }}</span>
+  </button>
+
+  <!-- Expanded Drawer -->
+  @if (expanded()) {
+    <div
+      id="players-drawer"
+      class="players-bar__drawer"
+      data-test="players-drawer"
+    >
+      @for (player of store.players(); track player.id) {
+        <div class="player-card" [attr.data-player-id]="player.id" [class.player-card--bankrupt]="player.bankrupt">
+          <div class="player-card__header">
+            <span class="player-card__seat">#{{ player.id + 1 }}</span>
+            <span class="player-card__glyph" [style.color]="player.mark.colour">{{ player.mark.glyph }}</span>
+            <span class="player-card__name">{{ player.name }}</span>
+            @if (player.inJail) {
+              <span class="badge badge--jail">{{ t('roster.badge_jail') }}</span>
+            }
+            @if (player.bankrupt) {
+              <span class="badge badge--bankrupt">{{ t('roster.badge_bankrupt') }}</span>
+            }
+          </div>
+
+          <div class="player-card__metrics">
+            <span>{{ t('roster.cash') }}: <strong class="num">{{ formatCash(player.cash) }}</strong></span>
+            <span>{{ t('roster.net_worth') }}: <strong class="num">{{ formatCash(store.netWorthByPlayer().get(player.id) ?? player.cash) }}</strong></span>
+          </div>
+
+          <!-- Mini Color Pips -->
+          <div class="player-card__pips" data-test="player-pips">
+            @for (pip of pipsForPlayer(player); track pip.spaceId) {
+              <button
+                type="button"
+                class="pip"
+                [class.pip--mortgaged]="pip.isMortgaged"
+                [style.--pip-color]="pip.colour"
+                [attr.title]="pip.name"
+                [attr.data-space-id]="pip.spaceId"
+                (click)="openPip(pip.spaceId)"
+              ></button>
+            }
+          </div>
+
+          @if (canUseGoojf(player)) {
+            <button
+              type="button"
+              class="btn-use-goojf"
+              data-test="btn-use-goojf"
+              (click)="useGoojf($event)"
+            >
+              🔑 {{ t('roster.use_goojf') }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

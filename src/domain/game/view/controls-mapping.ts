@@ -101,6 +101,49 @@ export interface ControlsView {
   readonly status: StatusView | null;
 }
 
+/**
+ * US-F13.17 / D45 — Fixed 2-row + contextual layout projection derived purely
+ * from engine state + viewer seat. Keeps Slot 1 / Slot 2 / Row 2 coordinates
+ * stable across every state transition without hiding or altering NFR-5 rules.
+ */
+export type Slot1WaitingCode =
+  | 'waiting-player'
+  | 'waiting-auction'
+  | 'waiting-debt'
+  | 'waiting-resolving'
+  | 'waiting-turn-ended'
+  | 'waiting-trade';
+
+export interface Slot1WaitingLabel {
+  readonly code: Slot1WaitingCode;
+  readonly params?: Readonly<Record<string, string | number>>;
+}
+
+export type Slot1View =
+  | {
+      readonly kind: 'action';
+      readonly control: ControlView;
+      readonly isPrimaryTurn: boolean;
+    }
+  | {
+      readonly kind: 'waiting';
+      readonly label: Slot1WaitingLabel;
+      readonly reason?: ReasonView;
+    };
+
+export type Slot2View =
+  | { readonly kind: 'action'; readonly control: ControlView }
+  | { readonly kind: 'empty' };
+
+export interface ControlsLayoutView {
+  readonly slot1: Slot1View;
+  readonly slot2: Slot2View;
+  readonly management: readonly ControlView[];
+  readonly contextual: readonly ControlView[];
+  readonly status: StatusView | null;
+  readonly reason: ReasonView | null;
+}
+
 const ALL: ReadonlySet<ControlId> = new Set<ControlId>([
   'roll', 'buy', 'decline-buy', 'bid', 'pass', 'pay-jail', 'use-goojf',
   'build-sell', 'build', 'sell', 'trade', 'mortgage-lift', 'mortgage', 'lift-mortgage',
@@ -439,5 +482,221 @@ export function deriveControls(state: GameSnapshot, me: PlayerId): ControlsView 
     status: state.players.length > 0
       ? { code: 'waiting-opening-roll-off' }
       : { code: 'waiting-game-begin' },
+  };
+}
+
+const MANAGEMENT_CONTROL_IDS: ReadonlySet<ControlId> = new Set<ControlId>([
+  'build-sell',
+  'trade',
+  'mortgage-lift',
+]);
+
+/**
+ * Projects `deriveControls(state, me)` into fixed D45 slots:
+ * - Slot 1 (main turn action or muted waiting state)
+ * - Slot 2 (paired decision or empty reserved track)
+ * - Row 2 (fixed 3-column management row: Build / Sell, Trade, Mortgage / Lift)
+ * - Band 3 (contextual overflow chips + single-line status/reason readout)
+ */
+export function deriveControlsLayout(state: GameSnapshot, me: PlayerId): ControlsLayoutView {
+  const view = deriveControls(state, me);
+  const find = (id: ControlId): ControlView | undefined =>
+    view.controls.find((c) => c.id === id);
+  const management = view.controls.filter((c) => MANAGEMENT_CONTROL_IDS.has(c.id));
+
+  if (state.outcome) {
+    const winnerScreen = find('winner-screen')!;
+    const closeRoom = find('close-room');
+    return {
+      slot1: { kind: 'action', control: winnerScreen, isPrimaryTurn: false },
+      slot2: closeRoom ? { kind: 'action', control: closeRoom } : { kind: 'empty' },
+      management: [],
+      contextual: [],
+      status: view.status,
+      reason: null,
+    };
+  }
+
+  const turn = state.turn;
+  if (turn !== null && turn.phase === 'auto-resolving') {
+    return {
+      slot1: { kind: 'waiting', label: { code: 'waiting-resolving' } },
+      slot2: { kind: 'empty' },
+      management,
+      contextual: [],
+      status: view.status,
+      reason: null,
+    };
+  }
+
+  if (turn !== null && turn.phase === 'turn-ended') {
+    return {
+      slot1: { kind: 'waiting', label: { code: 'waiting-turn-ended' } },
+      slot2: { kind: 'empty' },
+      management,
+      contextual: [],
+      status: view.status,
+      reason: null,
+    };
+  }
+
+  const flow = state.flow;
+  switch (flow?.kind) {
+    case 'buy-decision': {
+      if (me === flow.player) {
+        const buy = find('buy')!;
+        const decline = find('decline-buy')!;
+        return {
+          slot1: { kind: 'action', control: buy, isPrimaryTurn: !buy.disabled },
+          slot2: { kind: 'action', control: decline },
+          management,
+          contextual: [],
+          status: view.status,
+          reason: buy.disabled ? (buy.reason ?? null) : null,
+        };
+      }
+      return {
+        slot1: {
+          kind: 'waiting',
+          label: { code: 'waiting-player', params: { name: nameOf(state, flow.player) } },
+        },
+        slot2: { kind: 'empty' },
+        management,
+        contextual: [],
+        status: view.status,
+        reason: null,
+      };
+    }
+
+    case 'auction': {
+      const bid = find('bid')!;
+      const pass = find('pass')!;
+      return {
+        slot1: {
+          kind: 'waiting',
+          label: { code: 'waiting-auction' },
+          reason: turn?.player === me ? { code: 'auction-in-progress' } : undefined,
+        },
+        slot2: { kind: 'action', control: bid },
+        management,
+        contextual: [pass],
+        status: view.status,
+        reason: bid.reason ?? null,
+      };
+    }
+
+    case 'debt-resolution': {
+      const slot1: Slot1View = {
+        kind: 'waiting',
+        label: { code: 'waiting-debt' },
+        reason: turn !== null && me === turn.player ? { code: 'debt-resolution-in-progress' } : undefined,
+      };
+      if (me === flow.debtor) {
+        const settlement = find('settlement')!;
+        const insolvency = find('insolvency')!;
+        const bankrupt = find('declare-bankruptcy')!;
+        return {
+          slot1,
+          slot2: { kind: 'action', control: settlement },
+          management,
+          contextual: [insolvency, bankrupt],
+          status: view.status,
+          reason: bankrupt.reason ?? null,
+        };
+      }
+      if (me === flow.creditor) {
+        const accept = find('accept-settlement')!;
+        const reject = find('reject-settlement')!;
+        const counter = find('counter-settlement')!;
+        return {
+          slot1,
+          slot2: { kind: 'action', control: accept },
+          management,
+          contextual: [reject, counter],
+          status: view.status,
+          reason: null,
+        };
+      }
+      return {
+        slot1,
+        slot2: { kind: 'empty' },
+        management,
+        contextual: [],
+        status: view.status,
+        reason: null,
+      };
+    }
+
+    case 'trade-offer': {
+      const isResponder =
+        (flow.stage === 'awaiting-confirmation' && me === flow.from) ||
+        (flow.stage !== 'awaiting-confirmation' && me === flow.to);
+      return {
+        slot1: { kind: 'waiting', label: { code: 'waiting-trade' } },
+        slot2: isResponder ? { kind: 'action', control: find('accept-trade')! } : { kind: 'empty' },
+        management,
+        contextual: isResponder ? [find('reject-trade')!] : [],
+        status: view.status,
+        reason: null,
+      };
+    }
+  }
+
+  if (turn !== null && turn.phase === 'awaiting-roll') {
+    if (me === turn.player) {
+      const roll = find('roll')!;
+      const payJail = find('pay-jail');
+      const useGoojf = find('use-goojf');
+      if (payJail) {
+        return {
+          slot1: { kind: 'action', control: roll, isPrimaryTurn: !roll.disabled },
+          slot2: { kind: 'action', control: payJail },
+          management,
+          contextual: useGoojf ? [useGoojf] : [],
+          status: view.status,
+          reason: payJail.reason ?? roll.reason ?? null,
+        };
+      }
+      return {
+        slot1: { kind: 'action', control: roll, isPrimaryTurn: !roll.disabled },
+        slot2: { kind: 'empty' },
+        management,
+        contextual: [],
+        status: view.status,
+        reason: roll.reason ?? null,
+      };
+    }
+    return {
+      slot1: {
+        kind: 'waiting',
+        label: { code: 'waiting-player', params: { name: nameOf(state, turn.player) } },
+      },
+      slot2: { kind: 'empty' },
+      management,
+      contextual: [],
+      status: view.status,
+      reason: null,
+    };
+  }
+
+  if (state.rollOff !== null) {
+    const roll = find('roll')!;
+    return {
+      slot1: { kind: 'action', control: roll, isPrimaryTurn: !roll.disabled },
+      slot2: { kind: 'empty' },
+      management: [],
+      contextual: [],
+      status: view.status,
+      reason: roll.reason ?? null,
+    };
+  }
+
+  return {
+    slot1: { kind: 'waiting', label: { code: 'waiting-resolving' } },
+    slot2: { kind: 'empty' },
+    management: [],
+    contextual: [],
+    status: view.status,
+    reason: null,
   };
 }

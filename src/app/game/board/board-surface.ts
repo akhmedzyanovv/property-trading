@@ -1,20 +1,32 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { BOARD_SPACES } from '../../../domain/board/board-data';
-import { SpaceId, type BoardSpace } from '../../../domain/board/space';
+import { SpaceId, TAX_AMOUNTS, type BoardSpace } from '../../../domain/board/space';
 import { APP_TITLE } from '../../../domain/naming';
 import type { BuildingLevel } from '../../../domain/game/game-snapshot';
 import type { PlayerState } from '../../../domain/game/player';
+import type { SiteDeed, StationDeed, TitleDeed } from '../../../domain/board/title-deed';
 import { spaceRectCss, tokenAnchor, type BoardPoint } from './board-layout';
 import type { BoardToken } from './board-token';
 import { TranslateService } from '../../i18n/translate.service';
 import { formatGBP } from '../../i18n/format-gbp';
 import type { MessageId } from '../../i18n/messages.en';
+import { COMMAND_SINK } from '../../core/game/game-state.token';
+
+export interface SelectedDeedView {
+  readonly spaceId: SpaceId;
+  readonly deed: TitleDeed;
+  readonly name: string;
+  readonly groupId: string;
+  readonly ownerId: number | null;
+  readonly owner: string | null;
+  readonly isMortgaged: boolean;
+  readonly doubleInterestPending: boolean;
+}
 
 /**
- * Flat vector board (US-F13.2, UI-10/D16): 13×13 ring with colour-group
- * bands, ownership tint, building markers, mortgage state and jail zones.
- * Every space is a ≥44px button emitting its SpaceId; names render from
- * localized names via TranslateService.
+ * Flat vector board (US-F13.2 / US-F13.12): 13×13 ring with colour-group
+ * bands, ownership tint, building markers, mortgage state, jail zones,
+ * and a mint center stage with HUD pill and in-place deed card inspection.
  */
 @Component({
   selector: 'app-board-surface',
@@ -25,37 +37,27 @@ export class BoardSurface {
   readonly spaces = BOARD_SPACES;
   protected readonly appTitle = APP_TITLE;
   protected readonly translate = inject(TranslateService);
+  private readonly sink = inject(COMMAND_SINK, { optional: true });
 
-  /** Space id → owner token colour (provided by the GameScreenStore). */
   readonly ownerColourBySpace = input<ReadonlyMap<SpaceId, string>>(new Map());
-
-  /** Space id → standing buildings (FR-J2); absent = none. */
   readonly buildingsBySpace = input<ReadonlyMap<SpaceId, BuildingLevel>>(new Map());
-
-  /** Spaces currently mortgaged (FR-L1): rendered face-down/greyed. */
   readonly mortgagedBySpace = input<ReadonlySet<SpaceId>>(new Set());
-
-  /** Animated token view-models (bankrupt players never appear). */
   readonly tokens = input<readonly BoardToken[]>([]);
-
-  /** US-F13.10: whether to show player info in the centre well (when side panel collapsed). */
-  readonly showCentrePlayerInfo = input(false);
   readonly players = input<readonly PlayerState[]>([]);
+  readonly centreDice = input<readonly [number, number] | null>(null);
+
+  /** Active deed view for the center viewport (US-F13.12). */
+  readonly selectedDeed = input<SelectedDeedView | null>(null);
+  readonly activeBuyOffer = input<{ player: number; space: SpaceId } | null>(null);
+  readonly isViewerTurn = input<boolean>(false);
+  readonly currentPlayer = input<PlayerState | null>(null);
+
+  readonly spaceTapped = output<SpaceId>();
+  readonly dismissDeed = output<void>();
 
   protected formatCash(amount: number): string {
     return formatGBP(amount);
   }
-
-  /** Dice read-out for the centre well (UI-11); null → calm placeholder. */
-  readonly centreDice = input<readonly [number, number] | null>(null);
-
-  /** The 2d6 total next to the faces (TC step 2); null when no dice are shown. */
-  readonly diceTotal = computed(() => {
-    const dice = this.centreDice();
-    return dice ? dice[0] + dice[1] : null;
-  });
-
-  readonly spaceTapped = output<SpaceId>();
 
   protected t(id: MessageId, params?: Record<string, string | number>): string {
     return this.translate.t(id, params);
@@ -63,6 +65,20 @@ export class BoardSurface {
 
   protected spaceName(space: BoardSpace): string {
     return this.translate.select(space.names);
+  }
+
+  protected isIconOnly(space: BoardSpace): boolean {
+    return (
+      space.kind === 'chance' ||
+      space.kind === 'chest' ||
+      space.kind === 'tax' ||
+      space.kind === 'utility'
+    );
+  }
+
+  protected taxLabel(space: BoardSpace): string | null {
+    if (space.kind !== 'tax') return null;
+    return formatGBP(space.id === 4 ? TAX_AMOUNTS.incomeTax : TAX_AMOUNTS.luxuryTax);
   }
 
   protected gridArea(space: BoardSpace): string {
@@ -77,7 +93,6 @@ export class BoardSurface {
     return this.mortgagedBySpace().has(space.id);
   }
 
-  /** aria-label with the mortgage state appended when present (FR-L1). */
   protected ariaLabel(space: BoardSpace): string {
     const name = this.spaceName(space);
     return this.isMortgaged(space)
@@ -85,10 +100,6 @@ export class BoardSurface {
       : name;
   }
 
-  /**
-   * Standing buildings of a Site (0–4 houses or one hotel); null for every
-   * non-Site space so markers can never appear there regardless of input.
-   */
   protected buildingLevel(space: BoardSpace): BuildingLevel | null {
     if (space.kind !== 'site') return null;
     const level = this.buildingsBySpace().get(space.id);
@@ -99,13 +110,38 @@ export class BoardSurface {
     return level === 'hotel';
   }
 
-  /** 0…n indices for the house markers of a numeric level. */
   protected houseSlots(level: BuildingLevel): number[] {
     return typeof level === 'number' ? Array.from({ length: level }, (_, i) => i) : [];
   }
 
-  /** Percentage x/y of a token on the board (slot-offset, jail-aware). */
   protected tokenAnchorPoint(token: BoardToken): BoardPoint {
     return tokenAnchor(token.spaceId, { jailed: token.jailed, slot: token.slot });
+  }
+
+  protected headerBackground(groupId: string): string {
+    return `var(--group-${groupId}, #333)`;
+  }
+
+  protected isSiteDeed(deed: TitleDeed): SiteDeed | null {
+    return 'houseCost' in deed ? (deed as SiteDeed) : null;
+  }
+
+  protected isStationDeed(deed: TitleDeed): StationDeed | null {
+    return 'rentScale' in deed ? (deed as StationDeed) : null;
+  }
+
+  protected isBuyDecisionForViewer(spaceId: SpaceId): boolean {
+    const offer = this.activeBuyOffer();
+    return offer !== null && offer.space === spaceId && this.isViewerTurn();
+  }
+
+  protected submitBuy(): void {
+    this.sink?.submit('buy');
+    this.dismissDeed.emit();
+  }
+
+  protected submitDecline(): void {
+    this.sink?.submit('decline-buy');
+    this.dismissDeed.emit();
   }
 }

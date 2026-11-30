@@ -74,16 +74,25 @@ describe('ControlsBar (US-F13.3)', () => {
   }
 
   function reason(label: string): string | null {
-    const slot = [...fixture.nativeElement.querySelectorAll('.controls__slot')].find(
-      (el) => el.querySelector('button')?.textContent?.trim() === label,
-    );
-    return slot?.querySelector('[data-test="reason"]')?.textContent?.trim() ?? null;
+    return buttonIf(label)?.getAttribute('data-reason') ?? null;
   }
 
   function labels(): string[] {
-    return [...fixture.nativeElement.querySelectorAll('.controls__slot button')].map(
+    return [...fixture.nativeElement.querySelectorAll('button')].map(
       (el) => el.textContent?.trim() ?? '',
     );
+  }
+
+  function compiledRules(): string[] {
+    const rules: string[] = [];
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        for (const rule of Array.from(sheet.cssRules)) rules.push(rule.cssText);
+      } catch {
+        // Ignore cross-origin sheets.
+      }
+    }
+    return rules;
   }
 
   it('row 0 (US-F2.3): roll-off active — exactly one enabled Roll button wired to the sink', () => {
@@ -95,12 +104,13 @@ describe('ControlsBar (US-F13.3)', () => {
     expect(sink.submitted).toEqual(['roll']);
   });
 
-  it('row 0 (US-F2.3): I already rolled — Roll stays visible-disabled with my pair and the debt', () => {
+  it('row 0 (US-F2.3): I already rolled — Slot 1 shows my pair disabled and readout surfaces who is owed', () => {
     source.publish(rollOffSnapshot('round-1-rolled'));
     fixture.detectChanges();
-    expect(buttonIf('Roll')).toBeTruthy();
-    expect(button('Roll').disabled).toBe(true);
-    expect(reason('Roll')).toBe('You rolled 3 + 4 — waiting for Player 2 to roll');
+    const rolledBtn = button('You rolled 3 + 4');
+    expect(rolledBtn.disabled).toBe(true);
+    expect(reason('You rolled 3 + 4')).toBe('You rolled 3 + 4 — waiting for Player 2 to roll');
+    expect(status()).toBe('You rolled 3 + 4 — waiting for Player 2 to roll');
   });
 
   it('row 0 (US-F2.3): tie-break — tied seat re-rolls; others see the tie-break status', () => {
@@ -137,12 +147,12 @@ describe('ControlsBar (US-F13.3)', () => {
     expect(labels()).toContain('Roll again');
   });
 
-  it('row 2: buy decision — Buy/Decline active, Roll blocked with reason; Decline submits (D2)', () => {
+  it('row 2: buy decision — Buy in Slot 1, Decline in Slot 2; Decline submits (D2, D45)', () => {
     scenario('buy-decision');
     expect(button('Buy').disabled).toBe(false);
+    expect(button('Buy').classList.contains('controls__button--primary-turn')).toBe(true);
     expect(button('Decline').disabled).toBe(false);
-    expect(button('Roll').disabled).toBe(true);
-    expect(reason('Roll')).toContain('Landing not resolved yet');
+    expect(buttonIf('Roll')).toBeNull();
 
     button('Decline').click();
     expect(sink.submitted).toEqual(['decline-buy']);
@@ -214,10 +224,12 @@ describe('ControlsBar (US-F13.3)', () => {
     expect(reason('Trade')).toContain('Debt resolution in progress');
   });
 
-  it('row 9b: debt with me as debtor — Settlement/Insolvency; rolls blocked (D13)', () => {
+  it('row 9b: debt with me as debtor — Settlement in Slot 2, Insolvency/Bankrupt in contextual band; Slot 1 waiting', () => {
     scenario('debt-debtor');
-    expect(labels()).toEqual(expect.arrayContaining(['Settlement', 'Insolvency']));
-    expect(button('Roll').disabled).toBe(true);
+    expect(labels()).toEqual(expect.arrayContaining(['Settlement', 'Insolvency', 'Declare Bankruptcy']));
+    const slot1Waiting = fixture.nativeElement.querySelector('[data-test="slot-1-waiting"]') as HTMLButtonElement;
+    expect(slot1Waiting.disabled).toBe(true);
+    expect(slot1Waiting.getAttribute('data-reason')).toContain('Debt resolution in progress');
     button('Settlement').click();
     expect(overlay.kind()).toBe('settlement');
     expect(sink.submitted).toEqual([]);
@@ -272,5 +284,81 @@ describe('ControlsBar (US-F13.3)', () => {
     button('Close room').click();
     expect(sink.submitted).toEqual([]); // room-level close, not engine command
     expect(room.admission()).toBe('ended');
+  });
+
+  describe('ergonomic controls bar (US-F13.15)', () => {
+    it('applies primary warm-sage class to active turn Roll button (AC-2, TC-F13.15.2)', () => {
+      scenario('my-roll');
+      const rollBtn = button('Roll');
+      expect(rollBtn.classList.contains('controls__button--primary-turn')).toBe(true);
+    });
+
+    it('renders controls within fixed 2-row D45 containers (AC-1, TC-F13.15.1)', () => {
+      scenario('ambient');
+      expect(fixture.nativeElement.querySelector('.controls__row--primary')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('.controls__row--management')).toBeTruthy();
+    });
+  });
+
+  describe('zero-shift 2-row + contextual bar & legible labels (US-F13.17)', () => {
+    const activeStates: readonly FixtureScenarioKey[] = [
+      'my-roll',
+      'doubles-again',
+      'buy-decision',
+      'jailed-turn',
+      'ambient',
+      'resolving',
+      'turn-ended',
+      'auction-my-slot',
+      'trade-offer',
+      'debt-debtor',
+    ];
+
+    it('renders Row 1 (2 slots), Row 2 (3 management controls), and Band 3 across all active states (AC-4, AC-5)', () => {
+      for (const key of activeStates) {
+        scenario(key);
+        expect(fixture.nativeElement.querySelector('[data-test="controls-row-1"]'), key).toBeTruthy();
+        expect(fixture.nativeElement.querySelector('[data-test="slot-1"]'), key).toBeTruthy();
+        expect(fixture.nativeElement.querySelector('[data-test="slot-2"]'), key).toBeTruthy();
+        const row2 = fixture.nativeElement.querySelector('[data-test="controls-row-2"]') as HTMLElement;
+        expect(row2, key).toBeTruthy();
+        const mgmtButtons = [...row2.querySelectorAll('button')].map((b) => b.textContent?.trim());
+        expect(mgmtButtons, key).toEqual(['Build / Sell', 'Trade', 'Mortgage / Lift']);
+        expect(fixture.nativeElement.querySelector('[data-test="controls-band"]'), key).toBeTruthy();
+        expect(fixture.nativeElement.querySelector('[data-test="controls-contextual"]'), key).toBeTruthy();
+        expect(fixture.nativeElement.querySelector('[data-test="status"]'), key).toBeTruthy();
+      }
+    });
+
+    it('keeps Slot 1 as primary action on turn states and muted waiting state off-turn/blocked (AC-4)', () => {
+      for (const [key, expectedLabel] of [
+        ['my-roll', 'Roll'],
+        ['doubles-again', 'Roll again'],
+        ['buy-decision', 'Buy'],
+        ['jailed-turn', 'Roll'],
+      ] as const) {
+        scenario(key);
+        const slot1Btn = fixture.nativeElement.querySelector('[data-test="slot-1"] button') as HTMLButtonElement;
+        expect(slot1Btn.textContent?.trim(), key).toBe(expectedLabel);
+        expect(slot1Btn.classList.contains('controls__button--primary-turn'), key).toBe(true);
+      }
+
+      for (const key of ['ambient', 'resolving', 'turn-ended', 'auction-my-slot', 'debt-debtor'] as const) {
+        scenario(key);
+        const waitingBtn = fixture.nativeElement.querySelector('[data-test="slot-1-waiting"]') as HTMLButtonElement;
+        expect(waitingBtn, key).toBeTruthy();
+        expect(waitingBtn.disabled, key).toBe(true);
+      }
+    });
+
+    it('omits ellipsis truncation / nowrap on .controls__button and enforces 44px touch height (AC-3)', () => {
+      scenario('my-roll');
+      const css = compiledRules().join('\n');
+      const buttonRule = css.match(/\.controls__button[^{]*\{[^}]*\}/)?.[0] ?? '';
+      expect(buttonRule).not.toContain('text-overflow: ellipsis');
+      expect(buttonRule).not.toContain('white-space: nowrap');
+      expect(buttonRule).toContain('min-block-size: 44px');
+      expect(buttonRule).toContain('white-space: normal');
+    });
   });
 });

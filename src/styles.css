@@ -127,6 +127,24 @@ dialog:focus-visible {
   outline: none;
 }
 
+.overlay__close:focus,
+.overlay__close:focus-visible,
+.build-sell-card__close:focus,
+.build-sell-card__close:focus-visible,
+.mortgage-lift-card__close:focus,
+.mortgage-lift-card__close:focus-visible,
+.winner-dialog__close:focus,
+.winner-dialog__close:focus-visible,
+.deed__close:focus,
+.deed__close:focus-visible,
+.close-button:focus,
+.close-button:focus-visible,
+.center-deed__close:focus,
+.center-deed__close:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 html,
 body {
   margin: 0;

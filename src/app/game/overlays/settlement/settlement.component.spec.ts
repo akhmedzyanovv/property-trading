@@ -178,4 +178,35 @@ describe('SettlementComponent (US-F11.1)', () => {
     payFullBtn.click();
     expect(sink.submit).toHaveBeenCalledWith('pay-debt');
   });
+
+  it('wraps .settlement-header and .header-actions cleanly on narrow mobile viewports (US-F13.17 AC-2)', () => {
+    const css = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).map((r) => r.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join('\n');
+    const headerRule = css.match(/\.settlement-header[^{]*\{[^}]*\}/)?.[0] ?? '';
+    const actionsRule = css.match(/\.header-actions[^{]*\{[^}]*\}/)?.[0] ?? '';
+    expect(headerRule).toContain('flex-wrap: wrap');
+    expect(actionsRule).toContain('flex-wrap: wrap');
+  });
+
+  it('suppresses focus border on .close-button (US-F13.17 AC-8)', () => {
+    const css = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).map((r) => r.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join('\n');
+    const closeFocusRule = css.match(/\.close-button(?:\[[^\]]*\])?:focus[^{]*\{[^}]*\}/)?.[0] ?? '';
+    expect(closeFocusRule).toMatch(/outline:\s*none/);
+    expect(closeFocusRule).toMatch(/box-shadow:\s*(?:none|var\(--shadow-flat\))/);
+  });
 });

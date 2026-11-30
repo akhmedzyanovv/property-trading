@@ -47,4 +47,24 @@ describe('Button typography & sizing alignment (US-F14.2 bugfix)', () => {
     const entryBtnRule = /\.entry__create\s*\{[^}]*font-size:\s*0\.95rem;[^}]*line-height:\s*1\.25;[^}]*\}/;
     expect(entryBtnRule.test(entryCss)).toBe(true);
   });
+
+  it('suppresses focus outline and box-shadow on modal close buttons in src/styles.css (US-F13.17 AC-8)', () => {
+    const stylesContent = fs.readFileSync(path.join(rootDir, 'src/styles.css'), 'utf-8');
+    const expectedSelectors = [
+      '.overlay__close',
+      '.build-sell-card__close',
+      '.mortgage-lift-card__close',
+      '.winner-dialog__close',
+      '.deed__close',
+      '.close-button',
+      '.center-deed__close',
+    ];
+    const focusBlock = stylesContent.match(/\.overlay__close[\s\S]*?\{[^}]*\}/)?.[0] ?? '';
+    for (const sel of expectedSelectors) {
+      expect(focusBlock).toContain(`${sel}:focus`);
+      expect(focusBlock).toContain(`${sel}:focus-visible`);
+    }
+    expect(focusBlock).toMatch(/outline:\s*none/);
+    expect(focusBlock).toMatch(/box-shadow:\s*none/);
+  });
 });

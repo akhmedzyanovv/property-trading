@@ -1,27 +1,108 @@
-<div class="controls">
-  @if (statusText(); as text) {
-    <p class="controls__status" role="status" aria-live="polite" data-test="status">
-      {{ text }}
-    </p>
-  }
-
-  <div class="controls__actions" data-test="mapped-controls">
-    @for (view of store.controls(); track view.id) {
-      <span class="controls__slot">
-        <button
-          type="button"
-          class="controls__button"
-          [class.controls__button--disabled]="view.disabled"
-          [disabled]="view.disabled"
-          [title]="formatReason(view.reason) ?? null"
-          (click)="press(view.id)"
-        >
-          {{ controlLabel(view) }}
-        </button>
-        @if (view.disabled && view.reason) {
-          <span class="controls__reason" data-test="reason">{{ formatReason(view.reason) }}</span>
+<div class="controls" data-test="controls-bar">
+  <div class="controls__rows" data-test="mapped-controls">
+    <div class="controls__row controls__row--primary" data-test="controls-row-1">
+      <div class="controls__slot controls__slot--primary" data-test="slot-1">
+        @if (layout().slot1; as slot1) {
+          @if (slot1.kind === 'action') {
+            <button
+              type="button"
+              class="controls__button"
+              [class.controls__button--primary-turn]="slot1.isPrimaryTurn"
+              [class.controls__button--disabled]="slot1.control.disabled"
+              [disabled]="slot1.control.disabled"
+              [attr.data-control-id]="slot1.control.id"
+              [attr.data-reason]="formatReason(slot1.control.reason)"
+              [title]="formatReason(slot1.control.reason) ?? controlLabel(slot1.control)"
+              (click)="press(slot1.control.id)"
+            >
+              {{ controlLabel(slot1.control) }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="controls__button controls__button--disabled controls__button--waiting"
+              disabled
+              data-test="slot-1-waiting"
+              [attr.data-reason]="formatReason(slot1.reason)"
+              [title]="formatReason(slot1.reason) ?? statusText() ?? slot1WaitingText(slot1.label)"
+            >
+              {{ slot1WaitingText(slot1.label) }}
+            </button>
+          }
         }
-      </span>
-    }
+      </div>
+
+      <div class="controls__slot controls__slot--secondary" data-test="slot-2">
+        @if (layout().slot2; as slot2) {
+          @if (slot2.kind === 'action') {
+            <button
+              type="button"
+              class="controls__button"
+              [class.controls__button--disabled]="slot2.control.disabled"
+              [disabled]="slot2.control.disabled"
+              [attr.data-control-id]="slot2.control.id"
+              [attr.data-reason]="formatReason(slot2.control.reason)"
+              [title]="formatReason(slot2.control.reason) ?? controlLabel(slot2.control)"
+              (click)="press(slot2.control.id)"
+            >
+              {{ controlLabel(slot2.control) }}
+            </button>
+          } @else {
+            <div class="controls__slot-placeholder" aria-hidden="true" data-test="slot-2-empty"></div>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="controls__row controls__row--management" data-test="controls-row-2">
+      @if (layout().management.length > 0) {
+        @for (view of layout().management; track view.id) {
+          <div class="controls__slot">
+            <button
+              type="button"
+              class="controls__button"
+              [class.controls__button--disabled]="view.disabled"
+              [disabled]="view.disabled"
+              [attr.data-control-id]="view.id"
+              [attr.data-reason]="formatReason(view.reason)"
+              [title]="formatReason(view.reason) ?? controlLabel(view)"
+              (click)="press(view.id)"
+            >
+              {{ controlLabel(view) }}
+            </button>
+          </div>
+        }
+      } @else {
+        <div class="controls__row-placeholder" aria-hidden="true" data-test="row-2-empty"></div>
+      }
+    </div>
+
+    <div class="controls__band" data-test="controls-band">
+      <div class="controls__contextual" data-test="controls-contextual">
+        @for (view of layout().contextual; track view.id) {
+          <button
+            type="button"
+            class="controls__button controls__button--contextual"
+            [class.controls__button--disabled]="view.disabled"
+            [disabled]="view.disabled"
+            [attr.data-control-id]="view.id"
+            [attr.data-reason]="formatReason(view.reason)"
+            [title]="formatReason(view.reason) ?? controlLabel(view)"
+            (click)="press(view.id)"
+          >
+            {{ controlLabel(view) }}
+          </button>
+        }
+      </div>
+      <p
+        class="controls__readout"
+        role="status"
+        aria-live="polite"
+        data-test="status"
+        [title]="readoutText() ?? ''"
+      >
+        {{ readoutText() ?? '' }}
+      </p>
+    </div>
   </div>
 </div>

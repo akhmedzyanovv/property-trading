@@ -30,6 +30,14 @@ export const MESSAGES_EN = {
   'control.pay-debt': 'Pay Debt',
   'control.winner-screen': 'Winner screen',
   'control.close-room': 'Close room',
+  'control.waiting_player': 'Waiting for {name}',
+  'control.waiting_roll_off_rolled': 'You rolled {a} + {b}',
+  'control.waiting_tie_break': 'Tie-break only',
+  'control.waiting_auction': 'Auction in progress',
+  'control.waiting_debt': 'Debt resolution',
+  'control.waiting_resolving': 'Resolving…',
+  'control.waiting_turn_ended': 'Turn ended',
+  'control.waiting_trade': 'Trade in progress',
 
   'common.bank': 'the Bank',
 
@@ -126,6 +134,9 @@ export const MESSAGES_EN = {
   'roster.badge_jail': 'Jail',
   'roster.badge_goojf': 'GOOJF ×{count}',
   'roster.badge_bankrupt': 'Bankrupt',
+  'roster.cash': 'Cash',
+  'roster.net_worth': 'Net Worth',
+  'roster.use_goojf': 'Use Card',
 
   // Side panel
   'side_panel.aria_label': 'Players and messages',
@@ -138,6 +149,18 @@ export const MESSAGES_EN = {
   'board.aria_label': 'Board',
   'board.space_mortgaged': '{name}, mortgaged',
   'board.centre_well_aria_label': 'Dice read-out',
+  'board.your_turn': 'Your turn',
+  'board.player_turn': "{player}'s turn",
+  'board.rent': 'Rent',
+  'board.with_house_1': 'With 1 House',
+  'board.with_house_2': 'With 2 Houses',
+  'board.with_house_3': 'With 3 Houses',
+  'board.with_house_4': 'With 4 Houses',
+  'board.with_hotel': 'With Hotel',
+  'board.mortgage_val': 'Mortgage Value',
+  'board.houses_cost': 'Houses cost each',
+  'board.buy': 'Buy',
+  'board.decline': 'Decline',
 
   // Deed card & list
   'deed.list_aria_label': 'Title deeds',
@@ -230,20 +253,6 @@ export const MESSAGES_EN = {
   'log.conn_reconnected': '{name} reconnected — the board self-healed from state replay (F12 posture).',
   'log.conn_left': '{name} left the room.',
   'log.conn_winner': '{name} wins the game.',
-
-  // Toasts
-  'toast.dismiss': 'Dismiss notification',
-  'toast.settlement_debtor': 'You owe {name} — settlement pending.',
-  'toast.settlement_creditor': '{name} owes you — accept, reject or counter.',
-  'toast.settlement_other': 'A settlement awaits your decision.',
-  'toast.jail': 'Your jailed turn — pay £50, use GOOJF or roll.',
-  'toast.buy_offer_space': 'Your landing on {space} — buy or decline.',
-  'toast.buy_offer_default': 'A buy decision awaits.',
-  'toast.auction': 'Auction open — your slot to bid or pass.',
-  'toast.trade_offer': '{name} offered a trade — accept or reject.',
-  'toast.trade_confirm': '{name} accepted the trade offer — confirm execution.',
-  'toast.trade_default': 'A trade offer awaits your answer.',
-  'toast.insolvency': 'The insolvency wizard awaits.',
 
   // Build & Sell panel (US-F8.1, US-F8.2, US-F8.4, US-F8.6)
   'build_sell.dialog_title': 'Build & Sell',

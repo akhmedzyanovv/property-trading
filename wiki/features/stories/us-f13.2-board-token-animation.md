@@ -180,3 +180,4 @@ as FR-M5 states, leaving no half-rendered ghost.
 - *Coverage note:* AC-1's "no trademarked brand / no quoted rule prose" half
   is walked in TC-F13.2.1 step 2; the data-side proof (names/prices/rents per
   FR-B1/D19) is automated in [[us-f02.1-board-domain-data]].
+- *Amended 2026-11-30 ([[decisions]] D44, [[us-f13.16-board-ergonomics-toast-retirement]]):* Chance, Community Chest, Taxes, and Utilities render as icon-only tiles without visible space names or top bands (Tax tiles keep printed `£200`/`£100` amounts), and right-column spaces `31–39` align flush to `col: 13`.

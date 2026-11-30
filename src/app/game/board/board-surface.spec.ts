@@ -47,10 +47,21 @@ describe('BoardSurface', () => {
   it('renders data-driven names verbatim in en (AC-1, NFR-7)', () => {
     const el: HTMLElement = render().nativeElement;
     const spaces = el.querySelectorAll<HTMLButtonElement>(`.space[data-space-id]`);
+    const iconOnlyIds = new Set<number>([2, 4, 7, 12, 17, 22, 28, 33, 36, 38]);
     for (const space of BOARD_SPACES) {
       const button = spaces[space.id];
-      expect(button.querySelector('.space__name')?.textContent?.trim()).toBe(space.names.en);
       expect(button.getAttribute('aria-label')).toBe(space.names.en);
+      if (iconOnlyIds.has(space.id)) {
+        expect(button.classList.contains('space--icon-only'), `icon-only class ${space.id}`).toBe(true);
+        expect(button.querySelector('.space__name'), `no name ${space.id}`).toBeNull();
+        expect(button.querySelector('.space__band'), `no band ${space.id}`).toBeNull();
+        expect(button.getAttribute('title')).toBe(space.names.en);
+      } else {
+        expect(button.classList.contains('space--icon-only'), `not icon-only ${space.id}`).toBe(false);
+        expect(button.querySelector('.space__name')?.textContent?.trim()).toBe(space.names.en);
+        expect(button.querySelector('.space__band'), `band ${space.id}`).toBeTruthy();
+        expect(button.getAttribute('title')).toBeNull();
+      }
     }
   });
 
@@ -255,33 +266,223 @@ describe('BoardSurface', () => {
     expect(viewportRule).toContain('overflow: hidden');
   });
 
-  describe('centre-well player info fallback (US-F13.10)', () => {
-    it('displays player glyph, name, and cash when showCentrePlayerInfo is true (AC-5, AC-8)', () => {
+  describe('center board stage & viewport (US-F13.12)', () => {
+    it('renders mint stage, top HUD pill with turn status, and idle watermark (TC-F13.12.1)', () => {
       const fixture = TestBed.createComponent(BoardSurface);
-      fixture.componentRef.setInput('showCentrePlayerInfo', true);
-      fixture.componentRef.setInput('players', [
-        { id: 0, name: 'Alice', cash: 1450, mark: { glyph: '🎩', colour: 'blue' }, bankrupt: false },
-        { id: 1, name: 'Bob', cash: 200, mark: { glyph: '🚗', colour: 'red' }, bankrupt: false },
-      ]);
+      fixture.componentRef.setInput('currentPlayer', {
+        id: 0,
+        name: 'Alice',
+        cash: 1500,
+        mark: { glyph: '🎩', colour: 'blue' },
+        inJail: false,
+        jailTurns: 0,
+        goojfCards: 0,
+        goojfHeld: [],
+        bankrupt: false,
+      });
+      fixture.componentRef.setInput('isViewerTurn', true);
       fixture.detectChanges();
 
       const el: HTMLElement = fixture.nativeElement;
-      const playersEl = el.querySelector('[data-test="centre-players"]');
-      expect(playersEl).not.toBeNull();
-      expect(playersEl?.textContent).toContain('Alice');
-      expect(playersEl?.textContent).toContain('£1,450');
-      expect(playersEl?.textContent).toContain('Bob');
-      expect(playersEl?.textContent).toContain('£200');
+      expect(el.querySelector('[data-test="center-mint-stage"]')).toBeTruthy();
+      expect(el.querySelector('[data-test="hud-pill"]')).toBeTruthy();
+      expect(el.querySelector('[data-test="hud-turn"]')?.textContent).toContain('Your turn');
+      expect(el.querySelector('[data-test="mint-watermark"]')?.textContent).toContain('Property Trading');
     });
 
-    it('reverts to default dice/title content when showCentrePlayerInfo is false (AC-6)', () => {
+    it('renders in-place title deed card with 2-column rent schedule (TC-F13.12.2)', () => {
       const fixture = TestBed.createComponent(BoardSurface);
-      fixture.componentRef.setInput('showCentrePlayerInfo', false);
+      fixture.componentRef.setInput('selectedDeed', {
+        spaceId: 39,
+        deed: TITLE_DEEDS[39],
+        name: 'Mayfair',
+        groupId: 'dark-blue',
+        ownerId: null,
+        owner: null,
+        isMortgaged: false,
+        doubleInterestPending: false,
+      });
       fixture.detectChanges();
 
       const el: HTMLElement = fixture.nativeElement;
-      expect(el.querySelector('[data-test="centre-players"]')).toBeNull();
-      expect(el.querySelector('.centre-well__hint')?.textContent).toContain('Property Trading');
+      const card = el.querySelector('[data-test="center-deed"]');
+      expect(card).toBeTruthy();
+      expect(card?.textContent).toContain('Mayfair');
+      expect(card?.querySelector('.rent-schedule')).toBeTruthy();
+    });
+
+    it('renders inline Buy and Decline buttons when in buy-decision flow (TC-F13.12.3)', () => {
+      const fixture = TestBed.createComponent(BoardSurface);
+      fixture.componentRef.setInput('selectedDeed', {
+        spaceId: 8,
+        deed: TITLE_DEEDS[8],
+        name: 'The Angel, Islington',
+        groupId: 'light-blue',
+        ownerId: null,
+        owner: null,
+        isMortgaged: false,
+        doubleInterestPending: false,
+      });
+      fixture.componentRef.setInput('activeBuyOffer', { player: 0, space: 8 });
+      fixture.componentRef.setInput('isViewerTurn', true);
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('[data-test="deed-buy-actions"]')).toBeTruthy();
+      expect(el.querySelector('[data-test="btn-buy-deed"]')).toBeTruthy();
+      expect(el.querySelector('[data-test="btn-decline-deed"]')).toBeTruthy();
+    });
+
+    it('emits dismissDeed when clicking deed close button or outside well (TC-F13.12.4)', () => {
+      const fixture = TestBed.createComponent(BoardSurface);
+      let dismissed = false;
+      fixture.componentInstance.dismissDeed.subscribe(() => {
+        dismissed = true;
+      });
+      fixture.componentRef.setInput('selectedDeed', {
+        spaceId: 8,
+        deed: TITLE_DEEDS[8],
+        name: 'The Angel, Islington',
+        groupId: 'light-blue',
+        ownerId: null,
+        owner: null,
+        isMortgaged: false,
+        doubleInterestPending: false,
+      });
+      fixture.detectChanges();
+
+      const closeBtn = fixture.nativeElement.querySelector('[data-test="deed-close"]') as HTMLButtonElement;
+      closeBtn.click();
+      expect(dismissed).toBe(true);
+    });
+
+    it('enforces enlarged center stage dimensions and optimized rent schedule geometry (US-F13.12 AC-1, AC-5)', () => {
+      render();
+      const rules = compiledRules();
+
+      const centreWellRule = rules.find((r) => r.includes('.centre-well') && !r.includes('players'));
+      expect(centreWellRule).toBeDefined();
+      expect(centreWellRule).toMatch(/padding:\s*0/);
+
+      const mintStageRule = rules.find((r) => r.includes('.center-mint-stage'));
+      expect(mintStageRule).toBeDefined();
+      expect(mintStageRule).toContain('0.45rem');
+
+      const viewportRule = rules.find((r) => r.includes('.board-viewport'));
+      expect(viewportRule).toBeDefined();
+      expect(viewportRule).toContain('0.35rem');
+
+      const centerDeedRule = rules.find((r) => r.includes('.center-deed') && !r.includes('__'));
+      expect(centerDeedRule).toBeDefined();
+      expect(centerDeedRule).toContain('340px');
+      expect(centerDeedRule).toContain('96%');
+
+      const rentRule = rules.find((r) => r.includes('.rent-schedule'));
+      expect(rentRule).toBeDefined();
+      expect(rentRule).toContain('0.72rem');
+      expect(rentRule).toContain('1.15');
+    });
+
+    it('TC-F13.12.8 / US-F13.17 AC-9: center well fills 9x9 grid area (3 / 3 / span 9 / span 9) with 4% inset and perimeter spaces above it', () => {
+      render();
+      const rules = compiledRules();
+
+      const centreWellRule = rules.find((r) => r.includes('.centre-well') && !r.includes('players'));
+      expect(centreWellRule).toBeDefined();
+      expect(centreWellRule).toMatch(/inset:\s*4%/);
+      expect(centreWellRule).toContain('grid-area');
+      expect(centreWellRule).toContain('3 / 3 / span 9 / span 9');
+      expect(centreWellRule).toMatch(/z-index:\s*1/);
+
+      const spaceRule = rules.find((r) => /\.space(?:\[[^\]]*\])?\s*\{/.test(r));
+      expect(spaceRule).toBeDefined();
+      expect(spaceRule).toMatch(/z-index:\s*2/);
+
+      const tokenLayerRule = rules.find((r) => r.includes('.token-layer'));
+      expect(tokenLayerRule).toBeDefined();
+      expect(tokenLayerRule).toMatch(/z-index:\s*3/);
+    });
+
+    it('keeps .hud-pill single-row without dice wrapping and suppresses .center-deed__close focus border (US-F13.17 AC-8, AC-9)', () => {
+      render();
+      const rules = compiledRules();
+      const css = rules.join('\n');
+
+      const pillRule = rules.find((r) => /\.hud-pill(?:\[[^\]]*\])?\s*\{/.test(r)) ?? '';
+      expect(pillRule).toMatch(/flex-wrap:\s*nowrap/);
+
+      const turnRule = rules.find((r) => /\.hud-pill__turn(?:\[[^\]]*\])?\s*\{/.test(r)) ?? '';
+      expect(turnRule).toMatch(/min-width:\s*0/);
+      expect(turnRule).toMatch(/flex:\s*1 1 auto/);
+
+      const diceRule = rules.find((r) => /\.hud-pill__dice(?:\[[^\]]*\])?\s*\{/.test(r)) ?? '';
+      expect(diceRule).toMatch(/(flex:\s*0 0 auto|flex-shrink:\s*0)/);
+      expect(diceRule).toMatch(/white-space:\s*nowrap/);
+
+      const totalRule = rules.find((r) => /\.hud-dice__total(?:\[[^\]]*\])?\s*\{/.test(r)) ?? '';
+      expect(totalRule).toMatch(/flex-shrink:\s*0/);
+      expect(totalRule).toMatch(/white-space:\s*nowrap/);
+
+      const closeFocusRule = css.match(/\.center-deed__close(?:\[[^\]]*\])?:focus[^{]*\{[^}]*\}/)?.[0] ?? '';
+      expect(closeFocusRule).toMatch(/outline:\s*none/);
+      expect(closeFocusRule).toMatch(/box-shadow:\s*(?:none|var\(--shadow-flat\))/);
+    });
+  });
+
+  describe('board ergonomics (US-F13.16)', () => {
+    it('renders distinct SVGs for Electric vs Waterworks and Income Tax vs Luxury Tax with tax amounts (AC-4)', () => {
+      const el: HTMLElement = render().nativeElement;
+      const electric = el.querySelector('[data-space-id="12"]')!;
+      const water = el.querySelector('[data-space-id="28"]')!;
+      expect(electric.querySelector('[data-icon="electric"]')).toBeTruthy();
+      expect(electric.querySelector('[data-icon="water"]')).toBeNull();
+      expect(water.querySelector('[data-icon="water"]')).toBeTruthy();
+      expect(water.querySelector('[data-icon="electric"]')).toBeNull();
+
+      const incomeTax = el.querySelector('[data-space-id="4"]')!;
+      const luxuryTax = el.querySelector('[data-space-id="38"]')!;
+      expect(incomeTax.querySelector('[data-icon="income-tax"]')).toBeTruthy();
+      expect(incomeTax.querySelector('[data-icon="luxury-tax"]')).toBeNull();
+      expect(incomeTax.querySelector('[data-test="tax-amount"]')?.textContent?.trim()).toBe('£200');
+      expect(luxuryTax.querySelector('[data-icon="luxury-tax"]')).toBeTruthy();
+      expect(luxuryTax.querySelector('[data-icon="income-tax"]')).toBeNull();
+      expect(luxuryTax.querySelector('[data-test="tax-amount"]')?.textContent?.trim()).toBe('£100');
+
+      for (const space of BOARD_SPACES) {
+        if (space.kind !== 'tax') {
+          expect(
+            el.querySelector(`[data-space-id="${space.id}"] [data-test="tax-amount"]`),
+            `space ${space.id}`,
+          ).toBeNull();
+        }
+      }
+    });
+
+    it('preserves mortgage indicators and click-to-inspect on icon-only utilities (AC-5)', () => {
+      const fixture = TestBed.createComponent(BoardSurface);
+      const tapped: number[] = [];
+      fixture.componentInstance.spaceTapped.subscribe((id) => tapped.push(id));
+      fixture.componentRef.setInput('ownerColourBySpace', new Map<SpaceId, string>([[12, 'purple'], [28, 'teal']]));
+      fixture.componentRef.setInput('mortgagedBySpace', new Set<SpaceId>([12, 28]));
+      fixture.detectChanges();
+
+      for (const id of [12, 28]) {
+        const utility = fixture.nativeElement.querySelector(`[data-space-id="${id}"]`) as HTMLButtonElement;
+        expect(utility.classList.contains('is-mortgaged')).toBe(true);
+        expect(utility.querySelector('.space__deed-down')).toBeTruthy();
+        expect(utility.getAttribute('aria-label')).toContain('mortgaged');
+        utility.click();
+      }
+      expect(tapped).toEqual([12, 28]);
+    });
+
+    it('places right-column spaces 31-39 on outer grid column 13 (AC-6)', () => {
+      const el: HTMLElement = render().nativeElement;
+      for (let id = 31; id <= 39; id++) {
+        const button = el.querySelector<HTMLButtonElement>(`[data-space-id="${id}"]`)!;
+        const expectedRow = 3 + (id - 31);
+        expect(button.style.gridArea, `space ${id}`).toBe(`${expectedRow} / 13 / span 1 / span 1`);
+      }
     });
   });
 });

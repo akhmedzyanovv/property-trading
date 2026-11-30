@@ -43,7 +43,7 @@ export function spaceRect(id: SpaceId): SpaceRect {
   if (id < 10) return { row: BOARD_GRID, col: BOARD_GRID - CORNER_SIZE - (id - 1), rowSpan: 1, colSpan: 1 };
   if (id < 20) return { row: BOARD_GRID - CORNER_SIZE - (id - 11), col: 1, rowSpan: 1, colSpan: 1 };
   if (id < 30) return { row: 1, col: CENTRE_START + (id - 21), rowSpan: 1, colSpan: 1 };
-  return { row: CENTRE_START + (id - 31), col: BOARD_GRID - CORNER_SIZE + 1, rowSpan: 1, colSpan: 1 };
+  return { row: CENTRE_START + (id - 31), col: BOARD_GRID, rowSpan: 1, colSpan: 1 };
 }
 
 /** CSS `grid-area` value placing a space on the 13×13 board. */

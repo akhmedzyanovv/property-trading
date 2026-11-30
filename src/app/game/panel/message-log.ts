@@ -7,9 +7,9 @@ import type { MessageId } from '../../i18n/messages.en';
 import { splitCurrencyParts } from './split-currency';
 
 /**
- * Persistent, scrolling message log (UI-13, US-F13.4, US-F13.9): every engine-authored
- * entry, oldest → newest in push order, formatted via the i18n catalog.
- * Always auto-scrolls to bottom on any new log event.
+ * Persistent, scrolling message log (UI-13, US-F13.4, US-F13.9, US-F13.14):
+ * elastic action feed that absorbs vertical space in .hud-sidebar,
+ * highlighting turn boundaries and styling metadata and monospace currency amounts.
  */
 @Component({
   selector: 'app-message-log',
@@ -39,8 +39,12 @@ export class MessageLog {
     return formatLogEntry(entry, this.store.players(), (id, p) => this.translate.t(id, p));
   }
 
-  /** Class list per entry: base style + the kind modifier (D13/A2 tagging). */
+  /** Class list per entry: base style + turn/metadata/tagged modifiers. */
   protected entryClass(entry: LogEntry): string {
-    return `log__entry log__entry--${entry.kind}${entry.blocking ? ' log__entry--tagged' : ''}`;
+    const isTurn =
+      (entry.kind as string) === 'turn-started' ||
+      (entry.kind === 'roll' && 'event' in entry.payload && entry.payload.event === 'turn-roll');
+    const isMetadata = entry.kind === 'setup' || entry.kind === 'connection';
+    return `log__entry log__entry--${entry.kind}${isTurn ? ' log__entry--turn' : ''}${isMetadata ? ' log__entry--metadata' : ''}${entry.blocking ? ' log__entry--tagged' : ''}`;
   }
 }

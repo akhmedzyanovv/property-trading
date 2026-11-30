@@ -4,11 +4,19 @@ import { PlayerId, PlayerState } from '../../../domain/game/player';
 import { SpaceId } from '../../../domain/board/space';
 import { TITLE_DEEDS, BOARD_SPACES } from '../../../domain/board/board-data';
 import { deedForSpace } from '../../../domain/game/view/deed-view';
-import { deriveControls, type ControlView, type StatusView } from '../../../domain/game/view/controls-mapping';
+import {
+  deriveControls,
+  deriveControlsLayout,
+  type ControlsLayoutView,
+  type ControlView,
+  type StatusView,
+} from '../../../domain/game/view/controls-mapping';
 import type { BuildingLevel } from '../../../domain/game/game-snapshot';
 import { GAME_STATE_SOURCE, MY_PLAYER_ID } from './game-state.token';
 import { TokenAnimationService } from './token-animation.service';
 import type { BoardToken } from '../../game/board/board-token';
+import { calculateNetWorth } from '../../../domain/game/view/net-worth';
+
 /**
  * One explicit seam: converts GameStateSource pushes into Angular signals
  * (adr-0002). Everything the game screen renders reads from here.
@@ -48,6 +56,34 @@ export class GameScreenStore {
   readonly ownership = computed(() => this.snapshot().ownership);
   readonly log = computed(() => this.snapshot().log);
 
+  /** Active turn player from engine snapshot (US-F13.12 / US-F13.13). */
+  readonly currentPlayer = computed<PlayerState | null>(() => {
+    const turn = this.snapshot().turn;
+    return turn ? (this.playerById(turn.player) ?? null) : null;
+  });
+
+  /** Whether the active turn belongs to the local viewer. */
+  readonly isViewerTurn = computed<boolean>(() => {
+    const turn = this.snapshot().turn;
+    return turn !== null && turn.player === this.meId();
+  });
+
+  /** Active buy-decision flow if currently pending (FR-E1 / US-F13.12). */
+  readonly activeBuyOffer = computed<{ player: PlayerId; space: SpaceId } | null>(() => {
+    const flow = this.snapshot().flow;
+    return flow?.kind === 'buy-decision' ? { player: flow.player, space: flow.space } : null;
+  });
+
+  /** Computed Net Worth by player id (US-F13.13). */
+  readonly netWorthByPlayer = computed<ReadonlyMap<PlayerId, number>>(() => {
+    const map = new Map<PlayerId, number>();
+    const snap = this.snapshot();
+    for (const player of snap.players) {
+      map.set(player.id, calculateNetWorth(player, snap));
+    }
+    return map;
+  });
+
   /** US-F13.3 binding controls mapping (UI-14/NFR-5) — engine state only. */
   private readonly controlsView = computed(() => deriveControls(this.snapshot(), this.meId()));
 
@@ -56,15 +92,13 @@ export class GameScreenStore {
   /** Waiting/blocking indicator line accompanying the controls (UI-14). */
   readonly controlsStatus = computed<StatusView | null>(() => this.controlsView().status);
 
+  /** US-F13.17 / D45 fixed 2-row + contextual layout projection. */
+  readonly controlsLayout = computed<ControlsLayoutView>(() =>
+    deriveControlsLayout(this.snapshot(), this.meId()),
+  );
+
   /** US-F2.2: whether the engine has a started game on the table. */
   readonly started = computed(() => isGameStarted(this.snapshot()));
-
-  /** US-F13.10: ephemeral desktop side panel collapse toggle. */
-  private readonly panelCollapsed = signal(false);
-  readonly isSidePanelCollapsed = computed(() => this.panelCollapsed());
-  toggleSidePanel(): void {
-    this.panelCollapsed.update((c) => !c);
-  }
 
   /** Token display positions: animation-driven, never consulted by flows (UI-11). */
   readonly positions = computed(() => {
@@ -128,7 +162,7 @@ export class GameScreenStore {
     return result;
   });
 
-  /** Deed-card selection shared by board taps and the side-panel deed list. */
+  /** Deed-card selection shared by board taps and the player inventory pips. */
   private readonly selectedDeedSpace = signal<SpaceId | null>(null);
   private readonly buildSellOpen = signal(false);
   readonly isBuildSellOpen = computed(() => this.buildSellOpen());
@@ -143,10 +177,10 @@ export class GameScreenStore {
 
   readonly selectedDeedSpaceId = computed(() => this.selectedDeedSpace());
 
-  /** Everything the deed card needs for the selected space, or null. */
-  readonly selectedDeedView = computed(() => {
-    const spaceId = this.selectedDeedSpace();
-    if (spaceId === null) return null;
+  /** Buy offer space dismissed from the center stage by player (via close button). */
+  private readonly dismissedBuyOfferSpace = signal<SpaceId | null>(null);
+
+  private deedViewFor(spaceId: SpaceId) {
     const deed = deedForSpace(spaceId);
     if (!deed) return null;
     const space = BOARD_SPACES[spaceId];
@@ -164,6 +198,24 @@ export class GameScreenStore {
       // and the canonical round(m×1.2) lift charge on the deed card.
       doubleInterestPending: this.snapshot().doubleInterestPending[spaceId] === true,
     };
+  }
+
+  /** Everything the modal deed card needs for the manually selected space, or null. */
+  readonly selectedDeedView = computed(() => {
+    const spaceId = this.selectedDeedSpace();
+    if (spaceId === null) return null;
+    return this.deedViewFor(spaceId);
+  });
+
+  /** Everything the center stage needs: selected deed if present, else active buy offer if not dismissed. */
+  readonly centerStageDeedView = computed(() => {
+    const selected = this.selectedDeedView();
+    if (selected) return selected;
+    const buyOffer = this.activeBuyOffer();
+    if (buyOffer && this.dismissedBuyOfferSpace() !== buyOffer.space) {
+      return this.deedViewFor(buyOffer.space);
+    }
+    return null;
   });
 
   /** Opens the deed card for a space that has a Title Deed; others are ignored. */
@@ -174,6 +226,10 @@ export class GameScreenStore {
   /** Closes the deed card (button, ESC or backdrop). */
   closeDeed(): void {
     this.selectedDeedSpace.set(null);
+    const offer = this.activeBuyOffer();
+    if (offer) {
+      this.dismissedBuyOfferSpace.set(offer.space);
+    }
   }
 
   /** Opens the build & sell panel. */

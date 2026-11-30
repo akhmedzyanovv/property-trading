@@ -182,4 +182,34 @@ describe('JailComponent (US-F7.4, US-F7.5, UI-7)', () => {
     expect(btn.disabled).toBe(false);
     expect(el.querySelector('.action-reason')).toBeNull();
   });
+
+  it('removes nested outer padding on .jail-dialog (US-F13.17 AC-2)', () => {
+    const css = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).map((r) => r.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join('\n');
+    const rule = css.match(/\.jail-dialog[^{]*\{[^}]*\}/)?.[0] ?? '';
+    expect(rule).toMatch(/padding:\s*0(px)?\s*;/);
+    expect(rule).toContain('box-sizing: border-box');
+  });
+
+  it('suppresses focus border on .close-button (US-F13.17 AC-8)', () => {
+    const css = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).map((r) => r.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join('\n');
+    const closeFocusRule = css.match(/\.close-button(?:\[[^\]]*\])?:focus[^{]*\{[^}]*\}/)?.[0] ?? '';
+    expect(closeFocusRule).toMatch(/outline:\s*none/);
+    expect(closeFocusRule).toMatch(/box-shadow:\s*(?:none|var\(--shadow-flat\))/);
+  });
 });

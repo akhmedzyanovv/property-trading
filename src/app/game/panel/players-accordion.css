@@ -1,0 +1,260 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.players-bar {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Summary Bar (Collapsed state) */
+.players-bar__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 42px;
+  padding: 0.35rem 0.6rem;
+  background: var(--color-surface-raised, #FFFDF5);
+  border: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  text-align: left;
+  gap: 0.5rem;
+}
+
+.players-bar__summary:hover {
+  background: color-mix(in srgb, var(--color-surface-raised) 92%, var(--color-line));
+}
+
+.players-bar__summary-content {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.summary-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.summary-chip--bankrupt {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.seat-badge,
+.player-card__seat {
+  font-size: 0.68rem;
+  color: var(--color-faint);
+  font-weight: 600;
+}
+
+.summary-chip .name {
+  font-weight: 600;
+  max-width: 5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Active turn dot: 8px diameter, #F59E0B / #EA580C with 2px shadow (US-F13.13 AC-2, D43) */
+.active-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #F59E0B;
+  outline: 2px solid rgba(245, 158, 11, 0.28);
+  outline-offset: 1px;
+  display: inline-block;
+}
+
+.summary-chip .glyph {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.summary-chip .cash {
+  font-family: var(--font-numeric);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+}
+
+.summary-chip .goojf-icon {
+  font-size: 0.78rem;
+  margin-inline-start: 0.1rem;
+}
+
+.chevron {
+  font-size: 0.75rem;
+  color: var(--color-faint);
+  user-select: none;
+}
+
+/* Expanded Drawer (max-height: 220px; overflow-y: auto;) */
+.players-bar__drawer {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-sizing: border-box;
+}
+
+.player-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.45rem 0.55rem;
+  background: var(--color-surface-raised, #FFFDF5);
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.player-card--bankrupt {
+  opacity: 0.5;
+}
+
+.player-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.player-card__glyph {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.player-card__name {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--color-ink);
+  flex: 1;
+}
+
+.badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+}
+
+.badge--jail {
+  background: #EFE6D8;
+  color: #7A4E1D;
+  border: 1px solid #D9C5A8;
+}
+
+.badge--bankrupt {
+  background: #FEE2E2;
+  color: #991B1B;
+  border: 1px solid #FCA5A5;
+}
+
+.player-card__metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--color-ink);
+}
+
+.player-card__metrics .num {
+  font-family: var(--font-numeric);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mini Color Pips (10px × 14px, US-F13.13 AC-6) */
+.player-card__pips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 14px;
+}
+
+.pip {
+  position: relative;
+  width: 10px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: 2px;
+  background-color: var(--pip-color, #76897D);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+/* Touch target expansion */
+.pip::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+
+.pip:hover,
+.pip:focus-visible {
+  filter: brightness(0.9);
+  outline: 1.5px solid var(--color-ink);
+}
+
+.pip--mortgaged {
+  opacity: 0.55;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(0, 0, 0, 0.4),
+    rgba(0, 0, 0, 0.4) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+}
+
+.btn-use-goojf {
+  margin-top: 0.2rem;
+  align-self: flex-start;
+  background: #E2EFE6;
+  border: 1px solid #4D7C5B;
+  color: #1E3D27;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.72rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-use-goojf:hover {
+  background: #D3E8DA;
+}
+
+@media (max-width: 959px) {
+  .players-bar__summary {
+    min-height: 38px;
+    padding: 0.25rem 0.5rem;
+  }
+
+  .players-bar__drawer {
+    max-height: min(220px, 28vh);
+  }
+}

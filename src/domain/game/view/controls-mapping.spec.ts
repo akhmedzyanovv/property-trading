@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { deriveControls, type ControlId, type ControlView } from './controls-mapping';
+import {
+  deriveControls,
+  deriveControlsLayout,
+  type ControlId,
+  type ControlView,
+} from './controls-mapping';
 import type { GameSnapshot } from '../game-snapshot';
 import type { PlayerState } from '../player';
 
@@ -439,5 +444,286 @@ describe('US-F13.3 controls mapping', () => {
     expect(controlOf(s5, 'build-sell')?.disabled).toBe(false);
     expect(controlOf(s5, 'mortgage-lift')?.disabled).toBe(false);
     expect(controlOf(s5, 'trade')?.reason?.code).toBe('debt-resolution-in-progress');
+  });
+});
+
+describe('US-F13.17 deriveControlsLayout', () => {
+  it('my-roll & doubles-again: slot1 = Roll (primary), slot2 = empty, 3 management controls', () => {
+    const myRoll = deriveControlsLayout(snapshot(), ME);
+    expect(myRoll.slot1).toMatchObject({ kind: 'action', isPrimaryTurn: true, control: { id: 'roll', disabled: false } });
+    expect(myRoll.slot2).toEqual({ kind: 'empty' });
+    expect(myRoll.management.map((c) => c.id)).toEqual(['build-sell', 'trade', 'mortgage-lift']);
+    expect(myRoll.contextual).toEqual([]);
+    expect(myRoll.reason).toBeNull();
+
+    const doubles = deriveControlsLayout(
+      snapshot({ turn: { player: 0, phase: 'awaiting-roll', doublesRollAgain: true, doublesCount: 1 } }),
+      ME,
+    );
+    expect(doubles.slot1).toMatchObject({ kind: 'action', isPrimaryTurn: true, control: { id: 'roll', disabled: false } });
+    expect(doubles.slot2).toEqual({ kind: 'empty' });
+  });
+
+  it('buy-decision: active seat gets Buy + Decline; cash-short surfaces reason; other seat waits', () => {
+    const active = deriveControlsLayout(
+      snapshot({ flow: { kind: 'buy-decision', player: 0, space: 1 } }),
+      ME,
+    );
+    expect(active.slot1).toMatchObject({ kind: 'action', isPrimaryTurn: true, control: { id: 'buy', disabled: false } });
+    expect(active.slot2).toMatchObject({ kind: 'action', control: { id: 'decline-buy', disabled: false } });
+    expect(active.management.map((c) => c.id)).toEqual(['build-sell', 'trade', 'mortgage-lift']);
+    expect(active.contextual).toEqual([]);
+    expect(active.reason).toBeNull();
+
+    const short = deriveControlsLayout(
+      snapshot({
+        players: [{ ...ALICE, cash: 50 }, CHIARA, DARIO],
+        flow: { kind: 'buy-decision', player: 0, space: 1 },
+      }),
+      ME,
+    );
+    expect(short.slot1).toMatchObject({
+      kind: 'action',
+      isPrimaryTurn: false,
+      control: { id: 'buy', disabled: true, reason: { code: 'not-enough-cash', params: { amount: 60 } } },
+    });
+    expect(short.reason).toEqual({ code: 'not-enough-cash', params: { amount: 60 } });
+
+    const other = deriveControlsLayout(
+      snapshot({ flow: { kind: 'buy-decision', player: 0, space: 1 } }),
+      2,
+    );
+    expect(other.slot1).toEqual({ kind: 'waiting', label: { code: 'waiting-player', params: { name: 'Alice' } } });
+    expect(other.slot2).toEqual({ kind: 'empty' });
+    expect(other.management.map((c) => c.id)).toEqual(['build-sell', 'trade', 'mortgage-lift']);
+  });
+
+  it('auction: slot1 = waiting-auction, slot2 = Bid, contextual = [Pass], across my-slot / waiting / passed', () => {
+    const mySlot = deriveControlsLayout(
+      snapshot({ flow: { kind: 'auction', slot: 0, passed: [], currentBid: 10, cause: 'decline' } }),
+      ME,
+    );
+    expect(mySlot.slot1).toEqual({
+      kind: 'waiting',
+      label: { code: 'waiting-auction' },
+      reason: { code: 'auction-in-progress' },
+    });
+    expect(mySlot.slot2).toMatchObject({ kind: 'action', control: { id: 'bid', disabled: false } });
+    expect(mySlot.contextual.map((c) => c.id)).toEqual(['pass']);
+    expect(mySlot.reason).toBeNull();
+
+    const waiting = deriveControlsLayout(
+      snapshot({ flow: { kind: 'auction', slot: 2, passed: [], currentBid: 10, cause: 'decline' } }),
+      ME,
+    );
+    expect(waiting.slot2).toMatchObject({
+      kind: 'action',
+      control: { id: 'bid', disabled: true, reason: { code: 'auction-waiting-slot' } },
+    });
+    expect(waiting.reason?.code).toBe('auction-waiting-slot');
+
+    const passed = deriveControlsLayout(
+      snapshot({ flow: { kind: 'auction', slot: 2, passed: [0], currentBid: 10, cause: 'decline' } }),
+      3,
+    );
+    expect(passed.slot1).toEqual({
+      kind: 'waiting',
+      label: { code: 'waiting-auction' },
+      reason: undefined,
+    });
+    const passedSelf = deriveControlsLayout(
+      snapshot({ flow: { kind: 'auction', slot: 2, passed: [0], currentBid: 10, cause: 'decline' } }),
+      ME,
+    );
+    expect(passedSelf.reason?.code).toBe('auction-passed');
+    expect(passedSelf.contextual[0].disabled).toBe(true);
+  });
+
+  it('resolving, jailed-fine, turn-ended, and ambient keep slot1 waiting and slot2 empty', () => {
+    const resolving = deriveControlsLayout(
+      snapshot({ turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 } }),
+      ME,
+    );
+    expect(resolving.slot1).toEqual({ kind: 'waiting', label: { code: 'waiting-resolving' } });
+    expect(resolving.slot2).toEqual({ kind: 'empty' });
+    expect(resolving.management).toHaveLength(3);
+
+    const jailedFine = deriveControlsLayout(
+      snapshot({
+        players: [{ ...ALICE, inJail: true }, CHIARA, DARIO],
+        turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 },
+      }),
+      ME,
+    );
+    expect(jailedFine.slot1).toEqual({ kind: 'waiting', label: { code: 'waiting-resolving' } });
+    expect(jailedFine.status?.code).toBe('auto-resolving-fine');
+
+    const turnEnded = deriveControlsLayout(
+      snapshot({ turn: { player: 0, phase: 'turn-ended', doublesRollAgain: false, doublesCount: 0 } }),
+      ME,
+    );
+    expect(turnEnded.slot1).toEqual({ kind: 'waiting', label: { code: 'waiting-turn-ended' } });
+    expect(turnEnded.slot2).toEqual({ kind: 'empty' });
+
+    const ambient = deriveControlsLayout(
+      snapshot({ turn: { player: 2, phase: 'awaiting-roll', doublesRollAgain: false, doublesCount: 0 } }),
+      ME,
+    );
+    expect(ambient.slot1).toEqual({
+      kind: 'waiting',
+      label: { code: 'waiting-player', params: { name: 'Chiara' } },
+    });
+    expect(ambient.slot2).toEqual({ kind: 'empty' });
+    expect(ambient.management.map((c) => c.id)).toEqual(['build-sell', 'trade', 'mortgage-lift']);
+  });
+
+  it('jailed-turn: with/without GOOJF and cash < £50', () => {
+    const withGoojf = deriveControlsLayout(
+      snapshot({ players: [{ ...ALICE, inJail: true, goojfCards: 1, goojfHeld: ['chance'] }, CHIARA, DARIO] }),
+      ME,
+    );
+    expect(withGoojf.slot1).toMatchObject({ kind: 'action', isPrimaryTurn: true, control: { id: 'roll' } });
+    expect(withGoojf.slot2).toMatchObject({ kind: 'action', control: { id: 'pay-jail', disabled: false } });
+    expect(withGoojf.contextual.map((c) => c.id)).toEqual(['use-goojf']);
+    expect(withGoojf.reason).toBeNull();
+
+    const noGoojfShortCash = deriveControlsLayout(
+      snapshot({ players: [{ ...ALICE, inJail: true, cash: 30, goojfCards: 0 }, CHIARA, DARIO] }),
+      ME,
+    );
+    expect(noGoojfShortCash.slot2).toMatchObject({
+      kind: 'action',
+      control: { id: 'pay-jail', disabled: true, reason: { code: 'not-enough-cash', params: { amount: 50 } } },
+    });
+    expect(noGoojfShortCash.contextual).toEqual([]);
+    expect(noGoojfShortCash.reason).toEqual({ code: 'not-enough-cash', params: { amount: 50 } });
+  });
+
+  it('debt-resolution: debtor, creditor, and bystander projections', () => {
+    const debtor = deriveControlsLayout(
+      snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2, amount: 100, rolledDoubles: false } }),
+      ME,
+    );
+    expect(debtor.slot1).toEqual({
+      kind: 'waiting',
+      label: { code: 'waiting-debt' },
+      reason: { code: 'debt-resolution-in-progress' },
+    });
+    expect(debtor.slot2).toMatchObject({ kind: 'action', control: { id: 'settlement' } });
+    expect(debtor.contextual.map((c) => c.id)).toEqual(['insolvency', 'declare-bankruptcy']);
+    expect(debtor.reason?.code).toBe('not-insolvent');
+
+    const creditor = deriveControlsLayout(
+      snapshot({ flow: { kind: 'debt-resolution', debtor: 2, creditor: 0, amount: 100, rolledDoubles: false } }),
+      ME,
+    );
+    expect(creditor.slot1).toEqual({
+      kind: 'waiting',
+      label: { code: 'waiting-debt' },
+      reason: { code: 'debt-resolution-in-progress' },
+    });
+    expect(creditor.slot2).toMatchObject({ kind: 'action', control: { id: 'accept-settlement' } });
+    expect(creditor.contextual.map((c) => c.id)).toEqual(['reject-settlement', 'counter-settlement']);
+    expect(creditor.reason).toBeNull();
+
+    const bystander = deriveControlsLayout(
+      snapshot({ flow: { kind: 'debt-resolution', debtor: 0, creditor: 2, amount: 100, rolledDoubles: false } }),
+      3,
+    );
+    expect(bystander.slot1).toEqual({ kind: 'waiting', label: { code: 'waiting-debt' }, reason: undefined });
+    expect(bystander.slot2).toEqual({ kind: 'empty' });
+    expect(bystander.contextual).toEqual([]);
+  });
+
+  it('trade-offer: recipient, confirming initiator, and bystander', () => {
+    const recipient = deriveControlsLayout(
+      snapshot({ flow: { kind: 'trade-offer', from: 2, to: 0 } }),
+      ME,
+    );
+    expect(recipient.slot1).toEqual({ kind: 'waiting', label: { code: 'waiting-trade' } });
+    expect(recipient.slot2).toMatchObject({ kind: 'action', control: { id: 'accept-trade' } });
+    expect(recipient.contextual.map((c) => c.id)).toEqual(['reject-trade']);
+
+    const confirming = deriveControlsLayout(
+      snapshot({ flow: { kind: 'trade-offer', from: 2, to: 0, stage: 'awaiting-confirmation' } }),
+      2,
+    );
+    expect(confirming.slot2).toMatchObject({ kind: 'action', control: { id: 'accept-trade' } });
+    expect(confirming.contextual.map((c) => c.id)).toEqual(['reject-trade']);
+
+    const other = deriveControlsLayout(
+      snapshot({ flow: { kind: 'trade-offer', from: 2, to: 0 } }),
+      3,
+    );
+    expect(other.slot1).toEqual({ kind: 'waiting', label: { code: 'waiting-trade' } });
+    expect(other.slot2).toEqual({ kind: 'empty' });
+    expect(other.contextual).toEqual([]);
+  });
+
+  it('game-over: winner gets winner-screen + close-room; loser gets empty slot2 and no management', () => {
+    const winner = deriveControlsLayout(snapshot({ turn: null, outcome: { winner: 0 } }), ME);
+    expect(winner.slot1).toMatchObject({ kind: 'action', isPrimaryTurn: false, control: { id: 'winner-screen' } });
+    expect(winner.slot2).toMatchObject({ kind: 'action', control: { id: 'close-room' } });
+    expect(winner.management).toEqual([]);
+    expect(winner.contextual).toEqual([]);
+
+    const loser = deriveControlsLayout(snapshot({ turn: null, outcome: { winner: 0 } }), 2);
+    expect(loser.slot1).toMatchObject({ kind: 'action', isPrimaryTurn: false, control: { id: 'winner-screen' } });
+    expect(loser.slot2).toEqual({ kind: 'empty' });
+    expect(loser.management).toEqual([]);
+  });
+
+  it('roll-off: fresh, rolled, and tie-untied', () => {
+    const fresh = deriveControlsLayout(
+      snapshot({ turn: null, rollOff: { round: 1, eligible: [0, 2, 3], rolls: {} } }),
+      ME,
+    );
+    expect(fresh.slot1).toMatchObject({ kind: 'action', isPrimaryTurn: true, control: { id: 'roll', disabled: false } });
+    expect(fresh.slot2).toEqual({ kind: 'empty' });
+    expect(fresh.management).toEqual([]);
+    expect(fresh.reason).toBeNull();
+
+    const rolled = deriveControlsLayout(
+      snapshot({ turn: null, rollOff: { round: 1, eligible: [0, 2, 3], rolls: { 0: [2, 5] } } }),
+      ME,
+    );
+    expect(rolled.slot1).toMatchObject({
+      kind: 'action',
+      isPrimaryTurn: false,
+      control: { id: 'roll', disabled: true, reason: { code: 'roll-off-already-rolled' } },
+    });
+    expect(rolled.reason?.code).toBe('roll-off-already-rolled');
+
+    const untied = deriveControlsLayout(
+      snapshot({ turn: null, rollOff: { round: 2, eligible: [0, 2], rolls: {} } }),
+      3,
+    );
+    expect(untied.slot1).toMatchObject({
+      kind: 'action',
+      isPrimaryTurn: false,
+      control: { id: 'roll', disabled: true, reason: { code: 'roll-off-tied-only' } },
+    });
+    expect(untied.reason).toEqual({ code: 'roll-off-tied-only' });
+  });
+
+  it('non-jailed awaiting-roll with activeCard surfaces landing-not-resolved reason', () => {
+    const layout = deriveControlsLayout(
+      snapshot({
+        activeCard: {
+          deck: 'chance',
+          cardNumber: 1,
+          cardId: 'chance-1',
+          drawer: 0,
+        },
+      }),
+      ME,
+    );
+    expect(layout.slot1).toMatchObject({
+      kind: 'action',
+      isPrimaryTurn: false,
+      control: { id: 'roll', disabled: true, reason: { code: 'landing-not-resolved' } },
+    });
+    expect(layout.slot2).toEqual({ kind: 'empty' });
+    expect(layout.reason).toEqual({ code: 'landing-not-resolved' });
   });
 });

@@ -1,59 +1,192 @@
+:host {
+  display: block;
+  width: 100%;
+  margin-top: auto;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+}
+
 .controls {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border-block-start: 1px solid var(--color-line);
-  background: var(--color-surface-raised);
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface-raised, #FFFDF5);
   box-shadow: var(--shadow-raised);
-  flex-wrap: wrap;
+  border-radius: 6px;
+  box-sizing: border-box;
+  width: 100%;
 }
 
-.controls__status {
-  margin: 0;
-  color: var(--color-ink-soft, var(--color-ink));
-  font-size: 0.9rem;
-}
-
-.controls__actions {
+.controls__rows {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Row 1: fixed 2-slot primary track (US-F13.17 / D45) */
+.controls__row--primary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
-  flex-wrap: wrap;
+  height: 46px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Row 2: fixed 3-column management row (US-F13.17 / D45) */
+.controls__row--management {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  height: 46px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .controls__slot {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  max-inline-size: 100%;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.controls__slot-placeholder,
+.controls__row-placeholder {
+  height: 100%;
+  width: 100%;
+  border-radius: 6px;
+  border: 1px dashed rgba(0, 0, 0, 0.08);
+  background: rgba(0, 0, 0, 0.015);
+  box-sizing: border-box;
+}
+
+.controls__row-placeholder {
+  grid-column: 1 / -1;
 }
 
 .controls__button {
+  width: 100%;
+  height: 100%;
   min-inline-size: 44px;
   min-block-size: 44px;
-  padding: 0 0.75rem;
+  padding: 0.2rem 0.35rem;
   border: 1px solid var(--color-line-strong);
-  border-radius: 8px;
-  background: var(--color-surface);
+  border-radius: 6px;
+  background: #F4F1E6;
   color: var(--color-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.95rem;
   line-height: 1.25;
   font-weight: 600;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  box-sizing: border-box;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.controls__button:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.controls__button:focus-visible {
+  outline: 2px solid var(--color-accent, #2e5a44);
+  outline-offset: 2px;
+}
+
+/* Warm-Sage Accent for Primary Turn Action (#E2EFE6, border #4D7C5B, text #1E3D27) (US-F13.15 AC-2) */
+.controls__button--primary-turn {
+  background: #E2EFE6 !important;
+  border-color: #4D7C5B !important;
+  color: #1E3D27 !important;
+  font-weight: 700;
+  box-shadow: var(--shadow-raised);
 }
 
 .controls__button:disabled,
 .controls__button--disabled {
   border-style: dashed;
+  background: var(--color-surface);
   color: var(--color-faint);
   cursor: not-allowed;
+  opacity: 0.65;
 }
 
-/* The reason a disabled control is unavailable stays visible (UI-14). */
-.controls__reason {
+.controls__button--waiting {
+  font-weight: 500;
+}
+
+/* Band 3: fixed-height contextual actions + single-line readout */
+.controls__band {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.controls__contextual {
+  display: flex;
+  align-items: stretch;
+  gap: 0.375rem;
+  height: 44px;
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.controls__contextual .controls__button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.controls__readout {
+  margin: 0;
+  height: 20px;
+  line-height: 20px;
+  font-size: 0.75rem;
   color: var(--color-faint);
-  font-size: 0.78rem;
-  max-inline-size: 16rem;
+  font-family: var(--font-body);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 959px) {
+  .controls {
+    gap: 0.25rem;
+    padding: 0.35rem 0.45rem;
+  }
+
+  .controls__rows {
+    gap: 0.25rem;
+  }
+
+  .controls__row--primary,
+  .controls__row--management {
+    gap: 0.375rem;
+    height: 44px;
+  }
+
+  .controls__button {
+    font-size: 0.78rem;
+    padding: 0.15rem 0.25rem;
+    line-height: 1.12;
+  }
+
+  .controls__readout {
+    height: 16px;
+    line-height: 16px;
+    font-size: 0.72rem;
+  }
 }

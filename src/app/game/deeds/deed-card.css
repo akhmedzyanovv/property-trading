@@ -14,6 +14,7 @@
 }
 
 .deed__card {
+  box-sizing: border-box;
   position: relative;
   overflow: auto;
   background: var(--color-surface-raised);
@@ -23,6 +24,8 @@
   box-shadow: var(--shadow-raised);
   border-block-start: 0.5rem solid var(--band, var(--color-line-strong));
   inline-size: min(20rem, calc(100vw - 2rem));
+  max-inline-size: calc(100vw - 2rem);
+  max-block-size: calc(100dvh - 2rem);
   padding: 1rem 1.25rem;
 }
 
@@ -95,6 +98,7 @@
 }
 
 .deed__action-btn {
+  min-block-size: 44px;
   padding: 0.5rem 0.75rem;
   font-size: 0.85rem;
   font-weight: 600;
@@ -122,6 +126,7 @@
 
 .deed__eyebrow {
   margin: 0;
+  padding-inline-end: 2.75rem;
   font-size: 0.65rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -130,6 +135,7 @@
 
 .deed__name {
   margin: 0.15rem 0 0;
+  padding-inline-end: 2.75rem;
   font-size: 1.15rem;
 }
 
@@ -179,4 +185,19 @@
   color: var(--color-ink);
   font-size: 1.2rem;
   cursor: pointer;
+}
+
+.deed__close:focus,
+.deed__close:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-flat);
+}
+
+@media (max-width: 959px) {
+  .deed__card {
+    inline-size: min(26rem, calc(100vw - 2.5rem));
+    max-inline-size: calc(100vw - 2.5rem);
+    max-block-size: calc(100dvh - 2rem);
+    padding: 1rem;
+  }
 }

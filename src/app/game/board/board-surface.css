@@ -15,20 +15,19 @@
   align-items: center;
   justify-content: center;
   touch-action: pan-x pan-y;
-  padding: 0.5rem;
+  padding: clamp(0.1rem, 1cqi, 0.35rem);
   box-sizing: border-box;
   container-type: size;
 }
 
+/* Fluid board scaling without 44rem cap (US-F13.11, US-F13.12) */
 .board {
   position: relative;
   display: grid;
   grid-template-columns: repeat(13, minmax(0, 1fr));
   grid-template-rows: repeat(13, minmax(0, 1fr));
-  inline-size: min(100%, 44rem);
-  block-size: min(100%, 44rem);
-  inline-size: min(100cqi, 100cqb, 44rem);
-  block-size: min(100cqi, 100cqb, 44rem);
+  inline-size: min(100cqi, 100cqb);
+  block-size: min(100cqi, 100cqb);
   min-inline-size: 0;
   min-block-size: 0;
   aspect-ratio: 1;
@@ -42,6 +41,7 @@
 
 .space {
   position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -85,6 +85,36 @@
   height: clamp(0.55rem, 2.5cqi, 0.9rem);
 }
 
+.space--icon-only {
+  justify-content: center;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.space--icon-only .space__art {
+  justify-content: center;
+  padding: 0;
+}
+
+.space--icon-only .art {
+  width: clamp(1rem, 4.2cqi, 1.85rem);
+  height: clamp(1rem, 4.2cqi, 1.85rem);
+}
+
+.space--icon-only[data-kind='tax'] .art {
+  width: clamp(0.85rem, 3.4cqi, 1.5rem);
+  height: clamp(0.85rem, 3.4cqi, 1.5rem);
+}
+
+.space__tax-amount {
+  font-family: var(--font-numeric);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(0.45rem, 1.6cqi, 0.68rem);
+  line-height: 1;
+  color: var(--color-ink);
+}
+
 .space.is-mortgaged :is(.space__name, .space__art) {
   filter: grayscale(1);
   opacity: 0.55;
@@ -124,6 +154,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 3;
 }
 
 .token {
@@ -145,82 +176,270 @@
   --token-step: 420ms;
 }
 
+/* Outer sand margin/ring (4% inset inside the 9x9 well) */
 .centre-well {
   position: absolute;
-  inset: calc(200% / 13);
+  inset: 4%;
+  grid-area: 3 / 3 / span 9 / span 9;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  grid-area: 3 / 3 / span 9 / span 9;
-  background: var(--color-board);
-  border: 1px solid var(--color-line);
+  padding: 0;
+  box-sizing: border-box;
+  background: var(--color-board, #F4F1E6);
+  overflow: hidden;
 }
 
-.die {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 5px;
-  background: var(--color-surface-raised);
-  border: 1.5px solid var(--color-line-strong);
-  box-shadow: var(--shadow-raised);
-  font: 700 1.1rem var(--font-display);
+.center-stage-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 1;
 }
 
-.centre-well__hint {
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  color: var(--color-faint);
-}
-
-.dice__total {
-  font: 500 0.85rem var(--font-numeric);
-  color: var(--color-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.centre-well__players {
+/* US-F13.12: Mint stage container (#CBE0D3) */
+.center-mint-stage {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: #CBE0D3;
+  border: 1px solid rgba(34, 48, 28, 0.14);
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  width: 85%;
-  max-height: 85%;
-  overflow-y: auto;
-  padding: 0.5rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(0.2rem, 1cqi, 0.45rem);
   box-sizing: border-box;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  cursor: default;
 }
 
-.centre-well__player {
+/* Top HUD Pill */
+.hud-pill {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+  gap: 0.3rem;
+  padding: 0.18rem 0.45rem;
+  background: rgba(255, 253, 245, 0.9);
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-flat);
+  box-sizing: border-box;
+  min-height: 28px;
+}
+
+.hud-pill__turn {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 0.35rem;
+  overflow: hidden;
+}
+
+.hud-pill__turn-glyph {
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.hud-pill__turn-label {
+  min-width: 0;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.68rem, 1.8cqi, 0.8rem);
+  color: var(--color-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-pill__dice {
+  display: flex;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  align-items: center;
+  white-space: nowrap;
+  gap: 0.25rem;
+}
+
+.hud-die {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: clamp(1.1rem, 2.8cqi, 1.35rem);
+  height: clamp(1.1rem, 2.8cqi, 1.35rem);
+  background: #FFFDF5;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.7rem, 2cqi, 0.85rem);
+  color: var(--color-ink);
+}
+
+.hud-dice__total {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-family: var(--font-numeric);
+  font-weight: 600;
+  font-size: clamp(0.7rem, 2cqi, 0.82rem);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: 0.15rem;
+}
+
+/* Watermark */
+.center-mint-stage__watermark {
+  margin: auto;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 3.2cqi, 1.45rem);
+  font-weight: 700;
+  color: #76897D;
+  opacity: 0.65;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  user-select: none;
+}
+
+/* In-place Title Deed Card */
+.center-deed {
+  max-width: min(340px, 96%);
+  width: 100%;
+  max-height: 96%;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface-raised, #FFFDF5);
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: 6px;
+  box-shadow: var(--shadow-raised);
+  overflow: hidden;
+  box-sizing: border-box;
+  margin: auto;
+}
+
+.center-deed__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
-.centre-well__player--bankrupt {
-  opacity: 0.4;
-  text-decoration: line-through;
-}
-
-.centre-well__player-glyph {
+  padding: 0.25rem 0.5rem;
+  color: #fff;
+  font-family: var(--font-display);
   font-weight: 700;
-  width: 1.2rem;
-  text-align: center;
+  font-size: 0.8rem;
 }
 
-.centre-well__player-name {
-  flex: 1;
+.center-deed__title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.centre-well__player-cash {
-  font: 700 0.8rem var(--font-numeric);
+.center-deed__close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 0.2rem;
+}
+
+.center-deed__close:focus,
+.center-deed__close:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-flat);
+}
+
+.center-deed__body {
+  padding: clamp(0.2rem, 1cqi, 0.35rem) clamp(0.35rem, 1.2cqi, 0.5rem);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.rent-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1px, 0.4cqi, 3px);
+  font-size: clamp(0.6rem, 1.6cqi, 0.72rem);
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+
+.rent-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rent-row .num {
+  font-family: var(--font-numeric);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.rent-row--divider {
+  border-top: 1px solid var(--color-line);
+  padding-top: 0.2rem;
+  margin-top: 0.1rem;
+  font-weight: 600;
+}
+
+.center-deed__footer {
+  padding: 0.3rem 0.5rem;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.center-deed__price {
+  font-family: var(--font-numeric);
+  font-weight: 700;
+  font-size: 0.72rem;
+  color: var(--color-ink);
+}
+
+.center-deed__actions {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.btn-buy {
+  background: #2E6B34;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-decline {
+  background: #8C3B3B;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
 }

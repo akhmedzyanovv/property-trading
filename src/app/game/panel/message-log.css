@@ -1,27 +1,59 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow: hidden;
+}
+
+/* US-F13.14: Elastic scrollable action feed */
 .log {
   margin: 0;
   padding: 0.5rem;
   list-style: none;
   overflow-y: auto;
+  flex: 1 1 auto;
   min-height: 0;
-  background: var(--color-surface-raised);
+  height: 100%;
+  background: var(--color-surface-raised, #FFFDF5);
   border: 1px solid var(--color-line);
   box-shadow: var(--shadow-raised);
-  border-radius: 10px;
+  border-radius: 6px;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  box-sizing: border-box;
 }
 
 .log__entry {
   font-size: 0.78rem;
   line-height: 1.35;
   color: var(--color-ink);
+  padding: 0.15rem 0.3rem;
+  border-radius: 3px;
 }
 
+/* Turn transition banners: prominent green accent border, warm background, bold font (US-F13.14 AC-2) */
+.log__entry--turn {
+  border-inline-start: 3px solid #2E6B34;
+  background: #F3EFE6;
+  font-weight: 700;
+  color: #1E3D27;
+  padding: 0.2rem 0.4rem;
+}
+
+/* Monospace system metadata: setup, seeds, technical details (US-F13.14 AC-3) */
+.log__entry--metadata,
+.log__entry--setup {
+  font-family: var(--font-numeric, monospace);
+  font-size: 0.76rem;
+  color: #76897D;
+}
+
+/* Monetary amounts in tabular figures (US-F13.14 AC-4) */
 .log__amount {
   font-family: var(--font-numeric);
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -43,21 +75,18 @@
   color: var(--color-ink);
 }
 
-/* US-F13.4: room-lifecycle entries read quieter than gameplay events. */
 .log__entry--connection {
-  color: var(--color-ink-muted, #6b6b6b);
+  color: #76897D;
   font-style: italic;
 }
 
-/* Debt is a blocking-situation kind like auction (D13): debt entries always
-   carry the accent bar; the "Next roll blocked" chip stays blocking-only. */
 .log__entry--debt {
   border-inline-start: 3px solid var(--color-warning);
   padding-inline-start: 0.4rem;
 }
 
-/* US-F2.2: the game-start entry reads as a milestone, not an event. */
-.log__entry--setup {
-  font-weight: 600;
-  color: var(--color-ink);
+@media (max-width: 959px) {
+  :host {
+    min-height: 52px;
+  }
 }

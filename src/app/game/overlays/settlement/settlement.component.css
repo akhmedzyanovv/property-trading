@@ -1,26 +1,37 @@
 .settlement-dialog {
-  padding: 1.5rem;
-  background: var(--surface-bg, #ffffff);
+  padding: 0;
+  background: transparent;
   color: var(--text-primary, #1e293b);
-  border-radius: 8px;
-  max-width: 540px;
+  border-radius: 0;
+  max-width: 100%;
   width: 100%;
   box-sizing: border-box;
 }
 
 .settlement-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
   border-bottom: 1px solid var(--border-color, #e2e8f0);
   padding-bottom: 0.75rem;
+  padding-inline-end: 2.75rem;
   margin-bottom: 1rem;
 }
 
 .settlement-title {
   margin: 0;
+  min-width: 0;
   font-size: 1.25rem;
   font-weight: 600;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .close-button {
@@ -29,6 +40,12 @@
   font-size: 1.5rem;
   cursor: pointer;
   line-height: 1;
+}
+
+.close-button:focus,
+.close-button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-flat);
 }
 
 .settlement-summary {
@@ -49,6 +66,7 @@
 
 .parties {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
   font-size: 0.95rem;
@@ -84,6 +102,10 @@
 
 .input-cash,
 .input-valuation {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 0.4rem 0.6rem;
   border: 1px solid #cbd5e1;
   border-radius: 4px;
@@ -136,10 +158,11 @@
 
 .valuation-col {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.25rem;
-  margin-left: 1.5rem;
+  padding-inline-start: 1rem;
 }
 
 .val-label {
@@ -156,6 +179,7 @@
 }
 
 .btn {
+  min-block-size: 44px;
   padding: 0.5rem 1rem;
   font-size: 0.95rem;
   font-weight: 600;
@@ -198,6 +222,7 @@
 .composer-actions,
 .review-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1rem;
 }

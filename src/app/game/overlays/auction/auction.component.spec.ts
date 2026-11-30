@@ -224,4 +224,20 @@ describe('AuctionComponent (US-F4.2)', () => {
     expect(input?.value).toBe('50'); // default clamped to floor
     expect(input?.min).toBe('50');
   });
+
+  it('constrains .auction__input with min-width: 0 and box-sizing: border-box (US-F13.17 AC-2)', () => {
+    setupAuction();
+    const css = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).map((r) => r.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join('\n');
+    const rule = css.match(/\.auction__input(\[[^\]]*\])?\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(rule).toContain('min-width: 0');
+    expect(rule).toContain('box-sizing: border-box');
+  });
 });

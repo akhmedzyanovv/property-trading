@@ -1,9 +1,9 @@
 .jail-dialog {
-  padding: 1.5rem;
-  background: var(--surface-bg, #ffffff);
+  padding: 0;
+  background: transparent;
   color: var(--text-primary, #1e293b);
-  border-radius: 8px;
-  max-width: 480px;
+  border-radius: 0;
+  max-width: 100%;
   width: 100%;
   box-sizing: border-box;
 }
@@ -12,8 +12,11 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   border-bottom: 1px solid var(--border-color, #e2e8f0);
   padding-bottom: 0.75rem;
+  padding-inline-end: 2.75rem;
   margin-bottom: 1rem;
 }
 
@@ -47,6 +50,12 @@
   color: var(--text-secondary, #64748b);
 }
 
+.close-button:focus,
+.close-button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-flat);
+}
+
 .jail-instruction {
   margin: 0 0 1rem 0;
   font-size: 0.95rem;
@@ -64,6 +73,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  width: 100%;
+  min-block-size: 44px;
+  box-sizing: border-box;
   padding: 0.75rem 1rem;
   border-radius: 6px;
   border: 1px solid var(--border-color, #cbd5e1);
@@ -135,6 +147,8 @@
 
 .hint-buttons {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 0.5rem;
 }

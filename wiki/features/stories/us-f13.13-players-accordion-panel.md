@@ -2,8 +2,8 @@
 
 **Feature:** [[f13-game-screen]] · **Traces:** UI-9, UI-12, UI-14, NFR-6, NFR-7, [[decisions]] D16, [[adr-0003-visual-design-typography]]
 **Depends on:** [[us-f13.11-app-shell-restructuring]], [[us-f13.1-layout-roster-deeds]]
-**Status:** Ready
-**Manual check:** pending
+**Status:** Done (reviewed 2026-11-08)
+**Manual check:** passed 2026-11-30
 
 **As a** player
 **I want** an accordion-style Players Bar at the top of the HUD sidebar featuring a collapsed summary and an expandable inventory drawer
@@ -115,14 +115,14 @@ This story replaces the roster area with a modern, high-density **Players Accord
 
 ## Acceptance criteria
 
-- [ ] Players panel is placed at the top of `.hud-sidebar` (order 1) with an accordion toggle header (AC-1).
-- [ ] Collapsed summary displays player tokens, cash balances, active turn indicator dot (`#F59E0B`/`#EA580C`), and compact key icon (`🔑`) for held GOOJF cards (AC-2).
-- [ ] Tapping the summary toggles the expanded inventory drawer with ARIA attributes (`aria-expanded`, `aria-controls`) (AC-3).
-- [ ] Expanded drawer is constrained to `max-height: 220px` with vertical scrolling (`overflow-y: auto`) (AC-4).
-- [ ] Each player card in the expanded drawer displays both Cash balance and computed Net Worth formatted in IBM Plex Mono 500 (AC-5).
-- [ ] Owned deeds are rendered as mini color pips (10px × 14px); mortgaged deeds display a distinct hatched/dimmed visual treatment (AC-6).
-- [ ] Clicking any mini color pip inspects the corresponding Title Deed card in the center board viewport (US-F13.12) (AC-7).
-- [ ] When a player is jailed on their turn and holds a GOOJF card, their card displays an actionable "Use Card" button that dispatches the jail-exit command (AC-8).
+- [x] Players panel is placed at the top of `.hud-sidebar` (order 1) with an accordion toggle header (AC-1).
+- [x] Collapsed summary displays player tokens, cash balances, active turn indicator dot (`#F59E0B`/`#EA580C`) immediately preceding the active player's glyph, and compact key icon (`🔑`) for held GOOJF cards (AC-2).
+- [x] Tapping the summary toggles the expanded inventory drawer with ARIA attributes (`aria-expanded`, `aria-controls`) (AC-3).
+- [x] Expanded drawer is constrained to `max-height: 220px` with vertical scrolling (`overflow-y: auto`) (AC-4).
+- [x] Each player card in the expanded drawer displays both Cash balance and computed Net Worth formatted in IBM Plex Mono 500 (AC-5).
+- [x] Owned deeds are rendered as mini color pips (10px × 14px) matching color groups, with Stations styled in Dark Slate/Charcoal (`#3D4A41`) and Utilities in Warm Bronze/Amber (`#B45309`); mortgaged deeds display a distinct hatched/dimmed visual treatment (AC-6).
+- [x] Clicking any mini color pip inspects the corresponding Title Deed card in the center board viewport (US-F13.12) (AC-7).
+- [x] When a player is jailed on their turn and holds a GOOJF card, their card displays an actionable "Use Card" button that dispatches the jail-exit command (AC-8).
 
 ---
 
@@ -138,7 +138,7 @@ This story replaces the roster area with a modern, high-density **Players Accord
 4. Click the summary header again → drawer collapses back into the compact single-line summary (AC-3).
 **Expected:** Accordion toggles cleanly without causing layout shifts or scrollbars in the shell.
 **Proves:** AC-1, AC-2, AC-3, AC-4; UI-9, NFR-6.
-**Status:** pending
+**Status:** passed 2026-11-30
 
 ### TC-F13.13.2 — Cash and Net Worth derivation across purchases and mortgages (2 tabs)
 **Kind:** manual · **Needs:** two tabs; started game
@@ -150,7 +150,7 @@ This story replaces the roster area with a modern, high-density **Players Accord
 4. Verify numbers in IBM Plex Mono 500 tabular figures (AC-5).
 **Expected:** Net worth reactively updates per the canonical formula across all economic actions.
 **Proves:** AC-5; NFR-2, ADR-0003.
-**Status:** pending
+**Status:** passed 2026-11-30
 
 ### TC-F13.13.3 — Mini color pips rendering and center-well inspection click
 **Kind:** manual · **Needs:** single tab; started game where a player owns 2 Brown sites and 1 Station
@@ -163,7 +163,7 @@ This story replaces the roster area with a modern, high-density **Players Accord
 5. Click the station pip → center mint stage immediately switches to show the Station's deed schedule (AC-7).
 **Expected:** Mini pips provide immediate visual ownership grouping and interactive 1-click inspection in the center board.
 **Proves:** AC-6, AC-7; UI-9, UI-12.
-**Status:** pending
+**Status:** passed 2026-11-30
 
 ### TC-F13.13.4 — Jailed player GOOJF card "Use Card" redemption (2 tabs)
 **Kind:** manual · **Needs:** two tabs; seeded game where Player A holds a GOOJF card and is sent to Jail
@@ -175,7 +175,7 @@ This story replaces the roster area with a modern, high-density **Players Accord
 4. Verify in Tab B → Player A's Jail badge clears and event log records card redemption (AC-8).
 **Expected:** Jailed players holding GOOJF cards can exit jail directly from their player drawer card.
 **Proves:** AC-2, AC-8; FR-I3, FR-G5, UI-7.
-**Status:** pending
+**Status:** passed 2026-11-30
 
 ---
 

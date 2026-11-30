@@ -2,8 +2,8 @@
 
 **Feature:** [[f13-game-screen]] · **Traces:** UI-9, UI-13, NFR-6, NFR-7, [[decisions]] D16, [[adr-0003-visual-design-typography]]
 **Depends on:** [[us-f13.11-app-shell-restructuring]], [[us-f13.4-notifications-messages]], [[us-f13.9-message-log-always-scroll]]
-**Status:** Ready
-**Manual check:** pending
+**Status:** Done (reviewed 2026-11-08)
+**Manual check:** passed 2026-11-30
 
 **As a** player
 **I want** an elastic, scrollable action feed that fills available vertical space in the HUD sidebar without empty gaps
@@ -91,13 +91,13 @@ This story delivers an **Elastic Scrollable Action Feed**:
 
 ## Acceptance criteria
 
-- [ ] Action feed occupies order 2 in `.hud-sidebar` with `flex: 1 1 auto; min-height: 120px; overflow-y: auto;`, filling all available vertical space with no empty background gap (AC-1).
-- [ ] Turn transition log entries render with a bold left accent border (`3px solid #2E6B34`), warm background (`#F3EFE6`), and bold weight (AC-2).
-- [ ] System metadata (deck seeds, room setup) renders in muted monospace (`0.76–0.78rem`, ui-monospace) (AC-3).
-- [ ] All monetary amounts within log entries are rendered in IBM Plex Mono 500 tabular figures (AC-4).
-- [ ] Blocking entries preserve warning border and uppercase warning chip tag (AC-5).
-- [ ] Action feed automatically scrolls to the bottom on every new incoming game event (AC-6).
-- [ ] Manual upward scrolling allows inspecting earlier entries without jitter or layout breakage (AC-7).
+- [x] Action feed occupies order 2 in `.hud-sidebar` with `flex: 1 1 auto; min-height: 120px; overflow-y: auto;`, filling all available vertical space with no empty background gap (AC-1).
+- [x] Turn transition log entries render with a bold left accent border (`3px solid #2E6B34`), warm background (`#F3EFE6`), and bold weight (AC-2).
+- [x] System metadata (deck seeds, room setup) renders in muted monospace (`0.76–0.78rem`, ui-monospace) (AC-3).
+- [x] All monetary amounts within log entries are rendered in IBM Plex Mono 500 tabular figures (AC-4).
+- [x] Blocking entries preserve warning border and uppercase warning chip tag (AC-5).
+- [x] Action feed automatically scrolls to the bottom on every new incoming game event (AC-6).
+- [x] Manual upward scrolling allows inspecting earlier entries without jitter or layout breakage (AC-7).
 
 ---
 
@@ -114,7 +114,7 @@ This story delivers an **Elastic Scrollable Action Feed**:
 5. Collapse the players accordion → action feed smoothly expands back to occupy the freed height (AC-1).
 **Expected:** The action feed acts as an elastic spring, adapting dynamically to the height of adjacent elements without layout gaps.
 **Proves:** AC-1; UI-9, NFR-6.
-**Status:** pending
+**Status:** passed 2026-11-30
 
 ### TC-F13.14.2 — Visual styling for turn transitions, system metadata, and monetary amounts
 **Kind:** manual · **Needs:** single tab; game with setup logs and ongoing turns
@@ -126,7 +126,7 @@ This story delivers an **Elastic Scrollable Action Feed**:
 4. Trigger an auction or debt settlement → blocking log entry renders with amber warning bar and `BLOCKED` tag (AC-5).
 **Expected:** The action feed presents clear visual hierarchy distinguishing system metadata, turn boundaries, financial transactions, and blocking states.
 **Proves:** AC-2, AC-3, AC-4, AC-5; UI-13, ADR-0003.
-**Status:** pending
+**Status:** passed 2026-11-30
 
 ### TC-F13.14.3 — Unconditional auto-scroll on incoming log events (2 tabs)
 **Kind:** manual · **Needs:** two tabs; started game
@@ -137,7 +137,7 @@ This story delivers an **Elastic Scrollable Action Feed**:
 3. In Tab B, take a turn action (e.g. buy a property or pay tax) → in Tab A, as soon as the new event arrives, the feed automatically scrolls to the bottom to display the new entry (AC-6).
 **Expected:** Feed remains anchored to latest events while supporting manual browsing between actions.
 **Proves:** AC-6, AC-7; UI-13.
-**Status:** pending
+**Status:** passed 2026-11-30
 
 ---
 

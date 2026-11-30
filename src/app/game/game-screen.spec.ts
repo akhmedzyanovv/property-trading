@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GameScreen } from './game-screen';
+import { createFixtureSnapshot } from '../../application/fixture/fixture-snapshot';
 import {
   StubGameStateSource,
   gameScreenProviders,
@@ -80,13 +81,72 @@ describe('GameScreen', () => {
     return token?.getAttribute('data-token-space') ?? null;
   }
 
-  it('renders exactly three regions: board, panel, controls bar', () => {
+  it('renders macro app shell with board stage and hud sidebar (US-F13.11)', () => {
     const el: HTMLElement = render().nativeElement;
-    const regions = el.querySelectorAll('[data-region]');
-    expect(regions.length).toBe(3);
-    expect(el.querySelector('[data-region="board"]')).toBeTruthy();
-    expect(el.querySelector('[data-region="panel"]')).toBeTruthy();
+    expect(el.querySelector('.app-shell')).toBeTruthy();
+    expect(el.querySelector('.board-stage[data-region="board"]')).toBeTruthy();
+    expect(el.querySelector('.hud-sidebar[data-region="sidebar"]')).toBeTruthy();
     expect(el.querySelector('[data-region="controls"]')).toBeTruthy();
+  });
+
+  it('TC-F13.15.4: mobile breakpoint ensures board-stage and hud-sidebar do not force 100% height, and controls bar is visible (bugfix)', () => {
+    render();
+    const rules: string[] = [];
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        for (const rule of Array.from(sheet.cssRules)) rules.push(rule.cssText);
+      } catch {
+        // Skip
+      }
+    }
+    const mediaRule = rules.find((r) => r.includes('@media') && r.includes('959px'));
+    expect(mediaRule).toBeDefined();
+
+    // Regression assertions: .board-stage and .hud-sidebar must override desktop height: 100%
+    expect(mediaRule).toMatch(/\.board-stage[^{]*\{[^}]*height:\s*auto/);
+    expect(mediaRule).toMatch(/\.hud-sidebar[^{]*\{[^}]*height:\s*auto/);
+    expect(mediaRule).toMatch(/\.hud-sidebar[^{]*\{[^}]*min-width:\s*0/);
+
+    // Verify controls bar is present in the DOM within the sidebar
+    const el: HTMLElement = render().nativeElement;
+    const controlsBar = el.querySelector('.hud-sidebar app-controls-bar');
+    expect(controlsBar).toBeTruthy();
+  });
+
+  it('enforces mobile board-stage geometry allocating up to min(98vw, 50vh) (TC-F13.11.2, TC-F13.12.6)', () => {
+    render();
+    const rules: string[] = [];
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        for (const rule of Array.from(sheet.cssRules)) rules.push(rule.cssText);
+      } catch {
+        // Skip
+      }
+    }
+    const mediaRule = rules.find((r) => r.includes('@media') && r.includes('959px'));
+    expect(mediaRule).toBeDefined();
+    expect(mediaRule).toContain('98vw');
+    expect(mediaRule).toContain('50vh');
+  });
+
+  it('TC-F13.12.3 regression: landing on an unowned property renders in-place in center stage and does NOT open modal deed dialog or overlay host', () => {
+    source.publish({
+      ...startedSnapshot(),
+      turn: { player: 0, phase: 'auto-resolving', doublesRollAgain: false, doublesCount: 0 },
+      flow: { kind: 'buy-decision', player: 0, space: 1 },
+    });
+    const el: HTMLElement = render().nativeElement;
+
+    // In-place center stage deed is displayed with Buy and Decline buttons
+    expect(el.querySelector('[data-test="center-deed"]')).toBeTruthy();
+    expect(el.querySelector('[data-test="deed-buy-actions"]')).toBeTruthy();
+
+    // Modal dialogs must NOT be opened
+    const deedDialog = el.querySelector('app-deed-card dialog') as HTMLDialogElement | null;
+    expect(deedDialog?.open).toBeFalsy();
+
+    const overlayDialog = el.querySelector('app-overlay-host dialog') as HTMLDialogElement | null;
+    expect(overlayDialog?.open).toBeFalsy();
   });
 
   it('hosts an overlay layer for situation flows', () => {
@@ -94,14 +154,13 @@ describe('GameScreen', () => {
     expect(el.querySelector('app-overlay-host')).toBeTruthy();
   });
 
-  it('F13.1 regression: roster still shows all players with cash and badges', () => {
+  it('F13.1 regression: players accordion shows players with cash and badges', () => {
     const el: HTMLElement = render().nativeElement;
-    const rows = el.querySelectorAll('.roster__row');
-    expect(rows.length).toBe(6);
+    const summary = el.querySelector('[data-test="players-summary"]');
+    expect(summary).toBeTruthy();
     const text = el.textContent ?? '';
     expect(text).toContain('£1,500');
-    expect(text).toContain('GOOJF ×2');
-    expect(text).toContain('Bankrupt');
+    expect(text).toContain('🔑');
   });
 
   it('renders every stationary token at boot — jailed vs visiting at 10 (B1, AC-4)', () => {
@@ -346,56 +405,62 @@ describe('GameScreen', () => {
     expect(el.querySelector('[data-test="return-home"]')).toBeTruthy();
   });
 
-  describe('togglable side panel with centre-well player info (US-F13.10)', () => {
-    it('shows panel toggle button on desktop (AC-1, AC-3)', () => {
+  describe('macro app shell & responsive breakpoints (US-F13.11)', () => {
+    it('desktop enforces 2-column grid and board-stage scaling (AC-1, TC-F13.11.1)', () => {
       source.publish(startedSnapshot());
       const el: HTMLElement = render().nativeElement;
-      const toggle = el.querySelector<HTMLButtonElement>('[data-test="panel-toggle"]');
-      expect(toggle).not.toBeNull();
-      expect(toggle?.getAttribute('aria-label')).toBe('Hide side panel');
+      const appShell = el.querySelector('.app-shell');
+      expect(appShell).toBeTruthy();
+      expect(el.querySelector('.board-stage')).toBeTruthy();
+      expect(el.querySelector('.hud-sidebar')).toBeTruthy();
     });
 
-    it('clicking toggle collapses panel and displays player info in centre well (AC-2, AC-5)', () => {
+    it('no longer renders legacy panel-toggle button (US-F13.11)', () => {
       source.publish(startedSnapshot());
       const el: HTMLElement = render().nativeElement;
-      const toggle = el.querySelector<HTMLButtonElement>('[data-test="panel-toggle"]')!;
-      toggle.click();
-      fixture.detectChanges();
-
-      const screen = el.querySelector('.screen');
-      expect(screen?.classList.contains('screen--panel-collapsed')).toBe(true);
-      expect(toggle.getAttribute('aria-label')).toBe('Show side panel');
-
-      const centrePlayers = el.querySelector('[data-test="centre-players"]');
-      expect(centrePlayers).not.toBeNull();
-      expect(centrePlayers?.textContent).toContain('Player 1');
+      expect(el.querySelector('[data-test="panel-toggle"]')).toBeNull();
     });
 
-    it('clicking toggle again restores side panel and reverts centre well (AC-4, AC-6)', () => {
-      source.publish(startedSnapshot());
-      const el: HTMLElement = render().nativeElement;
-      const toggle = el.querySelector<HTMLButtonElement>('[data-test="panel-toggle"]')!;
-      toggle.click();
-      fixture.detectChanges();
-      expect(el.querySelector('.screen')?.classList.contains('screen--panel-collapsed')).toBe(true);
-
-      toggle.click();
-      fixture.detectChanges();
-      expect(el.querySelector('.screen')?.classList.contains('screen--panel-collapsed')).toBe(false);
-      expect(el.querySelector('[data-test="centre-players"]')).toBeNull();
-    });
-
-    it('hides toggle button via CSS on mobile breakpoints (AC-7)', () => {
+    it('enforces 100dvh and overflow hidden on app-shell (NFR-6, TC-F13.11.2)', () => {
+      render();
       const rules: string[] = [];
       for (const sheet of Array.from(document.styleSheets)) {
         try {
           for (const rule of Array.from(sheet.cssRules)) rules.push(rule.cssText);
         } catch {
-          // Skip cross-origin sheets
+          // Skip
         }
       }
-      const mobileToggleRule = rules.find((r) => r.includes('.screen__panel-toggle') && r.includes('display: none'));
-      expect(mobileToggleRule).toBeDefined();
+      const shellRule = rules.find((r) => r.includes('.app-shell') && r.includes('100dvh'));
+      expect(shellRule).toBeDefined();
+      expect(shellRule).toContain('overflow: hidden');
     });
+  });
+
+  it('US-F13.16: toast UI is retired and renders no toast elements across actionable flows and log deltas', () => {
+    source.publish(createFixtureSnapshot('debt-debtor'));
+    render();
+    source.publish(createFixtureSnapshot('buy-decision'));
+    render();
+    source.publish(createFixtureSnapshot('trade-offer'));
+    render();
+
+    const base = source.snapshot();
+    source.publish({
+      ...base,
+      log: [
+        ...base.log,
+        {
+          id: 'f-log-retired-toast-rent',
+          kind: 'rent',
+          players: [2, 0],
+          payload: { kind: 'rent', payerId: 2, recipientId: 0, amount: 25 },
+        },
+      ],
+    });
+    const el: HTMLElement = render().nativeElement;
+    expect(el.querySelector('app-toasts')).toBeNull();
+    expect(el.querySelector('[data-test="toasts"]')).toBeNull();
+    expect(el.querySelector('[data-test="toast"]')).toBeNull();
   });
 });

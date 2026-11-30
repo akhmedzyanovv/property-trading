@@ -51,6 +51,9 @@ Requirement decisions and their rationale. Architectural choices are recorded as
 | 2026-10-30 | The FR-L4 (a)/(b) choice is one batch choice per buyer per trade covering every mortgaged deed that buyer receives; per-deed separate choices are not offered (user Q&A) | [[business-requirements]] FR-L4, UI-3 (D40) |
 | 2026-10-30 | A mortgage-state change between trade accept and confirm refuses the confirmation (`mortgage-state-changed`); the offer must be re-composed (user Q&A) | [[business-requirements]] FR-L4, UI-3, D17 (D41) |
 | 2026-11-03 | Bank-debt escalation posture (auto-open insolvency wizard) and bankruptcy boundary (defer deed auctions to F11.3 and asset handover to F11.4) | [[us-f11.2-insolvency-wizard]] (D42) |
+| 2026-11-08 | UI Ergonomics & Responsive Board Overhaul v1.1 design specifications (in-place center mint stage purchase primary, station/utility mini pip palette #3D4A41/#B45309, active turn indicator dot placement, deed list retirement) | [[us-f13.11-app-shell-restructuring]], [[us-f13.12-centre-board-viewport]], [[us-f13.13-players-accordion-panel]] (D43) |
+| 2026-11-30 | Snackbar/toast retirement, icon-only special board tiles (distinct Utility/Tax icons, £200/£100 tax amounts, no top band, hover tooltips), and right-column outer-edge alignment (col 13) | [[us-f13.16-board-ergonomics-toast-retirement]], [[business-requirements]] UI-10, UI-13 (D44) |
+| 2026-11-30 | Mobile modal fit (`min(26rem, calc(100vw - 2.5rem))`, `border-box`), legible control labels without truncation, and fixed 2-row controls bar anchoring Slot 1 (`Roll` / `Roll again` / `Buy` / off-turn muted state) + Slot 2 + 3-col management row | [[us-f13.17-mobile-modals-stable-controls]], [[business-requirements]] UI-9, UI-14 (D45) |
 
 ## Decision log — requirements session, 2026-10-19
 
@@ -174,7 +177,7 @@ referenced from [[business-requirements]].
   deeds open by tapping a board space and from a side-panel deed list;
   (8) mobile = portrait scroll/pan, roster collapses, both orientations work
   (NFR-6). Requirements recorded as [[business-requirements]] §5.1
-  UI-9…UI-14.
+  UI-9…UI-14. *(Amended 2026-11-30 by D44 and D45: transient toasts retired; special non-street tiles use icon-only layout; controls bar uses fixed two-row primary/management layout with muted off-turn Slot 1.)*
 - **D17 — Mortgage/lift are whitelisted "any time" commands (2026-10-19).**
   Rules gap found while authoring the F13 state→controls mapping: UI-2/NFR-5
   named only build/sell/trade acceptance in the command-ownership whitelist
@@ -509,6 +512,31 @@ referenced from [[business-requirements]].
   asset transfer (with 10% mortgage fee and lift choice) is owned by US-F11.4.
   Traces: [[us-f11.2-insolvency-wizard]], [[us-f11.3-bankruptcy-to-bank]],
   [[us-f11.4-bankruptcy-to-player]], UI-8, FR-M1, D13, D15.
+
+- **D43 — UI Ergonomics & Responsive Board Overhaul v1.1 design specifications (2026-11-08).**
+  1. *Primary purchase flow:* when the active player lands on an unowned property, the center mint stage Title Deed card with inline "Buy" and "Decline" buttons is the primary purchase flow. `GameEventsService` suppresses auto-opening the modal `<app-buy-offer>` dialog; the top-layer modal overlay remains solely as an accessible fallback.
+  2. *Station and Utility mini color pips:* Stations use Dark Slate/Charcoal (`#3D4A41`), Utilities use Warm Bronze/Amber (`#B45309`), harmonizing with the "Paper / Warm Editorial" visual design system ([[adr-0003-visual-design-typography]]). Mortgaged deeds display a diagonal hatched pattern.
+  3. *Active turn indicator dot:* the active turn dot (`#F59E0B`/`#EA580C`, 8px diameter) renders immediately preceding the active player's individual glyph/token mark in the collapsed players summary bar.
+  4. *Deed list coexistence:* standalone `<app-deed-list>` is retired from `.hud-sidebar`, superseded by interactive mini color pips in the players accordion drawer and board space center-stage inspection.
+  Traces: [[us-f13.11-app-shell-restructuring]], [[us-f13.12-centre-board-viewport]], [[us-f13.13-players-accordion-panel]], [[us-f13.14-elastic-action-feed]], [[us-f13.15-ergonomic-controls-bar]], UI-9, UI-10, UI-12, UI-13, UI-14.
+
+- **D44 — Snackbar retirement, icon-only special tiles & right-column board alignment (user decision 2026-11-30).**
+  1. *Snackbar/toast retirement (amends D16(3), UI-13):* ALL transient `<app-toasts />` snackbar notifications (both informational `rent`/`tax`/`card`/`salary`/`jail` and actionable `buy-offer`/`auction`/`trade`/`settlement`/`jail`/`insolvency` toasts) are removed completely. The persistent action feed (`<app-message-log />`), center mint stage, controls bar status/actions (including trade `Accept`/`Reject`), and automatic modal overlays (`auction`, `jail`, `settlement`, `insolvency`) provide all feedback without floating toast popups.
+  2. *Icon-only special tiles (amends D16(2), UI-10):* Chance (`7`, `22`, `36`), Community Chest (`2`, `17`, `33`), Income Tax (`4`), Luxury Tax (`38`), Electric Company (`12`), and Waterworks (`28`) omit visible `.space__name` text and their grey `.space__band`, centering larger SVG icons instead. Electric Company (lightning) and Waterworks (water icon) use distinct icons; Income Tax and Luxury Tax use distinct tax icons and keep their printed amounts (`£200` / `£100`) visible on the tile. Localized `aria-label` and native hover `title` tooltips are retained (`NFR-9`). Stations (`5`, `15`, `25`, `35`) and Corners (`0`, `10`, `20`, `30`) keep their visible names.
+  3. *Right-column board alignment (amends UI-10):* On the 13×13 board grid, right-column spaces `31–39` move from `col: 12` to `col: 13` (`BOARD_GRID`) as `1×1` tiles so all four perimeter sides align flush to the outer board border symmetrically with top (`row: 1`), left (`col: 1`), and bottom (`row: 13`).
+  Traces: [[us-f13.16-board-ergonomics-toast-retirement]], [[business-requirements]] UI-10, UI-13, [[us-f13.2-board-token-animation]], [[us-f13.4-notifications-messages]].
+
+- **D45 — Mobile modal fit, legible control labels & stable primary control slots (user decision 2026-11-30).**
+  1. *Mobile modal width & overflow containment (amends UI-9):* All modal overlays (`<app-overlay-host>` children `Auction`, `BuyOffer`, `TradeOffer`, `Jail`, `Settlement`, `Insolvency`, plus standalone `DeedCard`, `BuildSellPanel`, `MortgageLiftPanel`, `WinnerModal`) enforce `box-sizing: border-box` and fit within `min(26rem, calc(100vw - 2.5rem))` (~320px on 360px screens) on mobile viewports (`≤959px`), removing redundant nested horizontal padding (`Jail`/`Settlement`/`Insolvency`) and fixing flex/input overflow (`min-width: 0` on Auction bid input alongside `+£10`/`+£50`).
+  2. *Fixed two-row controls bar & non-jumping primary slots (amends D16(4), UI-9, UI-14, [[us-f13.3-state-controls-mapping]], [[us-f13.15-ergonomic-controls-bar]]):* `<app-controls-bar>` uses two fixed rows plus a constant-height contextual/status band so coordinates never shift on mobile or desktop:
+     - **Row 1 (Primary Zone):** Fixed 2-slot geometry. **Slot 1** holds the single main turn action (`Roll` → `Roll again` → `Buy` on `buy-decision`, keeping center-stage inline `Buy`/`Decline` per D43 in parallel), and off-turn / auto-resolving / waiting states render a muted/disabled waiting label inside Slot 1's exact same box rather than collapsing it. **Slot 2** holds the paired decision (`Decline`, `Pay £50`, `Accept`, `Bid`, `Settlement`/`Accept`, `Close room`) or an empty reserved track.
+     - **Row 2 (Management Row):** Fixed 3-column grid (`Build / Sell`, `Trade`, `Mortgage / Lift`) with compact mobile typography and controlled wrapping (`≥44px` touch targets) so multi-word titles like `"Mortgage / Lift"` fit completely without ellipsis truncation on 360px screens.
+     - **Contextual / Status Strip:** Additional contextual actions (`Use GOOJF`, `Reject`, `Pass`, `Insolvency`, `Declare Bankruptcy`, `Counter`) and status/disabled-reason readouts render without changing Row 1 or Row 2 coordinates.
+  3. *Build/Sell mobile button row, modal close-button focus outline & center HUD pill / mint stage (amended 2026-11-30):*
+     - In `BuildSellPanel` on mobile (`≤959px`), `Build` and `Sell` buttons stay side-by-side on one row even when both are disabled with reason text underneath.
+     - Suppress `:focus` / `:focus-visible` focus outline/border on all modal close `<button>` elements (`.overlay__close`, `.build-sell-card__close`, `.mortgage-lift-card__close`, `.winner-dialog__close`, `.deed__close`, `.close-button`, `.center-deed__close`) while keeping `aria-label` and `44px` hit targets.
+     - Inside `.hud-pill` on the board center stage, `[D1][D2] = Sum` stays strictly single-row (`flex-wrap: nowrap; white-space: nowrap; flex-shrink: 0;`), and `.centre-well` uses `grid-area: 3 / 3 / span 9 / span 9; inset: 4%;` (expanding `.center-mint-stage` from `47.9%` to `63.7%` of `.board` inside the `9×9` well without overlapping or being clipped by `2×2` corners or perimeter tiles; amends [[us-f13.12-centre-board-viewport]]).
+  Traces: [[us-f13.17-mobile-modals-stable-controls]], [[us-f13.3-state-controls-mapping]], [[us-f13.15-ergonomic-controls-bar]], [[us-f13.12-centre-board-viewport]], [[business-requirements]] UI-9, UI-10, UI-14.
 
 Related open questions are tracked in [[business-requirements]] §10
 (OQ1–OQ6 are all resolved as of 2026-10-19; assumption A1 confirmed as D15).

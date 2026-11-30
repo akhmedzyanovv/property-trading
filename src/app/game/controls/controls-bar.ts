@@ -4,7 +4,14 @@ import { RoomSessionStore } from '../../core/room/room-session-store';
 import { SituationOverlayService } from '../../core/game/overlay/situation-overlay.service';
 import { COMMAND_SINK } from '../../core/game/game-state.token';
 import { SituationKind } from '../../../domain/game/game-snapshot';
-import { ControlId, ControlView, ReasonView, StatusView } from '../../../domain/game/view/controls-mapping';
+import {
+  ControlId,
+  ControlView,
+  ReasonView,
+  Slot1WaitingCode,
+  Slot1WaitingLabel,
+  StatusView,
+} from '../../../domain/game/view/controls-mapping';
 import { TranslateService } from '../../i18n/translate.service';
 import { formatGBP } from '../../i18n/format-gbp';
 import type { MessageId } from '../../i18n/messages.en';
@@ -55,18 +62,51 @@ export class ControlsBar {
     'close-room': { submits: false },
   };
 
+  private static readonly WAITING_KEY: Readonly<Record<Slot1WaitingCode, MessageId>> = {
+    'waiting-player': 'control.waiting_player',
+    'waiting-auction': 'control.waiting_auction',
+    'waiting-debt': 'control.waiting_debt',
+    'waiting-resolving': 'control.waiting_resolving',
+    'waiting-turn-ended': 'control.waiting_turn_ended',
+    'waiting-trade': 'control.waiting_trade',
+  };
+
+  protected readonly layout = this.store.controlsLayout;
+
   protected readonly statusText = computed<string | null>(() => {
-    const status = this.store.controlsStatus();
+    const status = this.layout().status;
     return status ? this.formatStatus(status) : null;
   });
+
+  protected readonly readoutText = computed<string | null>(() => {
+    const layout = this.layout();
+    const status = this.statusText();
+    const reason = layout.reason ? this.formatReason(layout.reason) : null;
+    const snap = this.store.snapshot();
+    if (snap.rollOff !== null && reason) {
+      return reason;
+    }
+    if (snap.flow?.kind === 'auction' && reason) {
+      return status ? `${status} · ${reason}` : reason;
+    }
+    return status ?? reason;
+  });
+
+  protected slot1WaitingText(label: Slot1WaitingLabel): string {
+    return this.translate.t(ControlsBar.WAITING_KEY[label.code], label.params);
+  }
 
   protected controlLabel(view: ControlView): string {
     if (view.id === 'roll') {
       const snap = this.store.snapshot();
       if (snap.rollOff) {
         const me = this.store.meId();
-        if (snap.rollOff.rolls[me] !== undefined) {
-          return this.translate.t('control.roll');
+        const mine = snap.rollOff.rolls[me];
+        if (mine !== undefined) {
+          return this.translate.t('control.waiting_roll_off_rolled', { a: mine[0], b: mine[1] });
+        }
+        if (!snap.rollOff.eligible.includes(me)) {
+          return this.translate.t('control.waiting_tie_break');
         }
         return this.translate.t(
           snap.rollOff.round === 1 ? 'control.roll_first_turn' : 'control.roll_tie_break',

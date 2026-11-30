@@ -129,3 +129,4 @@ and never a substitute for the log.
     overlay remain participant-only.
 - *Coverage note:* connection entries (AC-5) are exercised in
   [[f12-connection-robustness]] as well; TC-F13.4.1 step 5 covers the log half.
+- *Amended 2026-11-30 ([[decisions]] D44, [[us-f13.16-board-ergonomics-toast-retirement]]):* Transient toast/snackbar bubbles are retired; persistent log entries, blocking tags, and automatic overlay opening remain active.

@@ -104,4 +104,34 @@ describe('OverlayHost', () => {
     await fixture.whenStable();
     expect(dialog().open).toBe(false);
   });
+
+  it('enforces border-box sizing and mobile min(26rem, calc(100vw - 2.5rem)) width (US-F13.17 AC-1)', () => {
+    const css = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).map((r) => r.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join('\n');
+    expect(css).toContain('box-sizing: border-box');
+    expect(css).toMatch(/min\(26rem,\s*(calc\(100vw - 2\.5rem\)|-2\.5rem \+ 100vw)\)/);
+    expect(css).toContain('max-inline-size: calc(100vw - 2.5rem)');
+  });
+
+  it('suppresses focus border on .overlay__close (US-F13.17 AC-8)', () => {
+    const css = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).map((r) => r.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join('\n');
+    const closeFocusRule = css.match(/\.overlay__close(?:\[[^\]]*\])?:focus[^{]*\{[^}]*\}/)?.[0] ?? '';
+    expect(closeFocusRule).toMatch(/outline:\s*none/);
+    expect(closeFocusRule).toMatch(/box-shadow:\s*(?:none|var\(--shadow-flat\))/);
+  });
 });

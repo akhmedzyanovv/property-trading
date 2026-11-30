@@ -147,4 +147,38 @@ describe('MessageLog', () => {
       expect(log?.getAttribute('onscroll')).toBeNull();
     });
   });
+
+  describe('elastic action feed styling (US-F13.14)', () => {
+    it('applies turn banner class to turn transition entries (AC-2, TC-F13.14.2)', () => {
+      const snap: GameSnapshot = {
+        ...createFixtureSnapshot('ambient'),
+        log: [
+          {
+            id: 'turn-1',
+            kind: 'roll',
+            payload: { kind: 'roll', event: 'turn-roll', playerId: 0, dice: [4, 4] as const },
+          },
+        ],
+      };
+      source.publish(snap);
+      const items = entries();
+      expect(items[0].classList.contains('log__entry--turn')).toBe(true);
+    });
+
+    it('applies metadata class to setup and connection entries (AC-3, TC-F13.14.2)', () => {
+      const snap: GameSnapshot = {
+        ...createFixtureSnapshot('ambient'),
+        log: [
+          {
+            id: 'setup-1',
+            kind: 'setup',
+            payload: { kind: 'setup', event: 'started' },
+          },
+        ],
+      };
+      source.publish(snap);
+      const items = entries();
+      expect(items[0].classList.contains('log__entry--metadata')).toBe(true);
+    });
+  });
 });

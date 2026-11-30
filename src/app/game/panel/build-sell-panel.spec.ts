@@ -217,4 +217,75 @@ describe('BuildSellPanel Component (US-F8.2, US-F8.4, US-F8.6)', () => {
     expect(commandSink.submitted).toContain('build');
     expect(commandSink.payloads).toEqual(expect.arrayContaining([{ spaceId: 1 }]));
   });
+
+  it('caps mobile .build-sell-dialog width at min(26rem, calc(100vw - 2.5rem)) without width: auto override (US-F13.17 AC-1)', () => {
+    const css = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).map((r) => r.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join('\n');
+    const mobileRule = css.match(/@media \(max-width:\s*959px\)\s*\{[\s\S]*?\.build-sell-dialog[^}]*\{[^}]*\}/)?.[0] ?? '';
+    expect(mobileRule).toMatch(/min\(26rem,\s*(calc\(100vw - 2\.5rem\)|-2\.5rem \+ 100vw)\)/);
+    expect(mobileRule).not.toContain('width: auto');
+  });
+
+  it('uses symmetric 2-column action grid and wraps site rows cleanly on mobile (US-F13.17 AC-2, AC-7)', () => {
+    const css = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).map((r) => r.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join('\n');
+    const mobileBlock = css.match(/@media \(max-width:\s*959px\)\s*\{([\s\S]*?\})\s*\}/)?.[0] ?? '';
+    expect(mobileBlock).toMatch(/\.build-sell-site(?:\[[^\]]*\])?\s*\{[^}]*flex-direction:\s*column/);
+    expect(mobileBlock).toMatch(/\.build-sell-site__actions(?:\[[^\]]*\])?\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0(?:px)?,\s*1fr\)\)/);
+    expect(mobileBlock).toMatch(/\.build-sell-btn(?:\[[^\]]*\])?\s*\{[^}]*width:\s*100%[^}]*min-block-size:\s*44px/);
+    expect(mobileBlock).toMatch(/\.build-sell-site__reason(?:\[[^\]]*\])?\s*\{[^}]*max-width:\s*100%/);
+    const btnRule = css.match(/\.build-sell-btn(?:\[[^\]]*\])?\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(btnRule).toContain('box-sizing: border-box');
+  });
+
+  it('renders both Build and Sell disabled reasons inside one .build-sell-site__actions container (US-F13.17 AC-7)', () => {
+    const current = store.snapshot();
+    harness.source.publish({
+      ...current,
+      players: current.players.map((p) => (p.id === 0 ? { ...p, cash: 0 } : p)),
+      ownership: { 1: 0, 3: 0 },
+      buildings: {},
+      buildingStock: { houses: 32, hotels: 12 },
+    });
+    fixture.detectChanges();
+
+    const firstSite = fixture.nativeElement.querySelector('.build-sell-site') as HTMLElement;
+    const actions = firstSite.querySelector('.build-sell-site__actions') as HTMLElement;
+    expect(actions).toBeTruthy();
+    const buttons = actions.querySelectorAll<HTMLButtonElement>('.build-sell-btn');
+    const reasons = actions.querySelectorAll<HTMLElement>('.build-sell-site__reason');
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0].disabled).toBe(true);
+    expect(buttons[1].disabled).toBe(true);
+    expect(reasons).toHaveLength(2);
+  });
+
+  it('suppresses focus border on .build-sell-card__close (US-F13.17 AC-8)', () => {
+    const css = Array.from(document.styleSheets)
+      .flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).map((r) => r.cssText);
+        } catch {
+          return [];
+        }
+      })
+      .join('\n');
+    const closeFocusRule = css.match(/\.build-sell-card__close(?:\[[^\]]*\])?:focus[^{]*\{[^}]*\}/)?.[0] ?? '';
+    expect(closeFocusRule).toMatch(/outline:\s*none/);
+    expect(closeFocusRule).toMatch(/box-shadow:\s*(?:none|var\(--shadow-flat\))/);
+  });
 });

@@ -2,8 +2,8 @@
 
 **Feature:** [[f13-game-screen]] · **Traces:** UI-9, UI-14, NFR-5, NFR-6, NFR-7, [[decisions]] D16, [[adr-0003-visual-design-typography]]
 **Depends on:** [[us-f13.11-app-shell-restructuring]], [[us-f13.3-state-controls-mapping]]
-**Status:** Ready
-**Manual check:** pending
+**Status:** Done (reviewed 2026-11-08)
+**Manual check:** passed 2026-11-30
 
 **As a** player
 **I want** an ergonomic action bar docked at the bottom of the HUD sidebar featuring a responsive 4-button grid and subtle warm-sage primary button accent
@@ -115,13 +115,13 @@ This story reorganizes the action controls into a **Primary Ergonomic Controls B
 
 ## Acceptance criteria
 
-- [ ] Primary action bar is anchored at the bottom of `.hud-sidebar` (order 3, `margin-top: auto`) (AC-1).
-- [ ] On desktop (≥960px), action buttons render in a 4-button grid (`repeat(4, 1fr)`) (AC-2).
-- [ ] On mobile (≤959px), action buttons render in an ergonomic `1.2fr 1fr 1fr 1.2fr` grid (AC-3).
-- [ ] The primary turn action (Roll / End Turn) is styled with warm-sage accent (`background: #E2EFE6; border-color: #4D7C5B; color: #1E3D27; font-weight: 700`) (AC-4).
-- [ ] Secondary actions (Build/Sell, Trade, Mortgage/Lift) follow clean paper styling (`var(--color-surface)`, `border: 1px solid var(--color-line-strong)`) (AC-5).
-- [ ] Disabled buttons preserve UI-14 disabled-with-reason presentation with dashed borders and reason text/tooltips without breaking grid alignment (AC-6).
-- [ ] All action buttons maintain a minimum touch target of at least 44px × 44px (AC-7).
+- [x] Primary action bar is anchored at the bottom of `.hud-sidebar` (order 3, `margin-top: auto`) (AC-1).
+- [x] On desktop (≥960px), action buttons render in a 4-button grid (`repeat(4, 1fr)`) (AC-2).
+- [x] On mobile (≤959px), action buttons render in an ergonomic `1.2fr 1fr 1fr 1.2fr` grid (AC-3).
+- [x] The primary turn action (Roll / End Turn) is styled with warm-sage accent (`background: #E2EFE6; border-color: #4D7C5B; color: #1E3D27; font-weight: 700`) (AC-4).
+- [x] Secondary actions (Build/Sell, Trade, Mortgage/Lift) follow clean paper styling (`var(--color-surface)`, `border: 1px solid var(--color-line-strong)`) (AC-5).
+- [x] Disabled buttons preserve UI-14 disabled-with-reason presentation with dashed borders and reason text/tooltips without breaking grid alignment (AC-6).
+- [x] All action buttons maintain a minimum touch target of at least 44px × 44px (AC-7).
 
 ---
 
@@ -137,7 +137,7 @@ This story reorganizes the action controls into a **Primary Ergonomic Controls B
 4. Measure button dimensions on mobile → each button is at least 44px tall and meets minimum touch targets (AC-7).
 **Expected:** The controls bar adapts responsively, ensuring thumb-accessible button distribution on mobile and clean symmetry on desktop.
 **Proves:** AC-1, AC-2, AC-3, AC-7; UI-9, NFR-6.
-**Status:** pending
+**Status:** passed 2026-11-30
 
 ### TC-F13.15.2 — Primary action warm-sage visual emphasis and secondary action styling
 **Kind:** manual · **Needs:** single tab; player's turn awaiting roll
@@ -148,7 +148,7 @@ This story reorganizes the action controls into a **Primary Ergonomic Controls B
 3. Hover over the Roll button → background shifts to `#D4E5D9`, showing subtle raised feedback (AC-4).
 **Expected:** Primary turn action immediately draws visual attention without jarring neon contrast.
 **Proves:** AC-4, AC-5; UI-9, ADR-0003.
-**Status:** pending
+**Status:** passed 2026-11-30
 
 ### TC-F13.15.3 — Disabled-with-reason state and reason tooltip display
 **Kind:** manual · **Needs:** single tab; game state where an action is disabled (e.g. not player's turn, or no properties to mortgage)
@@ -159,7 +159,21 @@ This story reorganizes the action controls into a **Primary Ergonomic Controls B
 3. Verify grid alignment → grid layout remains completely intact without columns wrapping or elements overlapping (AC-6).
 **Expected:** Disabled buttons clearly communicate the reason why they cannot be pressed while preserving layout stability.
 **Proves:** AC-6; UI-14, NFR-5.
-**Status:** pending
+**Status:** passed 2026-11-30
+
+### TC-F13.15.4 — Controls bar visibility on mobile viewports with collapsed and expanded accordion
+**Kind:** manual · **Needs:** single tab; DevTools mobile viewports (iPhone 14 Pro 393 × 852 px, and compact 360 × 640 px); started game
+**Preconditions:** Game started on mobile viewport.
+**Steps:**
+1. Open game at iPhone 14 Pro viewport (393 × 852 px) → inspect `.hud-sidebar` bottom area.
+   - Observable result: `<app-controls-bar>` is docked and fully visible at the bottom of the viewport with 4 action buttons in a `1.2fr 1fr 1fr 1.2fr` grid (AC-1, AC-3).
+2. Switch viewport to 360 × 640 px → inspect controls bar.
+   - Observable result: Controls bar remains fully visible and interactable at the bottom; message log absorbs the height reduction (`min-height: 60px`) (AC-1, AC-7, US-F13.11 AC-6).
+3. Tap the Players bar summary to expand the player inventory drawer.
+   - Observable result: Drawer expands to at most `min(220px, 28vh)`. The controls bar remains docked and visible at the bottom of the screen without clipping or scrollbars (AC-1, AC-3, US-F13.11 AC-7).
+**Expected:** The controls bar is permanently visible and accessible at the bottom of the screen on all mobile viewports down to 360px without scrolling or clipping.
+**Proves:** AC-1, AC-3, AC-7; UI-9, UI-14, NFR-6.
+**Status:** passed 2026-11-30
 
 ---
 
@@ -167,3 +181,5 @@ This story reorganizes the action controls into a **Primary Ergonomic Controls B
 
 - **Docked HUD unification:** By moving the controls bar into `.hud-sidebar`, all user interactions (inspecting players, reading messages, rolling/building) occur in one contiguous zone.
 - **Strict state preservation:** The 13 game-state mapping rules from [[us-f13.3-state-controls-mapping]] remain 100% active; this story refactors only presentation styling and grid geometry.
+- **Bugfix & mobile containment (2026-11-08, TC-F13.15.4):** Fixed mobile controls bar visibility on mobile viewports (≤959px). Reset `.board-stage` to `height: auto`, constrained the expanded player drawer to `max-height: min(220px, 28vh)`, and adjusted message log `min-height: 60px` on mobile, ensuring `<app-controls-bar>` is permanently docked and visible at the bottom down to 360px width without clipping or scrollbars.
+- **Amended 2026-11-30 ([[decisions]] D45, [[us-f13.17-mobile-modals-stable-controls]]):** The flat 4-button grid (`repeat(4, 1fr)` / `1.2fr 1fr 1fr 1.2fr`) with `white-space: nowrap; text-overflow: ellipsis;` is superseded by a fixed-coordinate two-row layout (Row 1 = 2 fixed Primary slots; Row 2 = 3 equal any-time columns with wrapping/compact mobile typography so `"Mortgage / Lift"` and `"Build / Sell"` never truncate) plus a constant-height contextual/status region so primary turn actions never shift horizontally or vertically.

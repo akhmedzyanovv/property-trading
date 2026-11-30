@@ -51,9 +51,9 @@ describe('spaceRect (13×13 ring geometry)', () => {
     // Top side: ids 21–29 run row 1, cols 3→11.
     expect(spaceRect(21)).toMatchObject({ row: 1, col: 3 });
     expect(spaceRect(29)).toMatchObject({ row: 1, col: 11 });
-    // Right side: ids 31–39 run col 12, rows 3→11.
-    expect(spaceRect(31)).toMatchObject({ row: 3, col: 12 });
-    expect(spaceRect(39)).toMatchObject({ row: 11, col: 12 });
+    // Right side: ids 31–39 run col 13 (outer right edge), rows 3→11.
+    expect(spaceRect(31)).toMatchObject({ row: 3, col: 13 });
+    expect(spaceRect(39)).toMatchObject({ row: 11, col: 13 });
 
     const occupied = new Set<string>();
     for (let id = 0 as SpaceId; id <= 39; id++) {
@@ -75,6 +75,8 @@ describe('spaceRect (13×13 ring geometry)', () => {
   it('emits valid grid-area strings', () => {
     expect(spaceRectCss(0)).toBe('12 / 12 / span 2 / span 2');
     expect(spaceRectCss(5)).toBe('13 / 7 / span 1 / span 1');
+    expect(spaceRectCss(31)).toBe('3 / 13 / span 1 / span 1');
+    expect(spaceRectCss(39)).toBe('11 / 13 / span 1 / span 1');
   });
 });
 
@@ -88,6 +90,7 @@ describe('tokenAnchor', () => {
     expect(anchor.x).toBeLessThan(100);
     expect(anchor.y).toBeGreaterThan(0);
     expect(anchor.y).toBeLessThan(100);
+    expect(tokenAnchor(34).x).toBe(((13 - 0.5) / 13) * 100);
   });
 
   it('separates imprisoned from Just Visiting tokens on the Jail corner', () => {

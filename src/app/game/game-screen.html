@@ -3,46 +3,36 @@
 } @else if (room.admission() === 'ended') {
   <app-game-ended data-test="game-ended-screen" />
 } @else if (store.started()) {
-<div class="screen" [class.screen--panel-collapsed]="store.isSidePanelCollapsed()" data-test="started-screen">
-<app-board-surface
-  class="screen__board"
-  data-region="board"
-  [ownerColourBySpace]="store.ownerColourBySpace()"
-  [buildingsBySpace]="store.buildings()"
-  [mortgagedBySpace]="store.mortgaged()"
-  [tokens]="store.tokens()"
-  [centreDice]="store.currentDice()"
-  [showCentrePlayerInfo]="store.isSidePanelCollapsed()"
-  [players]="store.players()"
-  (spaceTapped)="store.openDeed($event)"
-/>
+  <div class="app-shell" data-test="started-screen">
+    <main class="board-stage" data-region="board" [attr.aria-label]="t('board.aria_label')">
+      <app-board-surface
+        [ownerColourBySpace]="store.ownerColourBySpace()"
+        [buildingsBySpace]="store.buildings()"
+        [mortgagedBySpace]="store.mortgaged()"
+        [tokens]="store.tokens()"
+        [centreDice]="store.currentDice()"
+        [players]="store.players()"
+        [selectedDeed]="store.centerStageDeedView()"
+        [activeBuyOffer]="store.activeBuyOffer()"
+        [isViewerTurn]="store.isViewerTurn()"
+        [currentPlayer]="store.currentPlayer()"
+        (spaceTapped)="store.openDeed($event)"
+        (dismissDeed)="store.closeDeed()"
+      />
+    </main>
 
-  <app-side-panel data-region="panel" />
+    <aside class="hud-sidebar" data-region="sidebar" [attr.aria-label]="t('side_panel.aria_label')">
+      <app-players-accordion />
+      <app-message-log />
+      <app-controls-bar data-region="controls" />
+    </aside>
 
-  <button
-    type="button"
-    class="screen__panel-toggle"
-    data-test="panel-toggle"
-    [attr.aria-label]="store.isSidePanelCollapsed() ? t('side_panel.toggle_show') : t('side_panel.toggle_hide')"
-    (click)="store.toggleSidePanel()"
-  >
-    <span aria-hidden="true">{{ store.isSidePanelCollapsed() ? '◀' : '▶' }}</span>
-  </button>
-
-  <app-controls-bar data-region="controls" />
-
-  <app-deed-card />
-
-  <app-build-sell-panel />
-
-  <app-mortgage-lift-panel />
-
-  <app-winner-modal />
-
-  <app-overlay-host />
-
-  <app-toasts />
-</div>
+    <app-deed-card />
+    <app-build-sell-panel />
+    <app-mortgage-lift-panel />
+    <app-winner-modal />
+    <app-overlay-host />
+  </div>
 } @else {
   <!-- US-F2.2: the F2 lobby replaces the fixture stand-in pre-start. -->
   <app-waiting-lobby data-test="lobby-screen" />

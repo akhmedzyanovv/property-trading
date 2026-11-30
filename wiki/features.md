@@ -35,7 +35,7 @@ any point after F0 (see "Story dependencies" below).
 | F10 | Mortgages | Mortgage, lift (+10%), transfer pricing (L4), re-enable building | FR-L1–L5, FR-K4 | Done (US-F10.1, US-F10.2, US-F10.3, US-F10.4 Done 2026-11-03) | [[f10-mortgages]] |
 | F11 | Debt, bankruptcy & win | Structured settlement, insolvency wizard, bankruptcy resolution, win screen, mesh exit | FR-M1–M5, FR-N1–N3, UI-5, UI-8 | Done | [[f11-debt-bankruptcy-win]] |
 | F12 | Connection robustness | State-hash consistency check, self-heal via log-tail requests, sequencer continuity | NFR-2, NFR-8, NFR-4 | Done | [[f12-connection-robustness]] |
-| F13 | Game screen: layout, board, notifications, controls | Cross-cutting screen: board centre + roster/log side panel + controls bar, vector board, token animation, deed views, event log + toasts, state→controls mapping, mortgage whitelisting, responsive scaling, compact invite, collapsible deeds, always-scroll log, togglable panel, v1.1 macro app-shell, mint center HUD, players accordion, elastic feed, ergonomic controls | §5.1 UI-9–UI-14, NFR-2/3/5/6/7, D16, D17, D19 | In progress (US-F13.1–F13.4, US-F13.6–F13.10 Done; US-F13.5, US-F13.11–F13.15 Ready) | [[f13-game-screen]] |
+| F13 | Game screen: layout, board, notifications, controls | Cross-cutting screen: board centre + roster/log side panel + controls bar, vector board, token animation, deed views, event log + state→controls mapping, mortgage whitelisting, responsive scaling, compact invite, collapsible deeds, always-scroll log, togglable panel, v1.1 macro app-shell, mint center HUD, players accordion, elastic feed, ergonomic controls, icon-only special tiles, right-edge alignment & snackbar retirement, mobile modal fit & non-jumping 2-row controls bar | §5.1 UI-9–UI-14, NFR-2/3/5/6/7, D16, D17, D19, D44, D45 | In progress (US-F13.1–F13.4, US-F13.6–F13.17 Done; US-F13.5 Ready) | [[f13-game-screen]] |
 | F14 | Design system & typography | Cross-cutting presentation restyle: "Paper / Warm Editorial" tokens, self-hosted Fraunces/Inter/IBM Plex Mono, figures in mono, three-token depth model — no behaviour change | [[adr-0003-visual-design-typography]], D4, D16 | Done | [[f14-design-typography]] |
 | F15 | Localization: v1 i18n prep & ru UI enablement (v2) | Typed runtime catalogs, structured engine output, bilingual static data, fixed formatGBP; Russian UI enablement with full parity, user-approved card/board prose, Playfair Display Cyrillic headings, and auto-detect/manual locale switch | NFR-9, FR-B1 (£), NFR-2, NFR-7, D19, D20, D21, D22, [[adr-0004-i18n-strategy]] | In progress (US-F15.1 Done, US-F15.2 Ready) | [[f15-localization]] |
 
@@ -113,18 +113,18 @@ NFR-9 ([[adr-0004-i18n-strategy]]); its F15.2 ru-UI bullet is v2 scope
 | UI-6 | F5 US-F5.5, F13 US-F13.4 |
 | UI-7 | F7 US-F7.4, US-F7.5 (presented in F13 US-F13.1/13.3) |
 | UI-8 | F11 US-F11.2 (presented in F13 US-F13.1/13.3) |
-| UI-9 | F13 US-F13.1 |
-| UI-10 | F13 US-F13.2 |
+| UI-9 | F13 US-F13.1, US-F13.11, US-F13.17 |
+| UI-10 | F13 US-F13.2, US-F13.16, US-F13.17 |
 | UI-11 | F13 US-F13.2 |
 | UI-12 | F13 US-F13.1 |
-| UI-13 | F13 US-F13.4 |
-| UI-14 | F13 US-F13.3 |
+| UI-13 | F13 US-F13.4, US-F13.16 |
+| UI-14 | F13 US-F13.3, US-F13.15, US-F13.17 |
 | NFR-1 | F1 US-F1.4 |
 | NFR-2 | F12 US-F12.1 (also assumed by all stories — engine everywhere) |
 | NFR-3 | F2 US-F2.4, F3 US-F3.1, F12 US-F12.1 |
 | NFR-4 | F1 US-F1.3, F12 US-F12.2 |
 | NFR-5 | F3 US-F3.5, F8 US-F8.2 |
-| NFR-6 | F1 US-F1.2, F13 US-F13.1 |
+| NFR-6 | F1 US-F1.2, F13 US-F13.1, US-F13.11, US-F13.17 |
 | NFR-7 | F1 US-F1.1, F13 US-F13.1, US-F13.2 |
 | NFR-8 | F12 US-F12.1 |
 | NFR-9 | F15 US-F15.1 (prep); bilingual data authored by F2 US-F2.1; F15 US-F15.2 (ru UI enablement) |
@@ -215,6 +215,8 @@ a valid implementation order — use the waves below. No renumbering.
 | F13.13 | F13.11, F13.1 | Players accordion panel with collapsed summary, expanded drawer, net worth, and mini color pips |
 | F13.14 | F13.11, F13.4, F13.9 | Elastic scrollable action feed filling HUD sidebar with turn accents and monospace metadata |
 | F13.15 | F13.11, F13.3 | Primary ergonomic action bar with 4-button responsive grid and warm-sage primary button |
+| F13.16 | F13.2, F13.4, F13.11, F13.12 | Icon-only special tiles, right-column col 13 alignment, and retirement of `<app-toasts />` |
+| F13.17 | F13.3, F13.11, F13.12, F13.15, F13.16 | Mobile modal viewport containment, legible button labels, and fixed 2-row non-jumping primary control slots |
 | F14.1 | — | F0 ✅ and F13.1 ✅ set the :root token pattern |
 | F14.2 | F14.1 | tokens/families must exist; all surfaces live since F13.4 ✅ |
 | F14.3 | F14.1 | shadow tokens applied to existing surfaces |
@@ -231,7 +233,8 @@ a valid implementation order — use the waves below. No renumbering.
 | 3 | Asset transactions | [[f10-mortgages]] F10.1 (done 2026-10-27), F10.2 (done 2026-10-27) · [[f09-trading]] F9.1 (done 2026-10-27) · [[f05-rent]] F5.4 (done 2026-10-27) · [[f11-debt-bankruptcy-win]] F11.1 (done 2026-10-27) · then [[f14-design-typography]] F14.2 (done 2026-10-28), F14.3 (done 2026-10-28) | ✅ Done |
 | 4 | Completing dependent flows | [[f05-rent]] F5.5 (done 2026-10-28) · [[f06-cards]] F6.3 (done 2026-10-28) · [[f07-taxes-free-parking-jail]] F7.1 (done 2026-10-30), F7.4 (done 2026-10-30), F7.5 (done 2026-10-30) · [[f09-trading]] F9.2 (done 2026-11-01), F9.3 (done 2026-11-01) ⇄ [[f10-mortgages]] F10.3 (done 2026-11-01) pair · [[f08-building-selling]] F8.3 (done 2026-11-02) · [[f10-mortgages]] F10.4 (done 2026-11-03) · [[f11-debt-bankruptcy-win]] F11.2 (done 2026-11-03) · [[f13-game-screen]] F13.6–F13.10 (done 2026-11-03) | ✅ Done |
 | 5 | Elimination & P2 | [[f08-building-selling]] F8.5 (P2 per D7; done 2026-11-03) · [[f11-debt-bankruptcy-win]] F11.3–F11.6 (done 2026-11-05) | ✅ Done |
-| 6 | UI Ergonomics & Responsive Board Overhaul (v1.1) | [[f13-game-screen]] US-F13.11–F13.15 | In progress |
+| 6 | UI Ergonomics & Responsive Board Overhaul (v1.1) | [[f13-game-screen]] US-F13.11–F13.15 (done 2026-11-08) | ✅ Done |
+| 7 | Board Tile Ergonomics, Snackbar Retirement & Mobile/Controls Polish (v1.2) | [[f13-game-screen]] US-F13.16 (done 2026-11-30), US-F13.17 (done 2026-11-30) | ✅ Done |
 
 Note: F14.1 may also slot before Wave 1 (tokens first = less restyle churn);
 its dependency block permits it at any point. F15.1 may likewise run late in
@@ -245,6 +248,12 @@ catalog-only standing rule applies to every later story
 The register now lives in one place: [[business-requirements]] §10. Resolutions
 are recorded in [[decisions]] (D8–D11 and D13–D14 for the OQs, D15 for A1 — all
 2026-10-19). Current state:
+
+- **F13.17 close-out (2026-11-30, reviewer APPROVE):** [[us-f13.17-mobile-modals-stable-controls|US-F13.17]] implemented, reopened for mobile polish, and re-reviewed (verdict APPROVE) → **Done (reviewed 2026-11-30)**; manual checks TC-F13.17.1–TC-F13.17.4 passed 2026-11-30 (`Manual check: passed 2026-11-30`). Delivers `box-sizing: border-box` and `min(26rem, calc(100vw - 2.5rem))` mobile modal containment across `OverlayHost` children and standalone dialogs (`DeedCard`, `BuildSellPanel`, `MortgageLiftPanel`, `WinnerModal`) with `Auction` bid-input `min-width: 0`, nested-padding cleanup, single-row `Build / Sell` 2-column button grid on `≤959px` (`build-sell-panel.css`), `MortgageLiftPanel` mobile wrap guards, and `:focus`/`:focus-visible` outline suppression across all 7 modal close-button selectors; fixed 2-row `<app-controls-bar>` backed by pure `deriveControlsLayout` alongside untouched `deriveControls` (Slot 1 `Roll` / `Roll again` / `Buy` / muted off-turn waiting state + Slot 2 paired decision + 3-column `Build / Sell` · `Trade` · `Mortgage / Lift` + Band 3B contextual/status/reason readout incl. non-jailed `awaiting-roll` `roll.reason`) with `0.78rem / 1.12` mobile button typography (`≤959px`) preserving desktop `0.95rem / 1.25`; and single-line `.hud-pill` (`flex-wrap: nowrap`) atop an enlarged `.centre-well` (`grid-area: 3 / 3 / span 9 / span 9; inset: 4%;`, expanding from `47.9%` to `63.7%` of `.board` clear of all `2×2` corners and perimeter tiles). Wave 7 is now **✅ Done**.
+
+- **F13.16 close-out (2026-11-30, reviewer APPROVE):** [[us-f13.16-board-ergonomics-toast-retirement|US-F13.16]] implemented and reviewed (verdict APPROVE with `npm run test:unit` 68 files / 756 tests, `npm run test:once` 100 files / 1,044 tests, `npm run lint`, and `npm run build` green) → **Done (reviewed 2026-11-30)**; manual checks TC-F13.16.1–TC-F13.16.3 passed 2026-11-30 (`Manual check: passed 2026-11-30`). Delivers full retirement of `<app-toasts />`, `GameEventsService` toast queue/timers, and unused `toast.*` catalog keys (preserving overlay auto-open, persistent feed, center stage, and controls bar; jail dialog close `aria-label` updated from `toast.dismiss` to `overlay.close`), enlarged icon-only special tiles without `.space__name` or `.space__band` for Chance, Community Chest, Income Tax (`£200`, `data-icon="income-tax"`), Luxury Tax (`£100`, `data-icon="luxury-tax"` diamond/gem), Electric Company (`data-icon="electric"` lightning), and Waterworks (`data-icon="water"` droplet) with localized `aria-label` and hover `title` tooltips while preserving Stations/Corners, and right-column (`31–39`) `col: 13` outer-edge alignment on the 13×13 grid. Wave 7 is now **✅ Done**.
+
+- **F13.11–F13.15 close-out (2026-11-08, reviewer APPROVE):** US-F13.11, US-F13.12, US-F13.13, US-F13.14, and US-F13.15 implemented and reviewed (verdict APPROVE with unit vitest 756 tests, Angular karma shell 1,051 tests, lint, and build checks green) → **Done (reviewed 2026-11-08)**; manual checks TC-F13.11.1–TC-F13.11.4, TC-F13.12.1–TC-F13.12.8, TC-F13.13.1–TC-F13.13.4, TC-F13.14.1–TC-F13.14.3, and TC-F13.15.1–TC-F13.15.4 passed 2026-11-30 (`Manual check: passed 2026-11-30`). Delivers macro layout restructuring into `.app-shell` with desktop 2-column grid and mobile 1-column flex layout scaling board to `min(98vw, 50vh)` (US-F13.11), center board viewport with enlarged mint stage (`#CBE0D3`, expanded `div.centre-well` to ~82.3% of board with `inset: calc(115% / 13)` and layer priority), top pill turn/dice HUD, idle watermark, in-place unowned property purchase flow without modal popups and with expanded deed card (`max-width: min(340px, 96%)`, `max-height: 96%`) and responsive rent schedule font clamp (`clamp(0.6rem, 1.6cqi, 0.72rem)`) fitting all 8 rows without mobile truncation (US-F13.12, D43), players accordion bar with net worth derivation, mini color pips with Station (`#3D4A41`) and Utility (`#B45309`) tokens, active turn indicator dot, and direct GOOJF redemption (US-F13.13), gap-free elastic action feed with prominent turn banners, monospace metadata, and automatic scroll (US-F13.14), and docked ergonomic controls bar with 4-button responsive grid, warm-sage primary turn action button, mobile controls visibility fix (TC-F13.15.4), and preserved disabled-with-reason feedback (US-F13.15). Wave 6 is now **✅ Done**.
 
 - **F11.3–F11.6 close-out (2026-11-05, reviewer APPROVE):** US-F11.3, US-F11.4, US-F11.5, and US-F11.6 implemented and reviewed (verdict APPROVE with unit, Angular karma, lint, and build checks green) → **Done (reviewed 2026-11-05)**; manual checks TC-F11.3.1, TC-F11.4.1, TC-F11.5.1, and TC-F11.6.1 passed 2026-11-07 (`Manual check: passed 2026-11-07`).
   - US-F11.3 delivers transfer of bankrupt debtor's cash and deeds to the Bank, sequential auctioning of Bank-held deeds to surviving players at the cleared moment (UI-1), GOOJF cards returned to originating decks (FR-M2), and seat participation termination.

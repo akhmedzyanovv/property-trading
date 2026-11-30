@@ -1,16 +1,23 @@
 :host {
   display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .auction {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .auction__header {
   border-bottom: 2px solid var(--border-color, #e2e8f0);
   padding-bottom: 0.5rem;
+  padding-inline-end: 2.75rem;
 }
 
 .auction__eyebrow {
@@ -122,11 +129,17 @@
 
 .auction__input-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
+  min-width: 0;
 }
 
 .auction__input {
-  flex: 1;
+  flex: 1 1 8rem;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 0.5rem 0.75rem;
   font-size: 1rem;
   font-family: var(--font-numeric);
@@ -141,9 +154,11 @@
 .auction__quick-buttons {
   display: flex;
   gap: 0.375rem;
+  flex-shrink: 0;
 }
 
 .auction__btn-quick {
+  min-block-size: 44px;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--border-color, #cbd5e0);
   background: var(--bg-surface, #fff);
@@ -162,11 +177,14 @@
 
 .auction__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
 .auction__btn {
-  flex: 1;
+  flex: 1 1 8rem;
+  min-width: 0;
+  min-block-size: 44px;
   padding: 0.625rem 1rem;
   font-size: 0.9375rem;
   font-weight: 600;
